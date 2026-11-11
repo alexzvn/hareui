@@ -139,6 +139,28 @@ describe('popover', () => {
     expect(w.emitted('update:open')?.at(-1)).toEqual([false])
   })
 
+  it('closes on a trigger press when not modal', async () => {
+    const w = mountPopover({ defaultOpen: true, modal: false })
+    await settle()
+
+    const trigger = triggerEl()
+
+    trigger.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }),
+    )
+
+    trigger.dispatchEvent(
+      new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'mouse' }),
+    )
+
+    // A browser renders between the press and the click.
+    await settle()
+    trigger.click()
+    await settle()
+
+    expect(w.emitted('update:open')).toEqual([[false]])
+  })
+
   it('marks the trigger pressed only while the popover is open', async () => {
     // behaviour-final-check P3
     const w = mountPopover({ defaultOpen: true })
