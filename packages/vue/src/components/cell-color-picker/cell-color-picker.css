@@ -1,0 +1,61 @@
+.h-cell-color-picker {
+  @apply flex;
+}
+
+.h-color-picker__trigger.h-cell-color-picker__trigger {
+  @apply flex h-9 w-full items-center gap-3 rounded-field px-3 text-sm font-medium text-field-foreground shadow-field outline-none select-none no-highlight;
+  @apply border-(length:--border-width-field) border-(--field-border);
+  cursor: var(--cursor-interactive);
+
+  --cell-bg: var(--field-background, var(--default));
+  --cell-bg-hover: var(--field-hover);
+  --cell-bg-focus: var(--field-focus);
+  --cell-bg-current: var(--cell-bg);
+  background-color: var(--cell-bg-current);
+
+  transition:
+    background-color 150ms var(--ease-smooth),
+    border-color 150ms var(--ease-smooth),
+    box-shadow 150ms var(--ease-out);
+  @apply motion-reduce:transition-none;
+
+  &:hover {
+    @media (hover: hover) {
+      --cell-bg-current: var(--cell-bg-hover);
+      border-color: var(--field-border-hover);
+    }
+  }
+
+  &:focus-visible {
+    --cell-bg-current: var(--cell-bg-focus);
+    border-color: var(--field-border-focus);
+  }
+
+  &:disabled,
+  &[data-disabled='true'] {
+    @apply status-disabled;
+  }
+}
+
+.h-color-picker__trigger.h-cell-color-picker__trigger--secondary {
+  @apply shadow-none;
+  --cell-bg: var(--default);
+  --cell-bg-hover: var(--default-hover);
+  --cell-bg-focus: var(--default);
+}
+
+.h-cell-color-picker__label {
+  @apply min-w-0 flex-1 truncate text-start text-sm font-medium text-foreground;
+}
+
+.h-cell-color-picker__value-display {
+  @apply ms-auto shrink-0 truncate text-end text-sm font-normal text-muted;
+}
+
+.h-color-swatch.h-cell-color-picker__swatch {
+  @apply size-5 shrink-0 rounded-full;
+}
+
+.h-color-swatch-picker.h-cell-color-picker__presets {
+  @apply justify-center pt-2;
+}

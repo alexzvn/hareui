@@ -1,0 +1,67 @@
+.h-switch.h-cell-switch {
+  @apply w-full items-stretch;
+
+  & > [data-slot='field-error'] {
+    @apply m-0 h-auto min-h-0 p-0 opacity-100;
+    transition: none;
+  }
+
+  &.h-cell-switch > [data-slot='field-error'] {
+    @apply ps-3;
+  }
+}
+
+.h-switch__content.h-cell-switch__trigger {
+  @apply flex h-9 w-full items-center gap-3 rounded-field px-3 text-sm font-medium text-field-foreground shadow-field outline-none select-none no-highlight;
+  @apply border-(length:--border-width-field) border-(--field-border);
+  cursor: var(--cursor-interactive);
+
+  --cell-bg: var(--field-background, var(--default));
+  --cell-bg-hover: var(--field-hover);
+  --cell-bg-focus: var(--field-focus);
+  --cell-bg-current: var(--cell-bg);
+  background-color: var(--cell-bg-current);
+
+  transition:
+    background-color 150ms var(--ease-smooth),
+    border-color 150ms var(--ease-smooth),
+    box-shadow 150ms var(--ease-out);
+  @apply motion-reduce:transition-none;
+
+  &:hover {
+    @media (hover: hover) {
+      --cell-bg-current: var(--cell-bg-hover);
+      border-color: var(--field-border-hover);
+    }
+  }
+
+  &:focus-visible {
+    --cell-bg-current: var(--cell-bg-focus);
+    border-color: var(--field-border-focus);
+  }
+
+  :where([data-disabled]) & {
+    @apply status-disabled;
+  }
+}
+
+.h-cell-switch__label {
+  @apply min-w-0 flex-1 truncate text-start text-sm font-medium text-foreground;
+}
+
+.h-switch__control.h-cell-switch__control {
+  @apply order-last shrink-0;
+}
+
+.h-switch.h-cell-switch--secondary {
+  --switch-control-bg: color-mix(in oklab, var(--muted) 20%, transparent);
+  --switch-control-bg-hover: var(--switch-control-bg);
+  --switch-control-bg-pressed: color-mix(in oklab, var(--muted) 30%, transparent);
+
+  & .h-cell-switch__trigger {
+    @apply shadow-none;
+    --cell-bg: var(--default);
+    --cell-bg-hover: var(--default-hover);
+    --cell-bg-focus: var(--default);
+  }
+}

@@ -41,7 +41,7 @@ The `role` and `parts` props override the fields of `message`. Use them alone fo
 
 ### Markdown
 
-Text parts show as they are, keeping their line breaks. Assistant replies are usually Markdown, so render them with [Markdown](/docs/components/markdown) in the `#text` slot.
+Text parts show as they are, keeping their line breaks. Assistant replies are usually Markdown, so render them with [Markdown](/docs/components/markdown) in the `#text` slot. Pass `heading-offset` (2 in the demos) so a reply's headings sit below the page's own.
 
 <ComponentPreview name="chat-message/markdown" />
 
@@ -113,6 +113,55 @@ Bind `v-model:feedback` to keep the rating from the `like` and `dislike` buttons
 `compact` makes the message denser for drawers and narrow panels. The avatar is smaller, the gaps are tighter, and no space is kept free after the content.
 
 <ComponentPreview name="chat-message/compact" />
+
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The ChatMessage component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/chat-message/chat-message.css)):
+
+#### Base Classes
+
+- `.h-chat-message` - The message row
+
+#### Element Classes
+
+- `.h-chat-message__leading` - The avatar column
+- `.h-chat-message__avatar` - The avatar
+- `.h-chat-message__icon` - The avatar's fallback icon
+- `.h-chat-message__body` - The header, the content and the actions
+- `.h-chat-message__content` - The bubble, or the plain content of `tertiary`
+- `.h-chat-message__text` - A text part
+- `.h-chat-message__sources` - A row of sources
+- `.h-chat-message__footer` - The actions
+
+#### Variant Classes
+
+- `.h-chat-message--primary` - The solid colour
+- `.h-chat-message--secondary` - The `default` surface
+- `.h-chat-message--soft` - The soft colour
+- `.h-chat-message--outline` - Transparent with a border
+
+#### Color Classes
+
+- `.h-chat-message--accent`
+- `.h-chat-message--success`
+- `.h-chat-message--warning`
+- `.h-chat-message--danger`
+
+#### Modifier Classes
+
+- `.h-chat-message--end` - The end side
+- `.h-chat-message--compact` - The smaller avatar and gaps
+
+The default `tertiary` variant, `default` colour, `start` side and regular layout add no class. With `unstyled`, the author prefix stays hidden on screen.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
+## Accessibility
+
+- Each message starts with a visually hidden author, "You said" or "Assistant said", that also names the `article`. Screen readers can tell who wrote it without seeing the side or colour.
+- Set `author-label` to name the author yourself, such as a bot's name. The defaults are translated through the `App` locale (`chatMessage.user`, `chatMessage.assistant`, `chatMessage.system`).
 
 ## API
 

@@ -1,0 +1,47 @@
+.h-chat-conversation {
+  @apply relative flex min-h-0 flex-1 flex-col text-sm scrollbar outline-none;
+  --chat-conversation-fade: 32px;
+  --chat-conversation-fade-end: 32px;
+  --chat-conversation-scrollbar: 10px;
+  scroll-padding-top: var(--chat-conversation-fade);
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      black var(--chat-conversation-fade),
+      black calc(100% - var(--chat-conversation-fade-end)),
+      transparent calc(100% - var(--chat-conversation-fade-end) + var(--chat-conversation-fade))
+    ),
+    linear-gradient(black, black);
+  mask-position:
+    0 0,
+    100% 0;
+  mask-repeat: no-repeat;
+  mask-size:
+    calc(100% - var(--chat-conversation-scrollbar)) 100%,
+    var(--chat-conversation-scrollbar) 100%;
+
+  &[data-footer] {
+    --chat-conversation-fade-end: 0px;
+  }
+}
+
+.h-chat-conversation__content {
+  @apply mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8;
+}
+
+.h-chat-conversation__scroll-button-container {
+  @apply z-10 mx-auto w-max;
+}
+
+.h-chat-conversation__scroll-button {
+  @apply border border-transparent shadow-surface;
+  --button-bg: var(--surface);
+  --button-bg-hover: var(--surface);
+  --button-bg-pressed: var(--surface);
+  --button-fg: var(--foreground);
+}
+
+.h-chat-conversation__footer {
+  @apply z-10 mx-auto w-full max-w-3xl bg-background px-4 pb-4;
+}

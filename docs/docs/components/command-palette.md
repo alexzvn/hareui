@@ -163,6 +163,52 @@ Items with `href` or `to` render as links.
 
 <ComponentPreview name="command-palette/custom-slot" />
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The CommandPalette component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/command-palette/command-palette.css)):
+
+#### Base Classes
+
+- `.h-command-palette` - A column, 512px at most
+
+#### Element Classes
+
+- `.h-command-palette__header` - The row above the search field
+- `.h-command-palette__input` - The search row
+- `.h-command-palette__input-field` - The search field
+- `.h-command-palette__content` - Holds the list
+- `.h-command-palette__viewport` - The scrolling list
+- `.h-command-palette__group` - One group
+- `.h-command-palette__label` - A group heading
+- `.h-command-palette__empty` - The empty state
+- `.h-command-palette__footer` - The bottom bar
+- `.h-command-palette__item` - One item, filled while `data-highlighted`
+- `.h-command-palette__item-wrapper` - Holds the item label and description
+- `.h-command-palette__item-label` - The item label
+- `.h-command-palette__item-label-prefix` - The text before the label
+- `.h-command-palette__item-label-base` - The label text
+- `.h-command-palette__item-label-suffix` - The muted text after the label
+- `.h-command-palette__item-description` - The item description
+- `.h-command-palette__item-trailing` - The end of the item
+- `.h-command-palette__item-trailing-kbds` - The item shortcut, from `sm`
+
+#### Size Classes
+
+- `.h-command-palette--sm` - 384px at most
+- `.h-command-palette--lg` - 576px at most
+
+The `md` size adds no class.
+
+#### State Classes
+
+- `.h-command-palette__item--active` - An item with `active: true`
+
+Icons, the back and close buttons, avatars, chips and shortcut keys keep utilities on their own component classes.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### CommandPalette Props

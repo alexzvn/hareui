@@ -262,6 +262,90 @@ On devices that support hover, hovered items get a `bg-default` background with 
 - **Focus**: a `:focus-visible` ring for keyboard focus
 - **Disabled**: `aria-disabled` on the item
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The NavigationMenu component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/navigation-menu/navigation-menu.css)):
+
+#### Base Classes
+
+- `.h-navigation-menu` - Base menu container
+
+#### Element Classes
+
+- `.h-navigation-menu__list` - Each list of items
+- `.h-navigation-menu__label` - A group label
+- `.h-navigation-menu__item` - A top-level item
+- `.h-navigation-menu__link-row` - The row around a link and its actions (vertical)
+- `.h-navigation-menu__link` - A top-level link or trigger
+- `.h-navigation-menu__link-leading-icon` - The leading icon
+- `.h-navigation-menu__link-leading-avatar` - The leading avatar
+- `.h-navigation-menu__link-label` - The link label
+- `.h-navigation-menu__link-label-external-icon` - The external link icon
+- `.h-navigation-menu__link-trailing` - The trailing content
+- `.h-navigation-menu__link-trailing-badge` - The trailing badge
+- `.h-navigation-menu__link-trailing-kbd` - The trailing keyboard shortcut
+- `.h-navigation-menu__link-trailing-icon` - The chevron, turned while the item is open
+- `.h-navigation-menu__link-actions` - The row actions, shown on hover and focus
+- `.h-navigation-menu__link-action` - The row actions button
+- `.h-navigation-menu__link-actions-menu` - The row actions dropdown
+- `.h-navigation-menu__link-actions-item-icon` - An icon in the row actions dropdown
+- `.h-navigation-menu__child-list` - The list of an item's children
+- `.h-navigation-menu__child-label` - A label in the list of children
+- `.h-navigation-menu__child-link` - A child link
+- `.h-navigation-menu__child-link-wrapper` - The text of a child link
+- `.h-navigation-menu__child-link-icon` - The icon of a child link
+- `.h-navigation-menu__child-link-label` - The label of a child link
+- `.h-navigation-menu__child-link-label-external-icon` - The external link icon of a child link
+- `.h-navigation-menu__child-link-description` - The description of a child link
+- `.h-navigation-menu__separator` - The divider between groups
+- `.h-navigation-menu__viewport-wrapper` - The wrapper under a horizontal menu
+- `.h-navigation-menu__viewport` - The panel that holds the open content
+- `.h-navigation-menu__content` - The content of an item
+- `.h-navigation-menu__indicator` - The arrow's track under the open trigger
+- `.h-navigation-menu__arrow` - The arrow
+
+#### Orientation Classes
+
+- `.h-navigation-menu--horizontal` - A horizontal menu
+- `.h-navigation-menu--vertical` - A vertical menu
+- `.h-navigation-menu--content-vertical` - Content in a single narrow column
+
+#### Variant Classes
+
+- `.h-navigation-menu--link` - Links without a background
+- `.h-navigation-menu--accent` - Accent active item
+- `.h-navigation-menu--success` - Success active item
+- `.h-navigation-menu--warning` - Warning active item
+- `.h-navigation-menu--danger` - Danger active item
+
+The `pill` variant and the default color add no class.
+
+#### Modifier Classes
+
+- `.h-navigation-menu--highlight` - Draws a line next to the active item
+- `.h-navigation-menu--highlight-accent` - Accent highlight line
+- `.h-navigation-menu--highlight-success` - Success highlight line
+- `.h-navigation-menu--highlight-warning` - Warning highlight line
+- `.h-navigation-menu--highlight-danger` - Danger highlight line
+- `.h-navigation-menu--collapsed` - The collapsed icon rail
+- `.h-navigation-menu__content--collapsed` - The popover of a collapsed item
+- `.h-navigation-menu__child-list--collapsed` - The list in that popover
+- `.h-navigation-menu__child-link--collapsed` - A link in that popover
+- `.h-navigation-menu__child-link-icon--collapsed` - A link icon in that popover
+
+#### State Classes
+
+- `.h-navigation-menu__link--active` - The active link
+- `.h-navigation-menu__link-leading-icon--active` - The icon of the active link
+- `.h-navigation-menu__child-link--active` - The active child link
+- `.h-navigation-menu__child-link-icon--active` - The icon of the active child link
+- `.h-navigation-menu__link--disabled` - A disabled link
+- `.h-navigation-menu__link-actions-item-icon--danger` - The icon of a danger action
+
+The popover of a collapsed item renders outside the menu, so its parts carry `--collapsed` classes of their own. With `unstyled`, the viewport, the indicator and the open content keep their positions.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

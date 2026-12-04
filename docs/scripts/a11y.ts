@@ -464,6 +464,7 @@ const main = async () => {
   const demos = readdirSync(DEMOS, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.vue') && !file.startsWith('_shared'))
     .map((file) => file.slice(0, -'.vue'.length).replaceAll('\\', '/'))
+    .filter((name) => name.split('/').length === 2)
     .filter((name) => (!only || name === only) && (!component || name.split('/')[0] === component))
     .sort()
 

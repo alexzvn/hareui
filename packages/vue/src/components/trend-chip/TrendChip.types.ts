@@ -22,7 +22,7 @@ export type TrendChipProps = {
    * Exposed as `data-trend`.
    * @defaultValue 'up'
    */
-  trend?: ComponentVariants<TrendChip>['trend']
+  trend?: 'up' | 'down' | 'neutral'
   /**
    * Visual style of the chip.
    * @defaultValue 'soft'

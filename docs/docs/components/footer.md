@@ -70,6 +70,25 @@ app.use(
 | `right`     | `footer-right`     | The `#right` slot                                                           |
 | `bottom`    | `footer-bottom`    | Full-width area below the bar, rendered when `#bottom` is used              |
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The Footer component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/footer/footer.css)):
+
+#### Base Classes
+
+- `.h-footer` - Top border, small muted text
+
+#### Element Classes
+
+- `.h-footer__top` - Area above the bar
+- `.h-footer__bottom` - Area below the bar
+- `.h-footer__container` - Width-limited bar, one row on wide screens
+- `.h-footer__left` - The `#left` slot
+- `.h-footer__center` - The default slot
+- `.h-footer__right` - The `#right` slot
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

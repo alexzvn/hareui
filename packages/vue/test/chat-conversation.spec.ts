@@ -1,9 +1,11 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import { ChatConversation } from '@/components/chat-conversation'
-import type { ChatMessageData } from '@/types/chat'
+import { PromptInput } from '@/components/prompt-input'
+import { createHareUI } from '@/config'
+import type { ChatMessageData, ChatStatus } from '@/types/chat'
 
 const message = (id: string, role: 'user' | 'assistant', text: string): ChatMessageData => ({
   id,
@@ -60,12 +62,59 @@ const scrollTo = async (wrapper: ReturnType<typeof mountConversation>, top: numb
 const buttonState = (wrapper: ReturnType<typeof mountConversation>) =>
   wrapper.get('[data-slot=chat-conversation-scroll-button-container]').attributes('data-state')
 
+const log = (wrapper: ReturnType<typeof mountConversation>) => wrapper.get('[role=log]')
+
+const listen = (root: Element) => {
+  const heard: string[] = []
+  const observer = new MutationObserver((records) => {
+    for (const { target } of records) {
+      const element = target instanceof Element ? target : target.parentElement
+      const region = element?.closest('[data-slot=chat-conversation-status], [aria-live=polite]')
+      const text = region?.textContent?.trim()
+
+      if (text) heard.push(text)
+    }
+  })
+
+  observer.observe(root, { subtree: true, childList: true, characterData: true })
+
+  return heard
+}
+
+const mountChats = (count: number) => {
+  const statuses = Array.from({ length: count }, () => ref<ChatStatus>('ready'))
+  const Chats = defineComponent(
+    () => () =>
+      h(
+        'div',
+        statuses.map((status) =>
+          h(
+            ChatConversation,
+            { messages, status: status.value },
+            { footer: () => h(PromptInput, { modelValue: '', status: status.value }) },
+          ),
+        ),
+      ),
+  )
+
+  const wrapper = mount(Chats, { attachTo: document.body })
+  const chats = wrapper.findAll('[data-slot=chat-conversation]').map((conversation, index) => ({
+    heard: listen(conversation.element),
+    stop: () => conversation.get('[data-slot=prompt-input-send]').trigger('click'),
+    setStatus: async (value: ChatStatus) => {
+      statuses[index].value = value
+      await flushPromises()
+    },
+  }))
+
+  return { wrapper, chats }
+}
+
 describe('ChatConversation', () => {
   it('renders the messages in a log and starts at the bottom', () => {
     const wrapper = mountConversation()
 
-    expect(wrapper.attributes('role')).toBe('log')
-    expect(wrapper.text()).toContain('Hello! How can I help?')
+    expect(log(wrapper).text()).toContain('Hello! How can I help?')
     expect(wrapper.element.scrollTop).toBe(600)
     expect(buttonState(wrapper)).toBe('hidden')
     wrapper.unmount()
@@ -78,7 +127,7 @@ describe('ChatConversation', () => {
     resize()
 
     expect(wrapper.element.scrollTop).toBe(900)
-    expect(wrapper.attributes('aria-busy')).toBe('true')
+    expect(log(wrapper).attributes('aria-busy')).toBe('true')
     wrapper.unmount()
   })
 
@@ -136,6 +185,119 @@ describe('ChatConversation', () => {
     resize()
 
     expect(wrapper.element.scrollTop).toBe(900)
+    wrapper.unmount()
+  })
+
+  it('is a named, focusable scroll region around the log (CH-08)', () => {
+    const wrapper = mountConversation()
+
+    expect(wrapper.attributes('role')).toBe('region')
+    expect(wrapper.attributes('aria-label')).toBe('Conversation')
+    expect(wrapper.attributes('tabindex')).toBe('0')
+    expect(log(wrapper).element).not.toBe(wrapper.element)
+    wrapper.unmount()
+  })
+
+  it('keeps the footer outside the log (CH-07)', () => {
+    const wrapper = mountConversation(
+      {},
+      { footer: () => h('textarea', { 'aria-label': 'Message' }) },
+    )
+
+    expect(wrapper.find('[data-slot=chat-conversation-footer]').exists()).toBe(true)
+    expect(log(wrapper).find('textarea').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('silences the log while streaming and announces the finished reply once (CH-06)', async () => {
+    const wrapper = mountConversation({ status: 'submitted' })
+    const status = () => wrapper.get('[data-slot=chat-conversation-status]')
+
+    expect(status().attributes('role')).toBe('status')
+    expect(log(wrapper).attributes('aria-live')).toBeUndefined()
+
+    await wrapper.setProps({ status: 'streaming' })
+    expect(log(wrapper).attributes('aria-live')).toBe('off')
+    expect(status().text()).toBe('')
+
+    await wrapper.setProps({ status: 'ready' })
+    expect(log(wrapper).attributes('aria-live')).toBeUndefined()
+    expect(status().text()).toBe('Response complete')
+
+    await wrapper.setProps({ status: 'submitted' })
+    expect(status().text()).toBe('')
+    wrapper.unmount()
+  })
+
+  it('announces a stop from its footer prompt input once and never as complete (CH-06)', async () => {
+    const {
+      wrapper,
+      chats: [chat],
+    } = mountChats(1)
+
+    await chat.setStatus('submitted')
+    await chat.setStatus('streaming')
+    await chat.stop()
+    await chat.setStatus('ready')
+    expect(chat.heard).toEqual(['Response stopped'])
+
+    await chat.setStatus('submitted')
+    await chat.setStatus('streaming')
+    await chat.setStatus('ready')
+    expect(chat.heard).toEqual(['Response stopped', 'Response complete'])
+    wrapper.unmount()
+  })
+
+  it('keeps a stop to its own conversation when another finishes first (CH-06)', async () => {
+    const {
+      wrapper,
+      chats: [stopped, finished],
+    } = mountChats(2)
+
+    await stopped.setStatus('submitted')
+    await finished.setStatus('submitted')
+    await stopped.setStatus('streaming')
+    await finished.setStatus('streaming')
+    await stopped.stop()
+    await finished.setStatus('ready')
+    await stopped.setStatus('ready')
+
+    expect(stopped.heard).toEqual(['Response stopped'])
+    expect(finished.heard).toEqual(['Response complete'])
+    wrapper.unmount()
+  })
+
+  it('moves focus from the scroll button to the last message (CH-09)', async () => {
+    const wrapper = mountConversation()
+
+    await scrollTo(wrapper, 100)
+    const button = wrapper.get<HTMLButtonElement>('[data-slot=chat-conversation-scroll-button]')
+
+    button.element.focus()
+    await button.trigger('click')
+
+    const last = wrapper.findAll('[data-slot=chat-message]').at(-1)!
+
+    expect(last.attributes('tabindex')).toBe('-1')
+    expect(document.activeElement).toBe(last.element)
+    wrapper.unmount()
+  })
+
+  it('makes the hidden scroll button inert, also unstyled (F4)', async () => {
+    const wrapper = mount(ChatConversation, {
+      props: { messages },
+      global: { plugins: [createHareUI({ unstyled: true })] },
+      attachTo: document.body,
+    })
+
+    const container = () => wrapper.get('[data-slot=chat-conversation-scroll-button-container]')
+
+    expect(container().attributes('data-state')).toBe('hidden')
+    expect(container().attributes()).toHaveProperty('inert')
+
+    await scrollTo(wrapper, 100)
+    expect(container().attributes('data-state')).toBe('visible')
+    expect(container().attributes()).not.toHaveProperty('inert')
     wrapper.unmount()
   })
 

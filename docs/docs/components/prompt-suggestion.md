@@ -71,6 +71,42 @@ Place short pills under an assistant message to offer the next question. Set `tr
 
 <ComponentPreview name="prompt-suggestion/follow-ups" />
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The PromptSuggestion component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/prompt-suggestion/prompt-suggestion.css)):
+
+#### Base Classes
+
+- `.h-prompt-suggestion` - A column of the header and groups
+
+#### Element Classes
+
+- `.h-prompt-suggestion__header` - Holds the title and description
+- `.h-prompt-suggestion__title` - The heading
+- `.h-prompt-suggestion__description` - The text below the heading
+- `.h-prompt-suggestion__group` - One group of prompts
+- `.h-prompt-suggestion__group-header` - Holds the group label and description
+- `.h-prompt-suggestion__group-label` - The group label
+- `.h-prompt-suggestion__group-description` - The group description
+- `.h-prompt-suggestion__items` - The grid of prompts
+- `.h-prompt-suggestion__item` - One prompt button
+- `.h-prompt-suggestion__item-text` - Holds the prompt label and description
+- `.h-prompt-suggestion__item-label` - The prompt label
+- `.h-prompt-suggestion__item-description` - The prompt description
+- `.h-prompt-suggestion__item-trailing` - The chevron, shown on hover and focus
+- `.h-prompt-suggestion__item-footer` - The card footer row
+- `.h-prompt-suggestion__item-meta` - The meta text in the footer
+- `.h-prompt-suggestion__item-tags` - The tags in the footer
+
+#### Variant Classes
+
+- `.h-prompt-suggestion--pill` - Outlined rows in one or two columns
+- `.h-prompt-suggestion--card` - Surface cards in up to three columns
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### Props

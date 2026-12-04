@@ -1,7 +1,6 @@
 import type { Column, Header, Table } from '@tanstack/vue-table'
-import { nextTick } from 'vue'
 
-import type { DropTarget } from '@/composables/useDragAndDrop'
+import type { DropTarget } from '@/composables/dragAndDrop.types'
 import { useDragAndDrop } from '@/composables/useDragAndDrop'
 import { useLocale } from '@/composables/useLocale'
 
@@ -80,22 +79,27 @@ export const useRichTableColumnReorder = <T extends RichTableData>(
     return !!column && getSiblings(column).some((sibling) => sibling.id === target.key)
   }
 
+  const findHeader = (key: string) => {
+    const headers = options
+      .getRootElement()
+      ?.querySelectorAll<HTMLElement>(`[${COLUMN_KEY_ATTRIBUTE}]`)
+
+    return [...(headers ?? [])].find(
+      (element) => element.getAttribute(COLUMN_KEY_ATTRIBUTE) === key,
+    )
+  }
+
   const getLabel = (key: string) => {
+    const text = findHeader(key)?.textContent?.replace(/\s+/g, ' ').trim()
+    if (text) return text
+
     const header = getColumn(key)?.columnDef.header
 
     return typeof header === 'string' ? header : key
   }
 
-  // The new order moves the focused header in the DOM, which drops the focus: put it back
-  const refocusHeader = (key: string) => {
-    const headers = options
-      .getRootElement()
-      ?.querySelectorAll<HTMLElement>(`[${COLUMN_KEY_ATTRIBUTE}]`)
-
-    const header = [...(headers ?? [])].find(
-      (element) => element.getAttribute(COLUMN_KEY_ATTRIBUTE) === key,
-    )
-
+  const focusItem = (key: string) => {
+    const header = findHeader(key)
     if (header && document.activeElement !== header) header.focus()
   }
 
@@ -103,7 +107,6 @@ export const useRichTableColumnReorder = <T extends RichTableData>(
     const column = getColumn(key)
     if (!column) return
 
-    const isHeaderFocused = document.activeElement?.getAttribute(COLUMN_KEY_ATTRIBUTE) === column.id
     const move = { id: column.id, target }
     table.setColumnOrder(
       moveId(
@@ -119,8 +122,6 @@ export const useRichTableColumnReorder = <T extends RichTableData>(
         ...pinning,
         [side]: moveId(pinning[side] ?? [], move),
       }))
-
-    if (isHeaderFocused) void nextTick(() => refocusHeader(column.id))
   }
 
   const drag = useDragAndDrop({
@@ -132,6 +133,7 @@ export const useRichTableColumnReorder = <T extends RichTableData>(
     canDrop,
     getLabel,
     onDrop,
+    focusItem,
   })
 
   // Only leaf column headers drag: group and placeholder cells span other columns

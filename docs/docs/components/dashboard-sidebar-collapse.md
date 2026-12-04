@@ -73,6 +73,16 @@ Each rendered element carries a `data-slot` attribute, so you can target it with
 | -------- | ---------------------------- | ----------------------------- |
 | `base`   | `dashboard-sidebar-collapse` | The button. Hidden below `md` |
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The DashboardSidebarCollapse component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/dashboard-sidebar-collapse/dashboard-sidebar-collapse.css)):
+
+#### Base Classes
+
+- `.h-dashboard-sidebar-collapse` - Hidden below `md`, centred on a collapsed sidebar's rail
+
+The button also carries the Button classes. The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### DashboardSidebarCollapse Props

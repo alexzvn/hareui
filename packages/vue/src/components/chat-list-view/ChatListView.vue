@@ -10,7 +10,11 @@
     :variant="variant"
     :virtualize="virtualize"
     :aria-label="ariaLabel"
-    :ui="{ base: ui.base(), item: ui.item(), selectionCell: ui.selectionCell() }"
+    :ui="{
+      base: ui.base(),
+      item: ui.item(),
+      selectionCell: ui.selectionCell({ class: multiple ? undefined : 'hidden' }),
+    }"
     v-bind="actionListener"
     @update:model-value="onUpdate"
   >
@@ -96,11 +100,7 @@ const instance = getCurrentInstance()
 
 const ui = useComponentUI('chatListView', {
   theme,
-  variantProps: () => ({
-    density: props.density,
-    multiple: props.multiple,
-    variant: props.variant,
-  }),
+  variantProps: () => ({ density: props.density, variant: props.variant }),
   props,
 })
 

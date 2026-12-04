@@ -45,6 +45,26 @@ describe('chat-source', () => {
     expect(wrapper.find('a').exists()).toBe(false)
     expect(wrapper.find('[data-slot=chat-source-title]').text()).toBe('report.pdf')
   })
+
+  it('describes the chip with the description, with the preview or without', () => {
+    for (const preview of [undefined, false]) {
+      const wrapper = mount(ChatSource, {
+        props: { part: urlPart, description: 'How to set up the example.', preview },
+      })
+
+      const id = wrapper.get('[data-slot=chat-source-trigger]').attributes('aria-describedby')
+
+      expect(wrapper.get(`[id="${id}"]`).text()).toBe('How to set up the example.')
+    }
+  })
+
+  it('has no description reference without a description', () => {
+    const wrapper = mount(ChatSource, { props: { part: urlPart } })
+
+    expect(
+      wrapper.get('[data-slot=chat-source-trigger]').attributes('aria-describedby'),
+    ).toBeUndefined()
+  })
 })
 
 describe('chat-sources', () => {
@@ -78,5 +98,11 @@ describe('chat-sources', () => {
     const wrapper = mount(ChatSources, { props: { sources: [urlPart], label: 'Sources' } })
 
     expect(wrapper.find('[data-slot=chat-sources-trigger]').text()).toBe('Sources')
+  })
+
+  it('wraps its trigger in no heading', () => {
+    const wrapper = mount(ChatSources, { props: { sources: [urlPart] } })
+
+    expect(wrapper.find('h1, h2, h3, h4, h5, h6').exists()).toBe(false)
   })
 })

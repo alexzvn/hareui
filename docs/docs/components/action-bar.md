@@ -16,7 +16,7 @@ The action bar is a pill-shaped [Toolbar](./toolbar) fixed to the bottom centre 
 turns `true`, and out when it turns `false`. Bind it with `v-model:open`. Use `default-open` when you don't need to
 control it.
 
-The bar floats over the page, 24 px above the bottom edge (plus the safe area on phones). Leave about 6rem of padding
+The bar floats over the page, 24px above the bottom edge (plus the safe area on phones). Leave about 6rem of padding
 below the content it acts on, as the examples do with `pb-24`, so it never covers the last rows.
 
 <ComponentPreview name="action-bar/basic" contain />
@@ -40,7 +40,7 @@ The bar doesn't track a selection itself: bind `open` to whatever decides when i
 
 ### Responsive Labels
 
-Wrap the text of a button in an element with the `labelClass` slot prop. Below 640 px the text is hidden on screen, so
+Wrap the text of a button in an element with the `labelClass` slot prop. Below 640px the text is hidden on screen, so
 the button shrinks to its icon, and screen readers still read the label. Switch the preview to a phone to see it.
 
 ```vue
@@ -92,6 +92,31 @@ Use the `ui` prop to move the bar or restyle the pill. `class` applies to the pi
 - Its `aria-label` defaults to "Actions" (translated through the `App` locale). Set your own that says what the
   actions apply to.
 - With reduced motion requested, the bar appears and disappears without animating.
+
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The ActionBar component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/action-bar/action-bar.css)):
+
+#### Base & Element Classes
+
+- `.h-action-bar` - Fixed, bottom-centred row that animates in and out
+- `.h-action-bar__toolbar` - The Toolbar pill
+- `.h-action-bar__prefix` - Leading section
+- `.h-action-bar__content` - Main actions
+- `.h-action-bar__suffix` - Trailing section
+- `.h-action-bar__label` - Button label, visually hidden below 640px
+
+#### Orientation Classes
+
+- `.h-action-bar__prefix--vertical` - Leading section as a column
+- `.h-action-bar__content--vertical` - Main actions as a column
+- `.h-action-bar__suffix--vertical` - Trailing section as a column
+
+The default horizontal orientation adds no class. The pill is a Toolbar, so it also carries the `.h-toolbar` classes.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API Reference
 

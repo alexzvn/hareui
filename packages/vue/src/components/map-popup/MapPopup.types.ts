@@ -29,7 +29,7 @@ export type MapPopupProps = {
    * @defaultValue 8
    */
   sideOffset?: number
-  /** The popup's accessible name. */
+  /** The popup's accessible name. Defaults to the localized "Map popup"; name what it shows. */
   label?: string
   /** Additional classes merged into the popup card. */
   class?: ClassValue

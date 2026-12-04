@@ -173,6 +173,41 @@ app.use(
 
 > **Note:** The [Label](/docs/components/label), [Description](/docs/components/description) and [FieldError](/docs/components/field-error) have their own themes.
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The Rating component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/rating/rating.css)):
+
+#### Base Classes
+
+- `.h-rating` - Root radio group with the label, description and error
+- `.h-rating__items` - Row (or column) of icons
+- `.h-rating__item` - One item, shrinks while pressed
+- `.h-rating__icon` - Icon wrapper, sized by `size`
+- `.h-rating__fill` - Filled layer of a partly rated item
+- `.h-rating__step` - Transparent radio over the item
+
+#### Color Classes
+
+- `.h-rating--accent` - Accent fill
+- `.h-rating--success` - Success fill
+- `.h-rating--danger` - Danger fill
+- `.h-rating--default` - Foreground fill
+
+#### Size Classes
+
+- `.h-rating--sm` - Small icons
+- `.h-rating--lg` - Large icons
+
+#### Modifier Classes
+
+- `.h-rating--vertical` - Stacks the icons in a column
+- `.h-rating--readonly` - Default cursor, no press feedback
+- `.h-rating--disabled` - Dims the icons
+
+The default `warning` color and `md` size add no class.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ### Interactive States
 
 - **Disabled**: `aria-disabled="true"` on the root. The icons dim to 50%

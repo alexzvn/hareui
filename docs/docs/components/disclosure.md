@@ -31,6 +31,7 @@ Disclosure is composed through props and named slots:
 
 - Without `#trigger`, a `<button data-slot="disclosure-trigger">` renders `title` followed by the indicator.
 - With `#trigger`, your element (for example a Button) gets the toggle handler. It also receives `aria-expanded` and `aria-controls`.
+- The trigger sits in an `<h3>`. Set `heading-level` to fit your page's outline, or to `false` for a plain `<div>` when the disclosure isn't a section of the page.
 
 ## Examples
 

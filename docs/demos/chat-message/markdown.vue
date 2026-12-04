@@ -3,7 +3,7 @@
     <ChatMessage :message="question" />
     <ChatMessage :message="answer" icon="icon-[gravity-ui--sparkles]">
       <template #text="{ part }">
-        <Markdown :value="part.text" />
+        <Markdown :value="part.text" :heading-offset="2" />
       </template>
     </ChatMessage>
   </div>

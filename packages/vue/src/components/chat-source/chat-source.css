@@ -1,0 +1,98 @@
+.h-chat-source {
+  @apply inline-flex h-5 max-w-full items-center align-middle;
+}
+
+.h-chat-source__trigger {
+  @apply inline-flex h-5 max-w-40 items-center gap-1 rounded-full bg-default px-1.5 py-0 text-xs text-muted no-underline no-highlight;
+  @apply transition-colors duration-100 ease-out motion-reduce:transition-none;
+}
+
+.h-chat-source__icon {
+  @apply size-3.5 shrink-0 rounded-full object-cover;
+}
+
+.h-chat-source__favicon {
+  @apply size-3.5 shrink-0 rounded-full bg-white object-cover p-px;
+}
+
+.h-chat-source__icon-fallback {
+  @apply inline-flex size-3.5 shrink-0 items-center justify-center rounded-full bg-muted/20 text-[10px] font-medium text-muted;
+}
+
+.h-chat-source__title {
+  @apply min-w-0 truncate text-start font-normal;
+}
+
+.h-chat-source__preview {
+  @apply w-80;
+}
+
+.h-chat-source__preview-dialog {
+  @apply p-1;
+}
+
+.h-chat-source__preview-link {
+  @apply flex flex-col gap-1.5 rounded-2xl p-2 no-underline outline-none;
+}
+
+.h-chat-source__preview-header {
+  @apply flex items-center gap-1.5 text-xs text-muted;
+}
+
+.h-chat-source__preview-domain {
+  @apply truncate;
+}
+
+.h-chat-source__preview-title {
+  @apply line-clamp-2 text-sm font-medium text-foreground;
+}
+
+.h-chat-source__preview-description {
+  @apply line-clamp-2 text-sm text-muted;
+}
+
+.h-chat-source--link .h-chat-source__trigger {
+  @apply cursor-(--cursor-interactive) hover:bg-default-hover hover:text-foreground;
+}
+
+.h-chat-sources {
+  @apply w-full;
+}
+
+.h-chat-sources__heading {
+  @apply w-full;
+}
+
+.h-chat-sources__trigger {
+  @apply inline-flex min-h-8 w-fit cursor-(--cursor-interactive) items-center gap-2 rounded-3xl py-1 text-start text-xs font-medium text-muted no-highlight;
+  @apply transition-colors duration-100 ease-out motion-reduce:transition-none;
+  @apply hover:text-foreground;
+}
+
+.h-chat-sources__label {
+  @apply inline-flex min-w-0 items-center gap-2;
+}
+
+.h-chat-sources__favicons {
+  @apply inline-flex -space-x-1.5;
+}
+
+.h-chat-sources__favicon {
+  @apply size-5 rounded-full border border-background bg-white object-cover p-px;
+}
+
+.h-chat-sources__content {
+  @apply border-t-0 border-default data-[expanded=true]:border-t;
+}
+
+.h-chat-sources__indicator {
+  @apply size-3.5 shrink-0 text-muted;
+}
+
+.h-chat-sources__body {
+  @apply px-2 pt-2 pb-0;
+}
+
+.h-chat-sources__list {
+  @apply flex flex-wrap items-center gap-2;
+}

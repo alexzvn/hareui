@@ -4,7 +4,8 @@
       v-if="open"
       :id="listboxId"
       ref="floating"
-      role="listbox"
+      :role="hasOptions ? 'listbox' : undefined"
+      :aria-label="hasOptions ? label : undefined"
       v-bind="$attrs"
       :class="ui.base()"
       :style="floatingStyles"
@@ -12,14 +13,14 @@
       @mousedown.prevent
     >
       <div :class="ui.viewport()" role="presentation">
-        <div v-if="loading" :class="ui.empty()" role="presentation" data-slot="loading">
+        <div v-if="loading" :class="ui.empty()" aria-hidden="true" data-slot="loading">
           <Spinner size="sm" color="current" />
         </div>
-        <div v-else-if="!groups.length" :class="ui.empty()" role="presentation" data-slot="empty">
+        <div v-else-if="!hasOptions" :class="ui.empty()" data-slot="empty">
           <slot name="empty" :search-term="searchTerm" />
         </div>
-        <template v-for="(group, groupIndex) in loading ? [] : groups" :key="groupIndex">
-          <div v-if="groupIndex > 0" :class="ui.separator()" role="separator" />
+        <template v-for="(group, groupIndex) in hasOptions ? groups : []" :key="groupIndex">
+          <div v-if="groupIndex > 0" :class="ui.separator()" role="none" />
           <div
             :class="ui.group({ class: group.section?.class })"
             role="group"
@@ -56,6 +57,7 @@
         </template>
       </div>
     </div>
+    <span role="status" class="sr-only" data-slot="editor-menu-status">{{ status }}</span>
   </Teleport>
 </template>
 
@@ -75,12 +77,14 @@ import {
 } from 'vue'
 
 import Spinner from '@/components/spinner/Spinner.vue'
+import { useLocale } from '@/composables/useLocale'
 import { usePortal } from '@/composables/usePortal'
 import type { PortalTarget } from '@/config'
 import type { ClassValue } from '@/utils/tv'
 
 import type { EditorMenuSection } from './EditorSuggestionMenu.types'
 import { floatingMiddleware } from './floating'
+import { comboboxOwners } from './useEditorMenu'
 import type { EditorMenuGroup, EditorMenuItemBase } from './useEditorMenu'
 
 type MenuSlot = (classes?: { class?: ClassValue }) => string
@@ -100,6 +104,7 @@ const props = withDefaults(
     align?: 'start' | 'center' | 'end'
     sideOffset?: number
     portal?: PortalTarget
+    label: string
     ui: Record<'base' | 'viewport' | 'group' | 'label' | 'separator' | 'item' | 'empty', MenuSlot>
   }>(),
   // Without it Vue reads a missing `portal` as `false`, as it can be a boolean.
@@ -174,17 +179,20 @@ watchEffect((onCleanup) => {
   onCleanup(autoUpdate(reference, element, update))
 })
 
-// The editor keeps focus while the menu is open, so it carries the combobox state for screen readers.
-const COMBOBOX_ATTRIBUTES = [
-  'aria-expanded',
-  'aria-controls',
-  'aria-activedescendant',
-  'aria-autocomplete',
-]
+const COMBOBOX_ATTRIBUTES = ['aria-controls', 'aria-activedescendant', 'aria-autocomplete']
+
+const hasOptions = computed(
+  () => !props.loading && props.groups.some((group) => group.options.length),
+)
 
 const clearComboboxAttributes = () => {
   if (props.editor.isDestroyed) return
-  for (const name of COMBOBOX_ATTRIBUTES) props.editor.view.dom.removeAttribute(name)
+
+  const dom = props.editor.view.dom
+  if (comboboxOwners.get(dom) !== listboxId) return
+
+  comboboxOwners.delete(dom)
+  for (const name of COMBOBOX_ATTRIBUTES) dom.removeAttribute(name)
 }
 
 watch(
@@ -192,20 +200,59 @@ watch(
   async ([open]) => {
     if (!open) return clearComboboxAttributes()
     await nextTick()
-    if (props.editor.isDestroyed) return
+    if (!props.open || props.editor.isDestroyed) return
 
     const dom = props.editor.view.dom
     const active = floating.value?.querySelector(`#${CSS.escape(optionId(props.highlightedIndex))}`)
-    dom.setAttribute('aria-expanded', 'true')
-    dom.setAttribute('aria-controls', listboxId)
+    comboboxOwners.set(dom, listboxId)
     dom.setAttribute('aria-autocomplete', 'list')
+    dom.toggleAttribute('aria-controls', hasOptions.value)
+    if (hasOptions.value) dom.setAttribute('aria-controls', listboxId)
     dom.toggleAttribute('aria-activedescendant', !!active)
     if (active) dom.setAttribute('aria-activedescendant', active.id)
   },
   { immediate: true },
 )
 
-onBeforeUnmount(clearComboboxAttributes)
+const { t } = useLocale()
+
+const optionCount = computed(() =>
+  props.groups.reduce(
+    (count, group) => count + group.options.filter((entry) => entry.index >= 0).length,
+    0,
+  ),
+)
+
+const statusMessage = computed(() => {
+  if (!props.open) return ''
+  if (props.loading) return t('editorMenu.loading')
+  if (!hasOptions.value) return t('editorMenu.noResults')
+
+  return t('editorMenu.results', { count: optionCount.value })
+})
+
+const STATUS_DELAY = 500
+const status = ref('')
+let statusTimer: ReturnType<typeof setTimeout> | undefined
+
+watch(statusMessage, (message) => {
+  clearTimeout(statusTimer)
+
+  if (!message) {
+    status.value = ''
+
+    return
+  }
+
+  statusTimer = setTimeout(() => {
+    status.value = message
+  }, STATUS_DELAY)
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(statusTimer)
+  clearComboboxAttributes()
+})
 
 // Arrow keys move the highlight without moving focus, so the highlighted option is scrolled into view by hand. The
 // first option of a group brings its heading along.

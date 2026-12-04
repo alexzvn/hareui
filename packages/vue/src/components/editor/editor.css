@@ -1,0 +1,147 @@
+.h-editor {
+  @apply relative flex w-full cursor-text flex-col overflow-hidden rounded-2xl bg-field text-foreground;
+  @apply border-(length:--border-width-field) border-field-border;
+  @apply hover:border-field-border-hover;
+  transition:
+    background-color 150ms var(--ease-smooth),
+    border-color 150ms var(--ease-smooth),
+    box-shadow 150ms var(--ease-out);
+  @apply motion-reduce:transition-none;
+
+  &:has(.ProseMirror:focus) {
+    @apply border-field-border-focus bg-field-focus;
+  }
+
+  &:has([data-reordering]) .prosemirror-dropcursor-block {
+    @apply hidden;
+  }
+}
+
+.h-editor--secondary {
+  @apply bg-default shadow-none;
+
+  &:has(.ProseMirror:focus) {
+    @apply bg-default;
+  }
+}
+
+.h-editor--disabled {
+  @apply cursor-not-allowed opacity-60 hover:border-field-border;
+
+  & .h-editor__viewport {
+    @apply cursor-not-allowed;
+  }
+}
+
+.h-editor__viewport {
+  @apply min-h-0 flex-1 cursor-text overflow-y-auto;
+}
+
+.h-editor__footer {
+  @apply flex min-h-10 cursor-default items-center justify-between gap-3 px-3 py-2 text-xs text-muted;
+}
+
+.h-editor__content {
+  @apply min-h-[180px] px-4 py-3 text-sm/6 text-foreground outline-none selection:bg-accent-soft;
+
+  & > * + * {
+    @apply mt-3;
+  }
+
+  & :is(h1, h2, h3, h4, h5, h6) {
+    @apply tracking-normal;
+  }
+
+  & h1 {
+    @apply text-2xl/8;
+  }
+
+  & h2 {
+    @apply text-xl/7;
+  }
+
+  & h3 {
+    @apply text-lg/7;
+  }
+
+  & h4 {
+    @apply text-base/6;
+  }
+
+  & h5 {
+    @apply text-sm/6;
+  }
+
+  & h6 {
+    @apply text-sm/6 text-muted;
+  }
+
+  & p {
+    @apply min-h-6;
+  }
+
+  & :is(ul, ol) {
+    @apply ps-6;
+  }
+
+  & li + li {
+    @apply mt-1;
+  }
+
+  & ul[data-type='taskList'] {
+    @apply list-none ps-1;
+  }
+
+  & li[data-checked] {
+    @apply flex gap-2;
+  }
+
+  & li[data-checked] > label {
+    @apply mt-1;
+  }
+
+  & code {
+    @apply rounded-md px-0.75 text-[0.9em];
+  }
+
+  & pre {
+    @apply overflow-x-auto rounded-xl bg-default-hover p-3 font-mono text-sm text-foreground;
+  }
+
+  & pre code {
+    @apply p-0 text-inherit;
+  }
+
+  & .mention {
+    @apply rounded-[calc(var(--radius)*0.75)] bg-accent-soft px-1 text-accent;
+  }
+
+  & [data-type='horizontalRule'] {
+    @apply py-2;
+  }
+
+  & hr {
+    @apply border-t border-separator;
+  }
+
+  & img {
+    @apply block h-auto max-w-full rounded-xl;
+  }
+
+  & .ProseMirror-selectednode {
+    @apply rounded-sm outline-2 outline-offset-2 outline-accent;
+  }
+
+  & :is(p, h1, h2, h3, h4, h5, h6).is-empty::before {
+    @apply pointer-events-none float-start h-0 text-muted content-[attr(data-placeholder)];
+  }
+
+  [data-slot='editor']:has([data-slot='editor-drag-handle']) & {
+    @apply sm:ps-12;
+  }
+}
+
+.h-editor__content--placeholder-first-line
+  :is(p, h1, h2, h3, h4, h5, h6).is-empty:not(.is-editor-empty:first-child)::before {
+  content: none;
+}

@@ -1,5 +1,5 @@
 <template>
-  <Primitive :as="as" data-slot="dashboard-group" :class="ui.base()">
+  <Primitive :as="as" data-slot="dashboard-group" :class="ui.base({ class: 'flex' })">
     <slot />
   </Primitive>
 </template>

@@ -9,7 +9,7 @@
     :data-side="side"
     :data-collapsed="isCollapsed"
     :data-dragging="isDragging"
-    :class="ui.root()"
+    :class="ui.root({ class: 'w-[max(var(--width),3rem)]' })"
     :style="{ '--width': `${size || 0}${unit}` }"
   >
     <div v-if="!!slots.header" data-slot="dashboard-sidebar-header" :class="ui.header()">

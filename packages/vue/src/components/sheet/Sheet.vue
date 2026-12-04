@@ -1,5 +1,6 @@
 <template>
   <DialogRoot :open="isOpen" modal @update:open="onOpenChange">
+    <SheetTitleId />
     <DialogTrigger v-if="!!slots.default" as-child>
       <slot :open="isOpen" />
     </DialogTrigger>
@@ -62,16 +63,19 @@
                 data-sheet-content
                 :data-placement="placement"
                 :aria-describedby="undefined"
+                :aria-labelledby="props.ariaLabel ? undefined : titleId"
+                :aria-label="props.ariaLabel"
                 :style="dialogStyle(config, stack.index)"
                 :class="ui.dialog()"
                 @escape-key-down="onEscapeKeyDown"
+                @keydown="onScrollKeydown"
                 @interact-outside="onInteractOutside"
                 @open-auto-focus="onOpenAutoFocus"
               >
-                <VisuallyHidden v-if="slots.content && title" as-child>
+                <VisuallyHidden v-if="slots.content && hasTitle" as-child>
                   <DialogTitle>{{ title }}</DialogTitle>
                 </VisuallyHidden>
-                <slot name="content" :close="close">
+                <slot name="content" :close="close" :title-id="titleId">
                   <div
                     v-if="showHandle && placement !== 'top'"
                     aria-hidden="true"
@@ -91,11 +95,11 @@
                       />
                     </slot>
                   </DialogClose>
-                  <VisuallyHidden v-if="!showHeaderTitle" as-child>
+                  <VisuallyHidden v-if="hasTitle && !showHeaderTitle" as-child>
                     <DialogTitle>{{ title }}</DialogTitle>
                   </VisuallyHidden>
                   <div v-if="hasHeader" data-slot="sheet-header" :class="ui.header()">
-                    <slot name="header">
+                    <slot name="header" :title-id="titleId">
                       <DialogTitle
                         v-if="showHeaderTitle"
                         data-slot="sheet-heading"
@@ -107,7 +111,13 @@
                       </DialogTitle>
                     </slot>
                   </div>
-                  <div v-if="!!slots.body" data-slot="sheet-body" :class="ui.body()">
+                  <div
+                    v-if="!!slots.body"
+                    ref="body"
+                    data-slot="sheet-body"
+                    v-bind="bodyRegion"
+                    :class="ui.body()"
+                  >
                     <slot name="body" :close="close" />
                   </div>
                   <div v-if="!!slots.footer" data-slot="sheet-footer" :class="ui.footer()">
@@ -123,6 +133,14 @@
                     <span data-slot="sheet-handle-bar" :class="ui.handleBar()" />
                   </div>
                 </slot>
+                <DialogClose
+                  v-if="dismissible && !closeButton"
+                  data-slot="sheet-dismiss"
+                  tabindex="-1"
+                  class="sr-only"
+                >
+                  {{ t('sheet.dismiss') }}
+                </DialogClose>
               </DialogContent>
             </div>
           </div>
@@ -144,16 +162,31 @@ import {
   DialogPortal,
   DialogRoot,
   DialogTitle,
+  injectDialogRootContext,
   DialogTrigger,
   VisuallyHidden,
   useBodyScrollLock,
   useDirection,
 } from 'reka-ui'
-import { computed, onWatcherCleanup, reactive, useSlots, useTemplateRef, watch } from 'vue'
+import {
+  computed,
+  defineComponent,
+  onWatcherCleanup,
+  reactive,
+  ref,
+  useId,
+  useSlots,
+  useTemplateRef,
+  watch,
+  watchPostEffect,
+} from 'vue'
 
 import ResolvedCloseButton from '@/components/close-button/ResolvedCloseButton.vue'
 import { useComponentUI } from '@/composables/useComponentUI'
 import { useDialogShell } from '@/composables/useDialogShell'
+import { useLocale } from '@/composables/useLocale'
+import { hasTabbableDescendant } from '@/utils/tabbable'
+import { warn } from '@/utils/warn'
 
 import type { SheetEmits, SheetProps, SheetSlots } from './Sheet.types'
 import {
@@ -171,7 +204,7 @@ import {
 import { registerSheet, useSheetStack } from './sheetStack'
 import theme from './theme'
 import { useSheetHandleDrag } from './useSheetHandleDrag'
-import { useSheetMotion } from './useSheetMotion'
+import { onScrollKeydown, useSheetMotion } from './useSheetMotion'
 
 // `undefined` defaults stop Vue casting absent boolean props to `false`, so uncontrolled mode and the placement-based
 // handle default apply.
@@ -256,6 +289,62 @@ const {
   snapPoint: () => props.snapPoint,
   onSnapPointChange: (index) => emit('update:snapPoint', index),
   lifecycle: presenceListeners,
+})
+
+const { t } = useLocale()
+
+const titleId = useId()
+
+const SheetTitleId = defineComponent(() => {
+  injectDialogRootContext().titleId = titleId
+  return () => null
+})
+
+const hasTitle = computed(() => !!(props.title || slots.title))
+
+watchPostEffect(() => {
+  const el = dialogContent.value?.$el as HTMLElement | undefined
+  if (!isOpen.value || !el || props.ariaLabel) return
+  if (el.querySelector(`[id="${titleId}"]`)?.textContent?.trim()) return
+
+  warn(
+    'Sheet has no accessible name: set `title` or `aria-label`, or put the `titleId` slot prop on a heading in `#header` / `#content`.',
+  )
+})
+
+const body = useTemplateRef<HTMLElement>('body')
+const isBodyScrollable = ref(false)
+
+watch(
+  body,
+  (el) => {
+    isBodyScrollable.value = false
+    if (!el) return
+
+    const measure = () => {
+      isBodyScrollable.value = el.scrollHeight > el.clientHeight && !hasTabbableDescendant(el)
+    }
+
+    measure()
+    const resize = new ResizeObserver(measure)
+    const mutation = new MutationObserver(measure)
+    resize.observe(el)
+    mutation.observe(el, { childList: true, subtree: true, characterData: true })
+
+    onWatcherCleanup(() => {
+      resize.disconnect()
+      mutation.disconnect()
+    })
+  },
+  { flush: 'post' },
+)
+
+const bodyRegion = computed(() => {
+  if (!isBodyScrollable.value) return {}
+
+  const name = props.ariaLabel ? { 'aria-label': props.ariaLabel } : { 'aria-labelledby': titleId }
+
+  return { tabindex: 0, role: 'region', ...name }
 })
 
 // Nested sheets stack by mount order: the sheets below follow the timelines of the ones above.

@@ -4,6 +4,8 @@ import { defineComponent, h, onUpdated } from 'vue'
 
 import Markdown from '@/components/markdown/Markdown.vue'
 
+import { expectAccessible } from './a11y'
+
 describe('markdown', () => {
   it('renders blocks and inline markup as elements', () => {
     const wrapper = mount(Markdown, {
@@ -102,6 +104,39 @@ describe('markdown', () => {
       'data-lang': 'ts',
       'data-meta': 'title="app.ts"',
     })
+  })
+
+  it('names each task checkbox by its item text', async () => {
+    const wrapper = mount(Markdown, {
+      props: { value: '- [x] done **now**\n- [ ] open\n\n- [ ] loose' },
+      attachTo: document.body,
+    })
+
+    const boxes = wrapper.findAll('input[type=checkbox]')
+    const names = boxes.map(
+      (box) => document.getElementById(box.attributes('aria-labelledby')!)?.textContent,
+    )
+
+    expect(names).toEqual(['done now', 'open', 'loose'])
+    expect(new Set(boxes.map((box) => box.attributes('aria-labelledby'))).size).toBe(3)
+    await expectAccessible(wrapper)
+
+    wrapper.unmount()
+  })
+
+  it('moves headings down by headingOffset and keeps the source level', async () => {
+    const wrapper = mount(Markdown, {
+      props: { value: '# A\n\n### B\n\n###### C', headingOffset: 2 },
+    })
+
+    const headings = wrapper.findAll('h1, h2, h3, h4, h5, h6')
+
+    expect(headings.map((heading) => heading.element.tagName)).toEqual(['H3', 'H5', 'H6'])
+    expect(headings.map((heading) => heading.attributes('data-level'))).toEqual(['1', '3', '6'])
+
+    await wrapper.setProps({ headingOffset: 0 })
+
+    expect(wrapper.find('h1').text()).toBe('A')
   })
 })
 

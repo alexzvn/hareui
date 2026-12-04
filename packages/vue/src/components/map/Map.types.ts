@@ -89,6 +89,13 @@ export type MapProps<M extends MapMarkerItem = MapMarkerItem, P extends MapPoint
    * @defaultValue false
    */
   loading?: boolean
+  /** The map's accessible name, read when it takes focus. Defaults to the localized "Map". */
+  label?: string
+  /**
+   * What the map shows, read after its name. Screen readers can't read what's drawn on the canvas, so also give the
+   * data as a list or table next to the map.
+   */
+  description?: string
   /** Markers drawn with `MapMarker`, customised with the `#marker`, `#tooltip` and `#popup` slots. */
   markers?: M[]
   /** Routes drawn with `MapRoute`. */

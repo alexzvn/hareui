@@ -36,7 +36,7 @@ import { PromptInput } from '@hareui/vue'
 </PromptInput>
 ```
 
-Attributes such as `aria-label` or `maxlength` go to the textarea. Set `submit-on-enter` to `false` to make Enter add a line and Ctrl/Cmd+Enter send instead.
+Attributes such as `id`, `aria-label` or `maxlength` go to the textarea. The textarea is named "Message input" until you label it: pass `aria-labelledby`, or an `id` that a `<label for>` points at. PromptInputEditor's editable isn't a form control, so label it with `aria-labelledby`. Set `submit-on-enter` to `false` to make Enter add a line and Ctrl/Cmd+Enter send instead.
 
 When you replace the textarea with the `body` slot, bind `inputAttrs` to your own input so those attributes still reach it:
 
@@ -70,7 +70,7 @@ Bind `v-model:files` to attach files: the toolbar gets an attach button, and fil
 
 Bind `v-model:queue` to let users write the next prompt while a response runs. Sending while the status is `submitted` or `streaming` adds the prompt to the queue above the composer instead of stopping the response. Each queued prompt can be sent now, moved back into the input to edit, or removed. Sending one now moves it to the front and emits `send`. Send the next queued prompt yourself once the status is `ready` again.
 
-The row actions show on hover. Set `queue-actions` to `always` to keep them visible, for example on touch screens.
+The row actions show on hover. Set `queue-actions` to `always` to keep them visible, for example on touch screens. Removing a prompt moves focus to the next row's remove button, else the previous row's, else the input.
 
 <ComponentPreview name="prompt-input/queue" />
 
@@ -125,6 +125,70 @@ import { PromptInputEditor } from '@hareui/vue/editor'
 ```
 
 <ComponentPreview name="prompt-input/tokens" />
+
+## Accessibility
+
+- The textarea takes `id`, so a `<label for>` names it. Without a label, it's named "Message input".
+- Screen readers hear, politely, when a prompt is queued, when a response is stopped and when one fails.
+
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The PromptInput component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/prompt-input/prompt-input.css)):
+
+#### Base & Size Classes
+
+- `.h-prompt-input` - Base composer styles
+- `.h-prompt-input--sm` - Small size variant
+- `.h-prompt-input--lg` - Large size variant
+
+The default `md` size adds no class.
+
+#### Variant Classes
+
+- `.h-prompt-input--secondary` - Sits on the default fill
+
+The default `primary` variant adds no class.
+
+#### Layout Classes
+
+- `.h-prompt-input--compact` - One row that grows into the stacked shape
+- `.h-prompt-input--inline` - Always one row
+
+The default `stacked` layout adds no class.
+
+#### Modifier Classes
+
+- `.h-prompt-input--expanded` - A compact composer that has grown
+- `.h-prompt-input--queue-actions-always` - Queue actions show without hover
+- `.h-prompt-input--disabled` - Disabled composer
+
+#### Element Classes
+
+- `.h-prompt-input__queue` - The queue above the field
+- `.h-prompt-input__queue-list` - The list of queued prompts
+- `.h-prompt-input__queue-item` - One queued prompt
+- `.h-prompt-input__queue-item-icon` - The queued prompt's icon
+- `.h-prompt-input__queue-item-body` - Holds the text and the files
+- `.h-prompt-input__queue-item-content` - The queued text
+- `.h-prompt-input__queue-item-files` - The queued file names
+- `.h-prompt-input__queue-item-actions` - Send, edit and remove
+- `.h-prompt-input__shell` - The field around the input and the toolbar
+- `.h-prompt-input__content` - Holds the header, attachments and input
+- `.h-prompt-input__header` - The `header` slot
+- `.h-prompt-input__attachments` - The attachments
+- `.h-prompt-input__textarea` - The textarea, or the `body` slot's wrapper
+- `.h-prompt-input__toolbar` - The toolbar
+- `.h-prompt-input__toolbar-start` - The `leading` slot
+- `.h-prompt-input__toolbar-end` - The `trailing` and `submit` slots
+- `.h-prompt-input__action` - The attach button
+- `.h-prompt-input__send` - The send button
+- `.h-prompt-input__footer` - The `footer` slot
+
+`PromptInputEditor` uses the PromptInput classes. Its editor overrides go through the [Editor](/docs/components/editor) `ui` as utilities.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API
 

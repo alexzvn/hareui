@@ -1,5 +1,6 @@
 <template>
   <Disclosure
+    :heading-level="false"
     data-slot="chat-tool"
     :data-state="resolvedState"
     :data-expandable="isExpandable ? 'true' : 'false'"
@@ -15,6 +16,7 @@
   >
     <template #trigger="{ indicator }">
       <button
+        ref="trigger"
         data-slot="chat-tool-trigger"
         :data-expandable="isExpandable ? 'true' : 'false'"
         :class="ui.trigger()"
@@ -63,13 +65,31 @@
             {{ resolvedErrorText }}
           </slot>
         </div>
-        <div v-if="isAwaitingApproval" data-slot="chat-tool-approval" :class="ui.approval()">
+        <div
+          v-if="isAwaitingApproval"
+          ref="approval"
+          data-slot="chat-tool-approval"
+          :class="ui.approval()"
+        >
           <slot name="approval" v-bind="slotProps" :approve="approve" :deny="deny">
             <div :class="ui.actions()">
-              <Button data-slot="chat-tool-deny" size="sm" variant="secondary" @click="deny">
+              <span :id="nameId" hidden>{{ name }}</span>
+              <Button
+                data-slot="chat-tool-deny"
+                size="sm"
+                variant="secondary"
+                :aria-describedby="nameId"
+                @click="deny"
+              >
                 {{ t('chatTool.deny') }}
               </Button>
-              <Button data-slot="chat-tool-approve" size="sm" variant="primary" @click="approve">
+              <Button
+                data-slot="chat-tool-approve"
+                size="sm"
+                variant="primary"
+                :aria-describedby="nameId"
+                @click="approve"
+              >
                 {{ t('chatTool.approve') }}
               </Button>
             </div>
@@ -81,7 +101,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, nextTick, useId, useTemplateRef, watch } from 'vue'
 
 import Button from '@/components/button/Button.vue'
 import Disclosure from '@/components/disclosure/Disclosure.vue'
@@ -180,8 +200,21 @@ const { isOpen, setOpen } = useControllableOpen({
   onUpdate: (open) => emit('update:open', open),
 })
 
+const trigger = useTemplateRef<HTMLButtonElement>('trigger')
+const approval = useTemplateRef<HTMLElement>('approval')
+
+const nameId = useId()
+
 watch(isAwaitingApproval, (isAwaiting) => {
-  if (isAwaiting) setOpen(true)
+  if (isAwaiting) {
+    setOpen(true)
+
+    return
+  }
+
+  const hasFocusInside = !!approval.value?.contains(document.activeElement)
+
+  if (hasFocusInside) nextTick(() => trigger.value?.focus())
 })
 
 // Short input stays on one line, the way the model wrote it; output is indented to be read

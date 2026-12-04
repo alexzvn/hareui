@@ -10,6 +10,8 @@ import type {
 } from '@/components/scroll-area/ScrollArea.types'
 import ScrollArea from '@/components/scroll-area/ScrollArea.vue'
 
+import { expectAccessible } from './a11y'
+
 type Row = { id: number; title: string }
 
 const rows: Row[] = Array.from({ length: 1000 }, (_, index) => ({
@@ -220,5 +222,138 @@ describe('ScrollArea virtualize', () => {
 
     // 3 items share each 30 px row: 334 rows for 1000 items
     expect(area.get('[data-slot=viewport]').attributes('style')).toContain('10020px')
+  })
+})
+
+describe('ScrollArea accessibility', () => {
+  const mountContent = (content: () => unknown, attrs: Record<string, unknown> = {}) => {
+    wrapper = mount(ScrollArea, {
+      attrs,
+      slots: { default: content as never },
+      attachTo: document.body,
+    })
+
+    return wrapper.element as HTMLElement
+  }
+
+  it('takes a tab stop when it overflows and holds nothing focusable', async () => {
+    mockLayout()
+    const root = mountContent(() => h('p', 'Long terms of service'))
+    await nextTick()
+
+    expect(root.getAttribute('tabindex')).toBe('0')
+  })
+
+  it('takes no tab stop when its content is focusable or it does not overflow', async () => {
+    mockLayout()
+    const withLink = mountContent(() => h('a', { href: '#terms' }, 'Terms'))
+    await nextTick()
+    expect(withLink.hasAttribute('tabindex')).toBe(false)
+    wrapper!.unmount()
+
+    vi.restoreAllMocks()
+    const short = mountContent(() => h('p', 'Short'))
+    await nextTick()
+    expect(short.hasAttribute('tabindex')).toBe(false)
+  })
+
+  it('takes a tab stop when its only focusable content is hidden', async () => {
+    mockLayout()
+
+    const hiddenOnly = mountContent(() =>
+      h('div', { style: { display: 'none' } }, [h('button', 'Accept')]),
+    )
+
+    await nextTick()
+    expect(hiddenOnly.getAttribute('tabindex')).toBe('0')
+    wrapper!.unmount()
+
+    const visible = mountContent(() => h('button', 'Accept'))
+    await nextTick()
+    expect(visible.hasAttribute('tabindex')).toBe(false)
+  })
+
+  it('takes a tab stop while its only focusable content is hidden after mount', async () => {
+    mockLayout()
+    const root = mountContent(() => h('button', 'Accept'))
+    await nextTick()
+    expect(root.hasAttribute('tabindex')).toBe(false)
+
+    const button = root.querySelector('button')!
+    button.hidden = true
+    await vi.waitFor(() => expect(root.getAttribute('tabindex')).toBe('0'))
+
+    button.hidden = false
+    await vi.waitFor(() => expect(root.hasAttribute('tabindex')).toBe(false))
+  })
+
+  it('is a named region with aria-label, and has no role unnamed', async () => {
+    mockLayout()
+    const named = mountContent(() => h('p', 'Terms'), { 'aria-label': 'Terms of service' })
+    await nextTick()
+
+    expect(named.getAttribute('role')).toBe('region')
+    expect(named.getAttribute('aria-label')).toBe('Terms of service')
+    await expectAccessible(named)
+    wrapper!.unmount()
+
+    const unnamed = mountContent(() => h('p', 'Terms'))
+    expect(unnamed.hasAttribute('role')).toBe(false)
+  })
+
+  it('renders the list and items as listAs and itemAs', async () => {
+    const area = mountArea({ items: rows.slice(0, 3), listAs: 'ul', itemAs: 'li' })
+
+    expect(area.get('[data-slot=viewport]').element.tagName).toBe('UL')
+    expect(area.findAll('ul > li[data-slot=item]')).toHaveLength(3)
+
+    expect(area.find('[aria-setsize]').exists()).toBe(false)
+    await expectAccessible(area.element)
+  })
+
+  it('gives virtualized items their position in the full list', async () => {
+    mockLayout()
+    const area = mountArea({ items: rows, virtualize: uniformRows, listAs: 'ul', itemAs: 'li' })
+    await vi.waitFor(() => expect(renderedIndices(area).length).toBeGreaterThan(0))
+
+    const first = area.get('li[data-index="0"]')
+    expect(first.attributes('aria-setsize')).toBe('1000')
+    expect(first.attributes('aria-posinset')).toBe('1')
+    expect(area.get('li[data-index="3"]').attributes('aria-posinset')).toBe('4')
+    await expectAccessible(area.element)
+  })
+
+  it('sets no position attributes on div items', async () => {
+    mockLayout()
+    const area = mountArea({ items: rows, virtualize: uniformRows })
+    await vi.waitFor(() => expect(renderedIndices(area).length).toBeGreaterThan(0))
+
+    expect(area.find('[aria-setsize]').exists()).toBe(false)
+  })
+
+  it('keeps the focused virtual item rendered when it scrolls out of view', async () => {
+    mockLayout()
+
+    const area = mountArea({ items: rows, virtualize: uniformRows }, ({ item, index }) =>
+      h('button', { type: 'button', 'data-row': index }, item.title),
+    )
+
+    await vi.waitFor(() => expect(renderedIndices(area)).toContain(0))
+
+    const button = area.get<HTMLButtonElement>('[data-row="0"]').element
+    button.focus()
+    expect(document.activeElement).toBe(button)
+
+    const root = area.element as HTMLElement
+    root.scrollTop = 15_000
+    root.dispatchEvent(new Event('scroll'))
+
+    await vi.waitFor(() => expect(renderedIndices(area)).toContain(500))
+    expect(renderedIndices(area)).toContain(0)
+    expect(renderedIndices(area)).not.toContain(1)
+    expect(document.activeElement).toBe(button)
+
+    button.blur()
+    await vi.waitFor(() => expect(renderedIndices(area)).not.toContain(0))
   })
 })

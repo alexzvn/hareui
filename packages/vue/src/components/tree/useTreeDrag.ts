@@ -1,7 +1,7 @@
-import { computed, nextTick, onScopeDispose, watch } from 'vue'
+import { computed, onScopeDispose, watch } from 'vue'
 
+import type { DropTarget } from '@/composables/dragAndDrop.types'
 import { useDragAndDrop } from '@/composables/useDragAndDrop'
-import type { DropTarget } from '@/composables/useDragAndDrop'
 import { useLocale } from '@/composables/useLocale'
 
 import type { TreeItem, TreeMoveEvent } from './Tree.types'
@@ -201,28 +201,18 @@ export const useTreeDrag = (options: UseTreeDragOptions) => {
     attempt()
   }
 
-  // Moving rows remounts them or moves them in the DOM, which drops the focus: it goes back to the row that had it,
-  // or to the folder it went into when that folder is collapsed
   const onDrop = (keys: string[], target: DropTarget) => {
-    const active = document.activeElement
-    const focusedKey = options.root()?.contains(active)
-      ? active?.getAttribute('data-key')
-      : undefined
-
     options.onMove(toMove(keys, target))
 
     // The moved rows show where they went
     if (target.position === 'inside' && !options.isExpanded(target.key)) options.expand(target.key)
-    if (typeof focusedKey !== 'string') return
+  }
 
-    void nextTick(() => {
-      const isVisible = options
-        .getVisibleItems()
-        .some((item) => options.getKey(item) === focusedKey)
+  const focusItem = (focusedKey: string, target?: DropTarget) => {
+    const isVisible = options.getVisibleItems().some((item) => options.getKey(item) === focusedKey)
 
-      const key = isVisible ? focusedKey : target.key
-      if (document.activeElement?.getAttribute('data-key') !== key) focusRow(key)
-    })
+    const key = isVisible || !target ? focusedKey : target.key
+    if (document.activeElement?.getAttribute('data-key') !== key) focusRow(key)
   }
 
   const isCollapsedFolder = (key: string) => {
@@ -245,6 +235,7 @@ export const useTreeDrag = (options: UseTreeDragOptions) => {
     expandTarget: (target) =>
       target.position === 'inside' && isCollapsedFolder(target.key) && options.expand(target.key),
     onDrop,
+    focusItem,
     preparePreview,
   })
 

@@ -4,20 +4,25 @@
       ref="base"
       data-slot="map-marker"
       :role="isInteractive ? 'button' : 'img'"
-      :tabindex="isInteractive ? 0 : undefined"
+      :tabindex="isInteractive || tooltipId ? 0 : undefined"
       :aria-label="label ?? t('map.marker')"
+      :aria-roledescription="draggable ? t('map.draggableMarker') : undefined"
+      :aria-describedby="describedBy"
       :aria-haspopup="popup ? 'dialog' : undefined"
       :aria-expanded="popup ? popup.isOpen.value : undefined"
       :data-open="popup?.isOpen.value || undefined"
       :data-draggable="draggable || undefined"
-      :class="ui.base()"
+      :class="ui.base({ class: MARKER_CLASS })"
       @click="press"
       @keydown.enter.space.prevent="press"
+      @keydown="moveByKey"
+      @keyup="ARROW_KEYS[$event.key] && endKeyDrag()"
       @pointerenter="hover(true)"
       @pointerleave="hover(false)"
       @focusin="isFocused = true"
-      @focusout="isFocused = false"
+      @focusout="onFocusout"
     >
+      <span v-if="draggable" :id="hintId" hidden>{{ t('map.dragInstructions') }}</span>
       <template v-if="hasOwnContent()">
         <slot />
       </template>
@@ -43,6 +48,7 @@ import {
   provide,
   ref,
   shallowRef,
+  useId,
   useTemplateRef,
   watch,
 } from 'vue'
@@ -68,12 +74,27 @@ const slots = defineSlots<MapMarkerSlots>()
 
 const OVERLAYS = new Set<unknown>([MapMarkerTooltip, MapMarkerPopup, Comment])
 
+const MARKER_CLASS =
+  'relative [&[role=button]]:before:absolute [&[role=button]]:before:-inset-1 [&[role=button]]:before:rounded-full'
+
+const KEY_STEP = 10
+const LARGE_KEY_STEP = 50
+
+const ARROW_KEYS: Record<string, [x: number, y: number]> = {
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+}
+
 const { t } = useLocale()
 const instance = getCurrentInstance()
 const context = injectMapContext('MapMarker')
 const baseRef = useTemplateRef<HTMLDivElement>('base')
 const element = shallowRef<HTMLElement>()
 const popup = shallowRef<MarkerPopupHandle>()
+const tooltipId = shallowRef<string>()
+const hintId = useId()
 const isHovered = ref(false)
 const isFocused = ref(false)
 
@@ -90,6 +111,10 @@ const hasOwnContent = () => isContent((slots.default?.() ?? []) as VNode[])
 
 const isInteractive = computed(
   () => Boolean(popup.value) || props.draggable || Boolean(instance?.vnode.props?.onClick),
+)
+
+const describedBy = computed(
+  () => [props.draggable && hintId, tooltipId.value].filter(Boolean).join(' ') || undefined,
 )
 
 const hover = (value: boolean) => {
@@ -109,6 +134,7 @@ provide(mapMarkerContextKey, {
   base: baseRef,
   isActive: computed(() => isHovered.value || isFocused.value),
   popup,
+  tooltipId,
 })
 
 provide(mapPopupTriggerKey, baseRef)
@@ -119,6 +145,36 @@ const readPosition = () => {
   const { lng, lat } = marker!.getLngLat()
 
   return { long: lng, lat }
+}
+
+let isKeyDragging = false
+
+const moveByKey = (event: KeyboardEvent) => {
+  const direction = ARROW_KEYS[event.key]
+  const map = context.map.value
+  if (!props.draggable || !direction || !marker || !map || event.target !== baseRef.value) return
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+
+  event.preventDefault()
+  event.stopPropagation()
+
+  const step = event.shiftKey ? LARGE_KEY_STEP : KEY_STEP
+  const { x, y } = map.project(marker.getLngLat())
+  marker.setLngLat(map.unproject([x + direction[0] * step, y + direction[1] * step]))
+  isKeyDragging = true
+  emit('update:position', toPositionLike(readPosition(), props.position))
+}
+
+const endKeyDrag = () => {
+  if (!isKeyDragging) return
+
+  isKeyDragging = false
+  emit('dragend', readPosition())
+}
+
+const onFocusout = () => {
+  isFocused.value = false
+  endKeyDrag()
 }
 
 watch(

@@ -1,0 +1,37 @@
+.h-action-bar {
+  @apply pointer-events-none fixed inset-x-0 bottom-[calc(--spacing(6)+env(safe-area-inset-bottom,0px))] z-50 flex justify-center duration-300 ease-[linear(0,0.1342_6.9%,0.3638_13.8%,0.5692_20.7%,0.7222_27.6%,0.8267_34.5%,0.8944_41.4%,0.9367_48.3%,0.9626_55.2%,0.9782_62.1%,0.9874_69%,0.9927_75.9%,0.9959_82.8%,0.9976_89.7%,0.9987_96.6%,1)];
+
+  &:where([data-state='open']) {
+    @apply animate-in fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none;
+  }
+
+  &:where([data-state='closed']) {
+    @apply animate-out fade-out-0 slide-out-to-bottom-2 motion-reduce:animate-none;
+  }
+}
+
+.h-action-bar__toolbar {
+  @apply pointer-events-auto rounded-3xl p-1.5 px-3 shadow-overlay max-sm:p-1 max-sm:px-2;
+}
+
+.h-action-bar__prefix {
+  @apply flex items-center gap-2.5 max-sm:gap-1.5;
+}
+
+.h-action-bar__content {
+  @apply flex items-center gap-1;
+}
+
+.h-action-bar__suffix {
+  @apply flex items-center;
+}
+
+.h-action-bar__prefix--vertical,
+.h-action-bar__content--vertical,
+.h-action-bar__suffix--vertical {
+  @apply flex-col;
+}
+
+.h-action-bar__label {
+  @apply text-sm font-medium max-sm:sr-only;
+}

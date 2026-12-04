@@ -2,24 +2,37 @@
   <div
     ref="viewport"
     data-slot="chat-conversation"
-    role="log"
+    role="region"
+    tabindex="0"
+    :aria-label="t('chatConversation.label')"
     :data-status="status"
     :data-footer="slots.footer ? '' : undefined"
     :style="footerHeight ? { '--chat-conversation-footer': `${footerHeight}px` } : undefined"
-    :aria-busy="isBusy || undefined"
-    :class="ui.base()"
+    :class="
+      ui.base({
+        class: 'overflow-y-auto [scroll-padding-bottom:var(--chat-conversation-footer,0px)]',
+      })
+    "
     @scroll.passive="listeners.scroll"
     @wheel.passive="listeners.wheel"
     @touchstart.passive="listeners.touchstart"
     @touchmove.passive="listeners.touchmove"
   >
-    <div ref="content" data-slot="chat-conversation-content" :class="ui.content()">
+    <div
+      ref="content"
+      data-slot="chat-conversation-content"
+      role="log"
+      :aria-live="status === 'streaming' ? 'off' : undefined"
+      :aria-busy="isBusy || undefined"
+      :class="ui.content()"
+    >
       <slot :messages="messages" :status="status">
         <ChatMessage
           v-for="message in messages"
           :key="message.id"
           :data-message-id="message.id"
           :message="message"
+          tabindex="-1"
           v-bind="getRoleProps(message)"
           :actions="message === pendingMessage ? undefined : getRoleProps(message)?.actions"
         >
@@ -36,6 +49,7 @@
           v-if="isIndicatorShown"
           data-slot="chat-conversation-indicator"
           role="assistant"
+          tabindex="-1"
           :parts="[]"
           v-bind="indicatorProps"
         >
@@ -47,11 +61,25 @@
         </ChatMessage>
       </slot>
     </div>
+    <span
+      role="status"
+      data-slot="chat-conversation-status"
+      :class="ui.status({ class: 'sr-only' })"
+      >{{ announcement }}</span
+    >
     <div
       v-if="scrollButton !== false || slots['scroll-button']"
       data-slot="chat-conversation-scroll-button-container"
       :data-state="isButtonVisible ? 'visible' : 'hidden'"
-      :class="ui.scrollButtonContainer()"
+      :inert="!isButtonVisible"
+      :class="
+        ui.scrollButtonContainer({
+          class: [
+            'sticky bottom-[calc(var(--chat-conversation-footer,0px)+1rem)]',
+            !isButtonVisible && 'invisible pointer-events-none',
+          ],
+        })
+      "
     >
       <slot
         name="scroll-button"
@@ -87,14 +115,19 @@
         </Button>
       </slot>
     </div>
-    <div v-if="slots.footer" ref="footer" data-slot="chat-conversation-footer" :class="ui.footer()">
+    <div
+      v-if="slots.footer"
+      ref="footer"
+      data-slot="chat-conversation-footer"
+      :class="ui.footer({ class: 'sticky bottom-0' })"
+    >
       <slot name="footer" :status="status" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onWatcherCleanup, ref, useTemplateRef, watch } from 'vue'
+import { computed, onWatcherCleanup, provide, ref, useTemplateRef, watch } from 'vue'
 
 import Button from '@/components/button/Button.vue'
 import ChatLoader from '@/components/chat-loader/ChatLoader.vue'
@@ -109,6 +142,7 @@ import type {
   ChatConversationProps,
   ChatConversationSlots,
 } from './ChatConversation.types'
+import { chatConversationContextKey } from './context'
 import theme from './theme'
 import { useStickToBottom } from './useStickToBottom'
 
@@ -226,13 +260,39 @@ watch(
   { flush: 'post' },
 )
 
-const onScrollButtonClick = () => scrollToBottom('smooth')
+const onScrollButtonClick = () => {
+  scrollToBottom('smooth')
+
+  const messages = content.value?.querySelectorAll<HTMLElement>('[data-slot="chat-message"]')
+  const target = messages?.[messages.length - 1] ?? viewport.value
+
+  target?.focus({ preventScroll: true })
+}
+
+const announcement = ref('')
+let isStopped = false
+
+provide(chatConversationContextKey, {
+  markStopped: () => {
+    isStopped = true
+  },
+})
 
 // Sending a message brings the reply into view, even after the user scrolled up
 watch(
   () => props.status,
-  (status) => {
+  (status, previous) => {
     if (status === 'submitted') scrollToBottom()
+
+    const isPreviousBusy = previous === 'submitted' || previous === 'streaming'
+
+    if (isBusy.value && !isPreviousBusy) isStopped = false
+
+    const isFinished = status === 'ready' && isPreviousBusy && !isStopped
+
+    if (!isBusy.value) isStopped = false
+
+    announcement.value = isFinished ? t('chatConversation.responseComplete') : ''
   },
   { flush: 'post' },
 )

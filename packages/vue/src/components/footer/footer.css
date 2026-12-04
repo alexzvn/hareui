@@ -1,0 +1,24 @@
+.h-footer {
+  @apply border-t border-separator text-sm text-muted;
+}
+
+.h-footer__top,
+.h-footer__bottom {
+  @apply py-8 lg:py-12;
+}
+
+.h-footer__container {
+  @apply mx-auto w-full max-w-(--container-max-width) px-(--container-padding) py-4 lg:flex lg:items-center lg:justify-between lg:gap-x-3 lg:py-3;
+}
+
+.h-footer__left {
+  @apply mt-2 flex items-center justify-center gap-x-2 lg:order-1 lg:mt-0 lg:flex-1 lg:justify-start;
+}
+
+.h-footer__center {
+  @apply mt-2 flex items-center justify-center lg:order-2 lg:mt-0;
+}
+
+.h-footer__right {
+  @apply flex items-center justify-center gap-x-2 lg:order-3 lg:flex-1 lg:justify-end;
+}

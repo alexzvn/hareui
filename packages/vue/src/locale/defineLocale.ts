@@ -6,15 +6,32 @@ export type Direction = 'ltr' | 'rtl'
 /** Every built-in string, nested by component. Shape of the English catalog. */
 export type Messages = typeof enMessages
 
+/**
+ * A message with one form per plural category of the locale (`Intl.PluralRules`), picked by the `count` param.
+ * Every form contains `{count}`. `other` is required; a missing category falls back to it.
+ *
+ * @example { one: '{count} result', other: '{count} results' }
+ */
+export type PluralMessage = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string }
+
 type LeafPath<T> = {
-  [K in keyof T & string]: T[K] extends string ? K : `${K}.${LeafPath<T[K]>}`
+  [K in keyof T & string]: T[K] extends string | PluralMessage ? K : `${K}.${LeafPath<T[K]>}`
 }[keyof T & string]
 
 /** The dotted key of a built-in string, e.g. `'modal.close'`. */
 export type MessageKey = LeafPath<Messages>
 
-/** Makes every nested key optional: a locale may translate any subset of `Messages`. */
-export type DeepPartial<T> = { [K in keyof T]?: T[K] extends string ? string : DeepPartial<T[K]> }
+/**
+ * Makes every nested key optional: a locale may translate any subset of `Messages`. A plural key takes a
+ * plural object with the locale's own categories, or one string.
+ */
+export type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends string
+    ? string
+    : T[K] extends PluralMessage
+      ? PluralMessage | string
+      : DeepPartial<T[K]>
+}
 
 /** A translation catalog for the built-in strings, passed to `App` `locale`. */
 export type Locale<M = DeepPartial<Messages>> = {

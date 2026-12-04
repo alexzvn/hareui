@@ -3,7 +3,12 @@
     :as="as"
     role="separator"
     data-slot="dashboard-resize-handle"
-    :class="ui.base({ class: 'touch-none select-none' })"
+    :class="
+      ui.base({
+        class:
+          'relative z-10 touch-none select-none before:absolute before:inset-y-0 before:-inset-x-1 before:z-1',
+      })
+    "
   >
     <slot />
   </Primitive>

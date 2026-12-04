@@ -99,7 +99,10 @@ export type PromptInputQueueSlotProps = {
   send: (index: number) => void
   /** Moves the prompt at an index back into the input, ahead of the current text. */
   edit: (index: number) => void
-  /** Removes the prompt at an index from the queue. */
+  /**
+   * Removes the prompt at an index from the queue, then focuses the next row's remove button (marked
+   * `data-slot="prompt-input-queue-remove"`), else the previous row's, else the input.
+   */
   remove: (index: number) => void
 }
 
@@ -112,7 +115,7 @@ export type PromptInputBodySlotProps = {
   /** Whether the input is disabled. */
   disabled: boolean
   /**
-   * Input attributes given to `PromptInput` (`aria-label`, `maxlength`, ...). Bind them on the slot's input with
+   * Input attributes given to `PromptInput` (`id`, `aria-label`, `maxlength`, ...). Bind them on the slot's input with
    * `v-bind="inputAttrs"`, or they're lost.
    */
   inputAttrs: Record<string, unknown>

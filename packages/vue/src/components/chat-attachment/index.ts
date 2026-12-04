@@ -24,6 +24,7 @@ export type {
 } from './ChatAttachmentInput.types'
 
 export type {
+  ChatAttachmentRejectReason,
   UseChatAttachmentInput,
   UseChatAttachmentInputOptions,
 } from './useChatAttachmentInput'

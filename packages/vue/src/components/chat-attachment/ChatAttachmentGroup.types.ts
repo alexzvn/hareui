@@ -43,7 +43,10 @@ export type ChatAttachmentGroupSlots = {
 export type ChatAttachmentGroupEmits = {
   /**
    * Emitted when an attachment's remove button is pressed, with the removed part, file or item. The index counts
-   * through `parts`, then `files`, then `items`, so with one list it is the index in that list.
+   * through `parts`, then `files`, then `items`, so with one list it is the index in that list. Focus moves to the
+   * next remove button, or the previous one.
    */
   remove: [index: number, item: ChatFilePart | File | ChatAttachmentProps]
+  /** Emitted when the last removable attachment is removed, so the composer can take focus. */
+  empty: []
 }

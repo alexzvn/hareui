@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 
 import { createHareUI } from '@/config'
 import * as lib from '@/index'
@@ -10,196 +10,20 @@ import {
   MapMarker,
   MapMarkerPopup,
   MapMarkerTooltip,
+  MapPopup,
   MapRoute,
   MapZoomControl,
   useMap,
 } from '@/map'
 import type { MapMarkerItem, MapMarkerSlotProps } from '@/map'
 
-// maplibre-gl draws with WebGL, which happy-dom lacks. The stand-in records the maps, markers and sources the
-// component creates and, like maplibre-gl, puts each marker's and popup's element in the map container.
-const fake = vi.hoisted(() => {
-  const imports = { count: 0 }
-  const maps: FakeMap[] = []
-  const markers: FakeMarker[] = []
-  const setWorkerUrl = vi.fn<(url: string) => void>()
+import { fake } from './theme/fake-maplibre'
 
-  type Listener = (event?: unknown) => void
-  type SourceData = { features?: { geometry: { coordinates: unknown } }[] }
+vi.mock('maplibre-gl', async () => {
+  const { fake: recorder, fakeMaplibre } = await import('./theme/fake-maplibre')
+  recorder.imports.count += 1
 
-  class Emitter {
-    readonly listeners = new Map<string, Listener[]>()
-
-    readonly on = (type: string, listener: Listener) => {
-      this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener])
-
-      return this
-    }
-
-    readonly off = (type: string, listener: Listener) => {
-      this.listeners.set(
-        type,
-        (this.listeners.get(type) ?? []).filter((other) => other !== listener),
-      )
-
-      return this
-    }
-
-    readonly fire = (type: string, event?: unknown) => {
-      for (const listener of this.listeners.get(type) ?? []) listener(event)
-    }
-  }
-
-  const handler = () => ({ enable: vi.fn<() => void>(), disable: vi.fn<() => void>() })
-
-  class FakeMap extends Emitter {
-    readonly container: HTMLElement
-    readonly canvas = document.createElement('canvas')
-    readonly sources = new Map<string, { data: SourceData }>()
-    readonly layers = new Set<string>()
-    center = { lng: 0, lat: 0 }
-    zoom = 1
-    readonly boxZoom = handler()
-    readonly doubleClickZoom = handler()
-    readonly dragPan = handler()
-    readonly dragRotate = handler()
-    readonly keyboard = handler()
-    readonly scrollZoom = handler()
-    readonly touchPitch = handler()
-    readonly touchZoomRotate = handler()
-    readonly remove = vi.fn<() => void>()
-    readonly flyTo = vi.fn<() => void>()
-    readonly easeTo = vi.fn<() => void>()
-    readonly fitBounds = vi.fn<() => void>()
-    readonly resetNorthPitch = vi.fn<() => void>()
-    readonly setFeatureState = vi.fn<() => void>()
-    readonly setLayoutProperty = vi.fn<() => void>()
-    readonly setPaintProperty = vi.fn<() => void>()
-    readonly setProjection = vi.fn<() => void>()
-    readonly setStyle = vi.fn<() => void>()
-    readonly setMinZoom = vi.fn<() => void>()
-    readonly setMaxZoom = vi.fn<() => void>()
-    readonly getCanvas = () => this.canvas
-    readonly getContainer = () => this.container
-    readonly getBearing = () => 0
-    readonly getPitch = () => 0
-    readonly getCenter = () => this.center
-    readonly getZoom = () => this.zoom
-    readonly getMinZoom = () => 0
-    readonly getMaxZoom = () => 22
-    readonly getStyle = () => ({ layers: [] })
-    readonly getLayer = (id: string) => (this.layers.has(id) ? { id } : undefined)
-    readonly getSource = (id: string) => this.sources.get(id)
-    readonly queryRenderedFeatures = () => []
-
-    readonly addSource = (id: string, source: { data: SourceData }) => {
-      const stored = { ...source, setData: (data: SourceData) => (stored.data = data) }
-      this.sources.set(id, stored)
-    }
-
-    readonly removeSource = (id: string) => this.sources.delete(id)
-    readonly addLayer = (layer: { id: string }) => this.layers.add(layer.id)
-    readonly removeLayer = (id: string) => this.layers.delete(id)
-    readonly zoomTo = vi.fn<(zoom: number) => void>()
-
-    readonly jumpTo = (camera: { center?: [number, number]; zoom?: number }) => {
-      if (camera.center) this.center = { lng: camera.center[0], lat: camera.center[1] }
-      if (camera.zoom !== undefined) this.zoom = camera.zoom
-    }
-
-    constructor(options: { container: HTMLElement; center: [number, number]; zoom: number }) {
-      super()
-      this.container = options.container
-      this.center = { lng: options.center[0], lat: options.center[1] }
-      this.zoom = options.zoom
-      maps.push(this)
-    }
-
-    /** Finishes loading: the style and the first frame. */
-    readonly load = () => {
-      this.fire('style.load')
-      this.fire('load')
-    }
-
-    /** Moves the camera as a drag would. */
-    readonly moveTo = (lng: number, lat: number) => {
-      this.center = { lng, lat }
-      this.fire('move')
-    }
-  }
-
-  class FakeMarker extends Emitter {
-    readonly element: HTMLElement
-    lngLat: [number, number] = [0, 0]
-    readonly setDraggable = vi.fn<() => void>()
-
-    readonly getLngLat = () => ({
-      lng: this.lngLat[0],
-      lat: this.lngLat[1],
-      toArray: () => this.lngLat,
-    })
-
-    constructor(options: { element: HTMLElement }) {
-      super()
-      this.element = options.element
-      markers.push(this)
-    }
-
-    readonly setLngLat = (lngLat: [number, number]) => {
-      this.lngLat = lngLat
-
-      return this
-    }
-
-    readonly addTo = (map: FakeMap) => {
-      map.container.append(this.element)
-
-      return this
-    }
-
-    readonly remove = () => {
-      this.element.remove()
-
-      return this
-    }
-  }
-
-  class FakePopup {
-    content: HTMLElement | undefined
-    readonly setLngLat = () => this
-
-    readonly setDOMContent = (content: HTMLElement) => {
-      this.content = content
-
-      return this
-    }
-
-    readonly addTo = (map: FakeMap) => {
-      if (this.content) map.container.append(this.content)
-
-      return this
-    }
-
-    readonly remove = () => {
-      this.content?.remove()
-
-      return this
-    }
-  }
-
-  return { FakeMap, FakeMarker, FakePopup, imports, maps, markers, setWorkerUrl }
-})
-
-vi.mock('maplibre-gl', () => {
-  fake.imports.count += 1
-
-  return {
-    Map: fake.FakeMap,
-    Marker: fake.FakeMarker,
-    Popup: fake.FakePopup,
-    getWorkerUrl: () => '',
-    setWorkerUrl: fake.setWorkerUrl,
-  }
+  return fakeMaplibre()
 })
 
 enableAutoUnmount(afterEach)
@@ -296,6 +120,17 @@ describe('Map', () => {
     expect(wrapper.emitted('markerClick')).toEqual([[MARKERS[0], expect.any(MouseEvent)]])
   })
 
+  it('makes the markers of `markers` buttons only while `markerClick` has a listener', async () => {
+    const wrapper = await mountMap({ props: { markers: MARKERS } })
+
+    expect(markerElements(wrapper).map((marker) => marker.attributes('role'))).toEqual([
+      'img',
+      'img',
+    ])
+
+    expect(markerElements(wrapper)[0].attributes('tabindex')).toBeUndefined()
+  })
+
   it('opens a marker popup as a dialog named by the marker; `Escape` closes it and focus returns', async () => {
     const wrapper = await mountMap({
       attachTo: document.body,
@@ -332,7 +167,7 @@ describe('Map', () => {
     expect(document.activeElement).toBe(element)
   })
 
-  it('describes a marker by its tooltip while it is hovered', async () => {
+  it('describes a marker by its tooltip, and shows the tooltip while the marker is hovered or focused', async () => {
     const wrapper = await mountMap({
       slots: {
         default: () =>
@@ -343,15 +178,47 @@ describe('Map', () => {
     })
 
     const marker = markerElements(wrapper)[0]
+    const tooltip = wrapper.get('[role="tooltip"]')
 
-    expect(wrapper.find('[role="tooltip"]').exists()).toBe(false)
+    expect(marker.attributes('role')).toBe('img')
+    expect(marker.attributes('tabindex')).toBe('0')
+    expect(marker.attributes('aria-describedby')).toBe(tooltip.attributes('id'))
+    expect(tooltip.text()).toBe('Open until 23:00')
+    expect(tooltip.attributes('hidden')).toBeDefined()
 
     await marker.trigger('pointerenter')
 
-    const tooltip = wrapper.find('[role="tooltip"]')
+    expect(tooltip.attributes('hidden')).toBeUndefined()
 
-    expect(tooltip.text()).toBe('Open until 23:00')
-    expect(marker.attributes('aria-describedby')).toBe(tooltip.attributes('id'))
+    await marker.trigger('pointerleave')
+    await marker.trigger('focusin')
+
+    expect(tooltip.attributes('hidden')).toBeUndefined()
+  })
+
+  it('hides a marker tooltip on `Escape` until the marker is next hovered', async () => {
+    const wrapper = await mountMap({
+      slots: {
+        default: () =>
+          h(MapMarker, { position: [-9.13, 38.711], label: 'Alfama' }, () =>
+            h(MapMarkerTooltip, null, () => 'Open until 23:00'),
+          ),
+      },
+    })
+
+    const marker = markerElements(wrapper)[0]
+    const tooltip = wrapper.get('[role="tooltip"]')
+
+    await marker.trigger('pointerenter')
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+
+    expect(tooltip.attributes('hidden')).toBeDefined()
+
+    await marker.trigger('pointerleave')
+    await marker.trigger('pointerenter')
+
+    expect(tooltip.attributes('hidden')).toBeUndefined()
   })
 
   it('keeps `v-model:center` in the form it was given while the map moves', async () => {
@@ -396,13 +263,19 @@ describe('Map', () => {
     ])
   })
 
-  it('shows zoom buttons with `controls`, disabled at the zoom limit', async () => {
+  it('shows zoom buttons with `controls`, unavailable but focusable at the zoom limit', async () => {
     const wrapper = await mountMap({ props: { controls: true, zoom: 22 } })
 
     const zoomIn = wrapper.get('[aria-label="Zoom in"]')
     const zoomOut = wrapper.get('[aria-label="Zoom out"]')
 
-    expect(zoomIn.attributes('disabled')).toBeDefined()
+    expect(zoomIn.attributes('aria-disabled')).toBe('true')
+    expect(zoomIn.attributes('disabled')).toBeUndefined()
+    expect(zoomOut.attributes('aria-disabled')).toBeUndefined()
+
+    await zoomIn.trigger('click')
+
+    expect(fake.maps[0].zoomTo).not.toHaveBeenCalled()
 
     await zoomOut.trigger('click')
 
@@ -442,5 +315,127 @@ describe('Map', () => {
     })
 
     expect(fake.setWorkerUrl).toHaveBeenCalledWith('/maplibre-worker.mjs')
+  })
+
+  it('names the map by `label` and describes it by `description`, and hands its strings to maplibre-gl', async () => {
+    const wrapper = await mountMap({
+      props: { label: 'Tram stops', description: 'Twelve stops along line 28.' },
+    })
+
+    const { canvas, options } = fake.maps[0]
+    const description = wrapper.get(`[id="${canvas.getAttribute('aria-describedby')}"]`)
+
+    expect(canvas.getAttribute('aria-label')).toBe('Tram stops')
+    expect(description.text()).toBe('Twelve stops along line 28.')
+    expect(options.locale?.['AttributionControl.ToggleAttribution']).toBe('Toggle attribution')
+
+    await wrapper.setProps({ label: undefined, description: undefined })
+
+    expect(canvas.getAttribute('aria-label')).toBe('Map')
+    expect(canvas.hasAttribute('aria-describedby')).toBe(false)
+  })
+
+  it('moves a focused draggable marker with the arrow keys, further with `Shift`', async () => {
+    const onUpdate = vi.fn<(position: unknown) => void>()
+    const onDragend = vi.fn<(position: unknown) => void>()
+    const wrapper = await mountMap({
+      slots: {
+        default: () =>
+          h(MapMarker, {
+            position: [1, 2],
+            label: 'Pickup',
+            draggable: true,
+            'onUpdate:position': onUpdate,
+            onDragend,
+          }),
+      },
+    })
+
+    const marker = markerElements(wrapper)[0]
+    const hint = wrapper.get(`[id="${marker.attributes('aria-describedby')}"]`)
+
+    expect(marker.attributes('role')).toBe('button')
+    expect(marker.attributes('aria-roledescription')).toBe('draggable marker')
+    expect(hint.text()).toContain('arrow keys')
+
+    await marker.trigger('keydown', { key: 'ArrowRight' })
+
+    expect(onUpdate).toHaveBeenLastCalledWith([2, 2])
+
+    await marker.trigger('keydown', { key: 'ArrowUp', shiftKey: true })
+
+    expect(onUpdate).toHaveBeenLastCalledWith([2, 7])
+    expect(onDragend).not.toHaveBeenCalled()
+
+    await marker.trigger('keyup', { key: 'ArrowUp' })
+
+    expect(onDragend).toHaveBeenCalledExactlyOnceWith({ long: 2, lat: 7 })
+  })
+
+  it('closes a marker popup on `Escape` only with focus in it or on its marker, and not when handled', async () => {
+    const wrapper = await mountMap({
+      attachTo: document.body,
+      slots: {
+        default: () =>
+          h(MapMarker, { position: [-9.13, 38.711], label: 'Alfama' }, () =>
+            h(MapMarkerPopup, { open: true }, () => h('button', 'Book')),
+          ),
+      },
+    })
+
+    const outside = document.body.appendChild(document.createElement('input'))
+    outside.focus()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+
+    const book = document.querySelector<HTMLElement>('[role="dialog"] button')!
+    book.focus()
+    const handled = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    handled.preventDefault()
+    book.dispatchEvent(handled)
+    await flushPromises()
+
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+
+    book.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await flushPromises()
+
+    expect(markerElements(wrapper)[0].attributes('aria-expanded')).toBe('false')
+    outside.remove()
+  })
+
+  it('returns focus to the marker when its popup closes through `v-model:open`', async () => {
+    const isOpen = ref(true)
+    const wrapper = await mountMap({
+      attachTo: document.body,
+      slots: {
+        default: () =>
+          h(MapMarker, { position: [-9.13, 38.711], label: 'Alfama' }, () =>
+            h(
+              MapMarkerPopup,
+              { open: isOpen.value, 'onUpdate:open': (value: boolean) => (isOpen.value = value) },
+              () => h('button', 'Book'),
+            ),
+          ),
+      },
+    })
+
+    document.querySelector<HTMLElement>('[role="dialog"] button')!.focus()
+    isOpen.value = false
+    await flushPromises()
+
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(document.activeElement).toBe(markerElements(wrapper)[0].element)
+  })
+
+  it('names a `MapPopup` without `label` by default', async () => {
+    await mountMap({
+      attachTo: document.body,
+      slots: { default: () => h(MapPopup, { position: [0, 0] }, () => 'Depot') },
+    })
+
+    expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Map popup')
   })
 })

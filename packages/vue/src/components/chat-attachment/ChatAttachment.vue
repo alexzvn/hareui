@@ -5,7 +5,7 @@
     :data-media-type="mediaKind"
     :data-status="status"
     :title="resolvedVariant === 'media' ? fileName : undefined"
-    :class="ui.base()"
+    :class="ui.base({ class: 'relative' })"
   >
     <div data-slot="chat-attachment-preview" :class="ui.preview()">
       <slot name="preview" :url="previewUrl" :type="fileType" :variant="resolvedVariant">
@@ -23,7 +23,7 @@
             v-else
             data-slot="chat-attachment-preview-image"
             :src="previewUrl"
-            :alt="fileName"
+            :alt="resolvedAlt"
             :class="ui.image()"
           />
         </template>
@@ -53,9 +53,18 @@
     <div
       v-if="status === 'uploading' && resolvedVariant === 'media'"
       data-slot="chat-attachment-overlay"
-      :class="ui.overlay()"
+      :class="ui.overlay({ class: 'absolute inset-0' })"
     >
       <Spinner size="sm" />
+    </div>
+    <div
+      v-if="status === 'error' && resolvedVariant === 'media'"
+      data-slot="chat-attachment-error"
+      role="img"
+      :aria-label="t('chatAttachment.error')"
+      :class="ui.overlay({ class: 'absolute inset-0' })"
+    >
+      <CircleExclamationIcon :class="ui.errorIcon()" />
     </div>
     <button
       v-if="removable"
@@ -67,7 +76,6 @@
     >
       <XmarkIcon :class="ui.removeIcon()" />
     </button>
-    <span aria-live="polite" :class="ui.live({ class: 'sr-only' })">{{ statusText }}</span>
   </div>
 </template>
 
@@ -75,6 +83,7 @@
 import type { Component } from 'vue'
 import { computed, shallowRef, watchEffect } from 'vue'
 
+import { CircleExclamationIcon } from '@/components/chat-tool/icons'
 import { fileExtension, formatFileSize } from '@/components/drop-zone/utils'
 import Spinner from '@/components/spinner/Spinner.vue'
 import TextShimmer from '@/components/text-shimmer/TextShimmer.vue'
@@ -82,6 +91,7 @@ import { useComponentUI } from '@/composables/useComponentUI'
 import { useLocale } from '@/composables/useLocale'
 import { IconRenderer } from '@/utils/icon'
 
+import { resolveAttachmentName } from './attachmentName'
 import type {
   ChatAttachmentEmits,
   ChatAttachmentProps,
@@ -126,11 +136,13 @@ const SHIMMER_UI = { text: 'truncate', highlight: 'truncate' }
 
 const { t } = useLocale()
 
-const fileName = computed(() => props.name ?? props.file?.name ?? props.part?.filename ?? '')
+const fileName = computed(() => resolveAttachmentName(props))
 const fileType = computed(() => props.type || props.file?.type || props.part?.mediaType || '')
 const fileKind = computed(() => resolveFileKind(fileType.value, fileName.value))
 const mediaKind = computed(() => fileType.value.split('/')[0] || undefined)
 const isPreviewable = computed(() => mediaKind.value === 'image' || mediaKind.value === 'video')
+
+const resolvedAlt = computed(() => props.alt || fileName.value || t('chatAttachment.image'))
 
 // A `File` has no URL: preview it through an object URL, released when the file changes or the preview unmounts
 const objectUrl = shallowRef<string>()
@@ -159,6 +171,7 @@ const isUploading = computed(() => props.status === 'uploading' && resolvedVaria
 
 const fileDescription = computed(() => {
   if (props.description !== undefined) return props.description
+  if (props.status === 'error') return t('chatAttachment.error')
 
   const bytes = props.bytes ?? props.file?.size
 
@@ -166,10 +179,6 @@ const fileDescription = computed(() => {
 
   return fileExtension(fileName.value).toUpperCase()
 })
-
-const statusText = computed(() =>
-  props.status === 'idle' ? '' : t(`chatAttachment.${props.status}`),
-)
 
 const ui = useComponentUI('chatAttachment', {
   theme,

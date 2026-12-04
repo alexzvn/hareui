@@ -29,7 +29,7 @@
             role="group"
             :aria-roledescription="t('carousel.slide')"
             data-slot="carousel-item"
-            :class="ui.item({ override: getItemClass(item) })"
+            :class="ui.item({ class: 'min-w-0 shrink-0', override: getItemClass(item) })"
           >
             <slot :item="item" :index="index" />
           </div>

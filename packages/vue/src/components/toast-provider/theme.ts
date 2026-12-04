@@ -1,4 +1,3 @@
-// Maps props to the BEM classes of ./toast-provider.css (ported from @heroui/styles components/toast.css).
 export default {
   slots: {
     region: 'h-toast-region',
@@ -11,7 +10,7 @@ export default {
       'h-toast__close-button',
       // Utilities, not CSS: they go to CloseButton's `class` and must beat its own `.h-close-button` position, size,
       // background and transition, which a components-layer rule here would tie with.
-      'absolute size-5 bg-default sm:bg-overlay hover:bg-default',
+      'absolute size-6 bg-default sm:bg-overlay hover:bg-default',
       '[transition:opacity_150ms_var(--ease-smooth)] motion-reduce:transition-none',
       '[&_[data-slot=close-button-icon]]:size-3.5 sm:[&_[data-slot=close-button-icon]]:size-3',
     ],

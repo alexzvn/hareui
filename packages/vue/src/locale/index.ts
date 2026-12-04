@@ -1,6 +1,15 @@
 // `@hareui/vue/locale`: the built-in string catalogs and `defineLocale()`.
 export { defineLocale } from './defineLocale'
-export type { DeepPartial, DefineLocaleOptions, Direction, Locale, Messages } from './defineLocale'
+
+export type {
+  DeepPartial,
+  DefineLocaleOptions,
+  Direction,
+  Locale,
+  Messages,
+  PluralMessage,
+} from './defineLocale'
+
 export { en } from './en'
 export { ar } from './ar'
 export { az } from './az'

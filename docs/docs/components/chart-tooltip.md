@@ -158,6 +158,25 @@ The panel sets `[data-indicator="dot"]` or `[data-indicator="line"]`, so you can
 }
 ```
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The ChartTooltip component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/chart-tooltip/chart-tooltip.css)):
+
+#### Base Classes
+
+- `.h-chart-tooltip` - The tooltip panel
+
+#### Element Classes
+
+- `.h-chart-tooltip__header` - Header row
+- `.h-chart-tooltip__item` - One series row
+- `.h-chart-tooltip__indicator` - Color swatch
+- `.h-chart-tooltip__indicator--line` - Line indicator (the default `dot` adds no class)
+- `.h-chart-tooltip__label` - Series name
+- `.h-chart-tooltip__value` - Series value
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### ChartTooltip

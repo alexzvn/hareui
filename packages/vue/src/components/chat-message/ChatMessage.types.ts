@@ -45,6 +45,11 @@ export type ChatMessageProps = {
    * @defaultValue 'article'
    */
   as?: PrimitiveProps['as']
+  /**
+   * Who wrote the message, for screen readers: a visually hidden prefix that names the message.
+   * @defaultValue the locale's `chatMessage.user`, `chatMessage.assistant` or `chatMessage.system`
+   */
+  authorLabel?: string
   /** Shows an avatar before the content. */
   avatar?: AvatarProps
   /** Shows this icon in the avatar, or in an avatar of its own without `avatar`. */

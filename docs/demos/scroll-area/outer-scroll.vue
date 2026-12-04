@@ -1,9 +1,12 @@
 <template>
   <div
     ref="container"
-    class="h-120 w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-surface"
+    tabindex="0"
+    role="region"
+    aria-label="Valencia oranges and reviews"
+    class="h-120 w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-surface outline-none focus-visible:status-focused"
   >
-    <header ref="header" class="flex flex-col gap-3 border-b border-separator p-4">
+    <div ref="header" class="flex flex-col gap-3 border-b border-separator p-4">
       <img
         src="https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/docs/oranges.jpeg"
         alt="A crate of oranges"
@@ -22,7 +25,7 @@
         </span>
         <span class="text-muted">4.6 from {{ reviews.length }} reviews</span>
       </div>
-    </header>
+    </div>
     <ScrollArea
       v-slot="{ item, index }"
       :items="reviews"

@@ -98,6 +98,26 @@ app.use(
 )
 ```
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The Error component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/error/error.css)):
+
+#### Base Classes
+
+- `.h-error` - Centred column that fills the viewport below `--header-height`
+
+#### Element Classes
+
+- `.h-error__leading` - The `#leading` slot, with a direct `svg` child at 40px
+- `.h-error__status-code` - Status code in the accent colour
+- `.h-error__status-message` - Large heading
+- `.h-error__message` - Muted description
+- `.h-error__links` - Row of actions
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### Error Props

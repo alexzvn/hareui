@@ -27,6 +27,7 @@ const { open, isDragging, dropzone, onPaste } = useChatAttachmentInput({
   multiple: () => props.multiple,
   disabled: () => props.disabled,
   onSelect: (files) => emit('select', files),
+  onReject: (files, reason) => emit('reject', files, reason),
 })
 
 defineExpose({ open })

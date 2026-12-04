@@ -211,6 +211,37 @@ Put a `ChartLabel` inside a `ChartPie` to label each slice. Put one directly in 
 - `tooltip` → `[data-slot="chart-tooltip-wrapper"]` – floating wrapper around the tooltip panel
 - `legend` → `[data-slot="chart-legend"]` – legend drawn from the `legend` prop. With it, `base` becomes a flex row or column
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The PieChart component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/chart/chart.css)):
+
+All chart roots share the `.h-chart` block.
+
+#### Base Classes
+
+- `.h-chart` - Responsive container
+
+#### Element Classes
+
+- `.h-chart__surface` - The `<svg>` drawing surface
+- `.h-chart__grid` - Grid lines
+- `.h-chart__axis-line` - Axis line, hidden
+- `.h-chart__tick-line` - Tick marks, hidden
+- `.h-chart__tick` - Axis label text
+- `.h-chart__cursor` - Hover cursor (`data-kind="line"` or `"band"`)
+- `.h-chart__active-dot` - Marker at the hovered point
+- `.h-chart__label` - `ChartLabel` text
+- `.h-chart__tooltip` - Floating wrapper around the tooltip panel
+- `.h-chart__polar-grid` - `ChartPolarGrid` polygons, circles and spokes
+- `.h-chart__angle-tick` - `ChartPolarAngleAxis` labels
+- `.h-chart__radius-axis-line` - `ChartPolarRadiusAxis` line
+- `.h-chart__radius-tick` - `ChartPolarRadiusAxis` labels
+- `.h-chart__sector` - Pie slices and radial bars
+- `.h-chart__radial-bar-background` - Track behind radial bars
+- `.h-chart__center` - `#center` content, centered on the chart center
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### PieChart

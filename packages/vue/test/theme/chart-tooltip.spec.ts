@@ -27,6 +27,17 @@ describe('ChartTooltip theme', () => {
   beforeAll(() => vi.stubGlobal('matchMedia', () => ({ matches: true })))
   afterAll(() => vi.unstubAllGlobals())
 
+  it('maps the line indicator to a BEM modifier', () => {
+    const wrapper = mount(ChartTooltipContent, { props: { payload, indicator: 'line' } })
+
+    expect(wrapper.classes()).toEqual(['h-chart-tooltip'])
+
+    expect(wrapper.get('[data-slot=chart-tooltip-indicator]').classes()).toEqual([
+      'h-chart-tooltip__indicator',
+      'h-chart-tooltip__indicator--line',
+    ])
+  })
+
   it('merges class and ui into the panel', () => {
     const wrapper = mount(ChartTooltipContent, {
       props: { payload, class: 'min-w-48', ui: { base: 'rounded-2xl' } },

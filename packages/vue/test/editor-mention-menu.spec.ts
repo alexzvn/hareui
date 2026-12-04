@@ -2,7 +2,7 @@ import type { Editor as TiptapEditor } from '@tiptap/vue-3'
 import { Extension } from '@tiptap/vue-3'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref, shallowReactive } from 'vue'
 
 import type {
   EditorMentionMenuItem,
@@ -11,6 +11,8 @@ import type {
 import EditorMentionMenu from '@/components/editor-mention-menu/EditorMentionMenu.vue'
 import type { EditorProps } from '@/components/editor/Editor.types'
 import Editor from '@/components/editor/Editor.vue'
+
+import { expectAccessible } from './a11y'
 
 const nextFrame = () => {
   const { promise, resolve } = Promise.withResolvers<void>()
@@ -242,5 +244,37 @@ describe('EditorMentionMenu', () => {
     await type(editor(), ' #')
 
     expect(optionLabels()).toHaveLength(3)
+  })
+
+  it('names the listbox and passes axe while open', async () => {
+    const { editor } = await mountMenus()
+
+    await type(editor(), '@')
+
+    expect(menu()?.getAttribute('aria-label')).toBe('Mentions')
+    expect(editor().view.dom.hasAttribute('aria-expanded')).toBe(false)
+    await expectAccessible()
+  })
+
+  it("keeps the open menu's editor attributes when a closed sibling's items or loading change", async () => {
+    const hashMenu = shallowReactive<MenuProps>({ char: '#', items: people, loading: false })
+    const { editor } = await mountMenus([{}, hashMenu])
+    const dom = editor().view.dom
+
+    await type(editor(), '@')
+
+    const controls = dom.getAttribute('aria-controls')
+    const active = dom.getAttribute('aria-activedescendant')
+
+    expect(controls).toBe(menu()!.id)
+    expect(active).not.toBeNull()
+
+    hashMenu.items = people.slice(0, 1)
+    await settle()
+    hashMenu.loading = true
+    await settle()
+
+    expect(dom.getAttribute('aria-controls')).toBe(controls)
+    expect(dom.getAttribute('aria-activedescendant')).toBe(active)
   })
 })

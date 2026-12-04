@@ -127,7 +127,7 @@ app.use(
 )
 ```
 
-The InlineSelect classes are merged over the Select theme, so `ui.select` overrides from your config apply here too unless an InlineSelect class replaces them.
+The parts carry the Select classes too, so `ui.select` overrides from your config apply here as well.
 
 ## Styling Reference
 
@@ -138,6 +138,17 @@ The InlineSelect classes are merged over the Select theme, so `ui.select` overri
 - `value` → `[data-slot="select-value"]` – selected label(s), truncated at `--inline-select-value-max-width`
 - `indicator` → `[data-slot="select-indicator"]` – icon, positioned in the flow and not rotated when open
 - `popover` → `[data-slot="select-popover"]` – dropdown panel
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The InlineSelect component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/inline-select/inline-select.css)):
+
+- `.h-inline-select` - Root, sets the CSS variables
+- `.h-inline-select__trigger` - Ghost trigger button
+- `.h-inline-select__value` - Selected label(s), truncated at `--inline-select-value-max-width`
+- `.h-inline-select__indicator` - Icon in the flow, not rotated when open
+
+Each part also carries the [Select classes](/docs/components/select#css-classes). The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ### Interactive States
 

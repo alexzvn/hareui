@@ -1,0 +1,72 @@
+.h-item-card {
+  @apply flex items-center gap-3 rounded-2xl px-4 py-3;
+}
+
+.h-item-card__icon {
+  @apply flex size-9 shrink-0 items-center justify-center rounded-lg bg-default text-foreground;
+
+  & svg {
+    @apply size-4;
+  }
+}
+
+.h-item-card__content {
+  @apply flex min-w-0 flex-1 flex-col;
+}
+
+.h-item-card__title {
+  @apply w-fit max-w-full truncate text-sm font-medium text-foreground;
+}
+
+.h-item-card__description {
+  @apply mt-0.5 w-fit max-w-full truncate text-xs text-muted;
+}
+
+.h-item-card__action {
+  @apply ms-auto shrink-0 ps-2;
+}
+
+.h-item-card--default {
+  @apply bg-surface shadow-surface;
+}
+
+.h-item-card--secondary {
+  @apply bg-surface-secondary;
+}
+
+.h-item-card--tertiary {
+  @apply bg-surface-tertiary;
+}
+
+.h-item-card__icon--secondary,
+.h-item-card__icon--tertiary {
+  @apply bg-surface/50;
+}
+
+.h-item-card--outline {
+  @apply border border-border bg-transparent;
+}
+
+.h-item-card--transparent {
+  @apply bg-transparent shadow-none;
+}
+
+.h-item-card--list {
+  @apply rounded-none border-0 bg-transparent shadow-none first:rounded-t-[inherit] last:rounded-b-[inherit];
+}
+
+.h-item-card--grid {
+  @apply rounded-2xl border-0 bg-surface shadow-surface;
+}
+
+.h-item-card--pressable {
+  @apply w-full text-start no-highlight cursor-(--cursor-interactive) before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-current before:opacity-0 before:transition-opacity before:duration-150 hover:before:opacity-8 has-[[data-slot=item-card-title]:active]:before:opacity-12 motion-reduce:before:transition-none;
+}
+
+.h-item-card__title--pressable {
+  @apply text-start outline-none no-highlight;
+}
+
+.h-item-card--disabled {
+  @apply status-disabled;
+}

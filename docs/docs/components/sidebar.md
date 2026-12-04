@@ -158,6 +158,49 @@ app.use(
 
 The width transition is disabled with `:transition="false"` and when the user prefers reduced motion.
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The Sidebar component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/sidebar/sidebar.css)):
+
+#### Base Classes
+
+- `.h-sidebar` - The root, which holds the space in the page and sets `--sidebar-width` and `--sidebar-width-icon`
+
+#### Element Classes
+
+- `.h-sidebar__container` - The visible panel, sticky at the top of the viewport
+- `.h-sidebar__header` - Top section
+- `.h-sidebar__wrapper` - Wraps the title and description
+- `.h-sidebar__title` - The title
+- `.h-sidebar__description` - The description
+- `.h-sidebar__actions` - Wraps the `actions` slot and the close button
+- `.h-sidebar__close` - The close button
+- `.h-sidebar__body` - Scrollable middle section
+- `.h-sidebar__footer` - Bottom section
+- `.h-sidebar__rail` - The toggle strip on the inner edge
+- `.h-sidebar__handle` - Drag handle of the mobile menu in `drawer` mode
+
+#### Variant Classes
+
+- `.h-sidebar--floating` - A card with a border and a shadow, 8px from the viewport edges
+- `.h-sidebar--inset` - Drops the background and the inner edge
+
+The `sidebar` variant adds no class.
+
+#### Modifier Classes
+
+- `.h-sidebar--icon` - Collapses to an icon rail
+- `.h-sidebar--none` - Stays expanded, inline in its parent
+- `.h-sidebar--right` - Moves the panel and its inner edge to the end side
+- `.h-sidebar--transition-false` - Turns off the width and slide transitions
+- `.h-sidebar__header--transition-false` - Turns off the header's padding transition
+- `.h-sidebar__body--transition-false` - Turns off the body's padding and gap transition
+- `.h-sidebar__footer--transition-false` - Turns off the footer's padding transition
+
+The `offcanvas` default adds no class. The root's `data-state="collapsed"` collapses the panel.
+
+With `unstyled`, the panel still hides below the breakpoint and while collapsed off-canvas. The icon rail still hides the title and actions and keeps its hit area. The mobile menu's `content` and `overlay` keys win over the sheet's own classes. The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

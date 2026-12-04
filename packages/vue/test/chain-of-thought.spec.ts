@@ -148,4 +148,27 @@ describe('chain-of-thought', () => {
     expect(rendered[0]!.find('.rounded-full').exists()).toBe(false)
     expect(rendered[1]!.find('[data-slot=text-shimmer]').exists()).toBe(true)
   })
+
+  it('names each step status in text before the step', () => {
+    const wrapper = mount(ChainOfThought, {
+      props: {
+        defaultOpen: true,
+        steps: [
+          { label: 'Read' },
+          { label: 'Write', status: 'active' },
+          { label: 'Check', status: 'pending' },
+        ],
+      },
+    })
+
+    const statuses = wrapper.findAll('[data-slot=chain-of-thought-step-status]')
+
+    expect(statuses.map((status) => status.text())).toEqual(['Done:', 'In progress:', 'Pending:'])
+  })
+
+  it('wraps its trigger in no heading', () => {
+    const wrapper = mount(ChainOfThought, { props: { steps } })
+
+    expect(wrapper.find('h1, h2, h3, h4, h5, h6').exists()).toBe(false)
+  })
 })

@@ -142,6 +142,33 @@ Options:
 | `validation`           | The control's validation result; its errors show in the FormField                    |
 | `disabled`, `required` | Dim the label, or add the required marker                                            |
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The FormField component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/form-field/form-field.css)):
+
+#### Base & Element Classes
+
+- `.h-form-field` - Column with 4px gaps
+- `.h-form-field__wrapper` - Label row and description
+- `.h-form-field__label-wrapper` - Row with the label and the hint
+- `.h-form-field__hint` - Hint, 12px muted
+- `.h-form-field__container` - Control and the error or help text
+
+#### Size Classes
+
+- `.h-form-field__label--sm` - 12px label
+- `.h-form-field__label--lg` - 16px label
+- `.h-form-field__hint--lg` - 14px hint
+- `.h-form-field__description--lg` - 14px description
+- `.h-form-field__error--lg` - 14px error
+- `.h-form-field__help--lg` - 14px help text
+
+The default `md` size adds no class. The label, description, help and error are the Label, Description and FieldError components, so they also carry their own classes.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### Props

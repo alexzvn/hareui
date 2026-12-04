@@ -1,0 +1,56 @@
+.h-chart-legend {
+  @apply m-0 flex list-none flex-row flex-wrap items-center gap-3 p-0;
+}
+
+.h-chart-legend__item {
+  @apply flex min-w-0;
+
+  &[data-hidden='true'] {
+    @apply opacity-40;
+  }
+}
+
+.h-chart-legend__trigger {
+  @apply flex min-w-0 flex-1 items-center gap-1.5 rounded-sm text-start;
+}
+
+.h-chart-legend__indicator {
+  @apply size-3 shrink-0 rounded-full;
+}
+
+.h-chart-legend__label {
+  @apply min-w-0 truncate text-xs text-muted;
+}
+
+.h-chart-legend__value {
+  @apply text-xs font-semibold text-foreground tabular-nums;
+}
+
+.h-chart-legend__percent {
+  @apply text-xs text-muted tabular-nums;
+}
+
+.h-chart-legend--vertical {
+  @apply flex-col flex-nowrap;
+  align-items: normal;
+
+  & .h-chart-legend__trigger {
+    @apply gap-3;
+  }
+
+  & .h-chart-legend__label {
+    @apply flex-1 text-sm text-foreground;
+  }
+
+  & .h-chart-legend__value {
+    @apply text-sm;
+  }
+}
+
+.h-chart-legend--line .h-chart-legend__indicator {
+  @apply h-3 w-1;
+}
+
+.h-chart-legend--toggleable .h-chart-legend__trigger {
+  @apply cursor-pointer outline-none;
+}

@@ -25,7 +25,7 @@
     </DashboardSidebar>
 
     <!-- The panel body is the scroll container: the sidebar, navbar and footer stay put while it scrolls. -->
-    <DashboardPanel :ui="{ body: 'gap-8 p-6 sm:p-6' }">
+    <DashboardPanel :ui="{ body: 'gap-8 p-6 sm:gap-6 sm:p-6' }">
       <template #header>
         <DashboardNavbar>
           <template #leading>

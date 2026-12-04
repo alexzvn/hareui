@@ -3,6 +3,12 @@ import { ref, toValue } from 'vue'
 
 import { dragMatchesAccept, matchesAccept } from '@/components/drop-zone/utils'
 
+/**
+ * Why files were left out: `accept` when they are outside `accept`, `multiple` when `multiple` is off and they come
+ * after the first accepted file.
+ */
+export type ChatAttachmentRejectReason = 'accept' | 'multiple'
+
 /** Options of `useChatAttachmentInput`. */
 export type UseChatAttachmentInputOptions = {
   /** The accepted MIME types and extensions, as in `<input accept>`. Also filters dropped and pasted files. */
@@ -13,6 +19,11 @@ export type UseChatAttachmentInputOptions = {
   disabled?: MaybeRefOrGetter<boolean | undefined>
   /** Called with the accepted files of a pick, a drop or a paste. Never called with an empty list. */
   onSelect: (files: File[]) => void
+  /**
+   * Called with the files a pick, a drop or a paste left out, once per reason, so the app can say why they weren't
+   * added. Never called with an empty list.
+   */
+  onReject?: (files: File[], reason: ChatAttachmentRejectReason) => void
 }
 
 /** What `useChatAttachmentInput` returns. */
@@ -35,8 +46,8 @@ export type UseChatAttachmentInput = {
 const hasFiles = (event: DragEvent) => !!event.dataTransfer?.types.includes('Files')
 
 /**
- * Adds files to a chat composer: a file picker, drag and drop onto the composer, and pasted files. Files outside
- * `accept` are dropped; the accepted ones reach `onSelect`.
+ * Adds files to a chat composer: a file picker, drag and drop onto the composer, and pasted files. The accepted files
+ * reach `onSelect`; the ones left out reach `onReject`.
  */
 export const useChatAttachmentInput = (
   options: UseChatAttachmentInputOptions,
@@ -52,10 +63,15 @@ export const useChatAttachmentInput = (
   const select = (list: FileList | File[] | null | undefined) => {
     if (isDisabled() || !list?.length) return
 
-    const accepted = Array.from(list).filter((file) => matchesAccept(file, toValue(options.accept)))
+    const all = Array.from(list)
+    const accepted = all.filter((file) => matchesAccept(file, toValue(options.accept)))
+    const outsideAccept = all.filter((file) => !accepted.includes(file))
     const files = isMultiple() ? accepted : accepted.slice(0, 1)
+    const extra = accepted.slice(files.length)
 
     if (files.length) options.onSelect(files)
+    if (outsideAccept.length) options.onReject?.(outsideAccept, 'accept')
+    if (extra.length) options.onReject?.(extra, 'multiple')
   }
 
   let input: HTMLInputElement | undefined

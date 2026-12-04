@@ -12,6 +12,7 @@
     :align="align"
     :side-offset="sideOffset"
     :portal="portal"
+    :label="t('editorMenu.commands')"
     :ui="ui"
     data-slot="editor-suggestion-menu"
     @select="select"

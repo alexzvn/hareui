@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 
 import ChatTool from '@/components/chat-tool/ChatTool.vue'
@@ -105,6 +105,63 @@ describe('chat-tool', () => {
     expect(wrapper.emitted('deny')).toEqual([['call-1']])
   })
 
+  it('moves focus from the answered approval actions to the trigger', async () => {
+    const wrapper = mount(ChatTool, {
+      props: { part: weather({ state: 'approval-requested', output: undefined }) },
+      attachTo: document.body,
+    })
+
+    const approve = wrapper.find<HTMLButtonElement>('[data-slot=chat-tool-approve]')
+
+    approve.element.focus()
+    await approve.trigger('click')
+    await wrapper.setProps({ part: weather({ state: 'approval-responded', output: undefined }) })
+    await flushPromises()
+
+    expect(wrapper.find('[data-slot=chat-tool-approval]').exists()).toBe(false)
+    expect(document.activeElement).toBe(trigger(wrapper).element)
+
+    wrapper.unmount()
+  })
+
+  it('leaves focus alone when the call is answered from elsewhere', async () => {
+    const outside = document.createElement('button')
+
+    document.body.append(outside)
+    outside.focus()
+
+    const wrapper = mount(ChatTool, {
+      props: { part: weather({ state: 'approval-requested', output: undefined }) },
+      attachTo: document.body,
+    })
+
+    await wrapper.setProps({ part: weather({ state: 'output-denied', output: undefined }) })
+    await flushPromises()
+
+    expect(document.activeElement).toBe(outside)
+
+    wrapper.unmount()
+    outside.remove()
+  })
+
+  it('describes approve and deny with the tool name', () => {
+    const wrapper = mount(ChatTool, {
+      props: { part: weather({ state: 'approval-requested', output: undefined }) },
+    })
+
+    for (const slot of ['approve', 'deny']) {
+      const id = wrapper.find(`[data-slot=chat-tool-${slot}]`).attributes('aria-describedby')
+
+      expect(wrapper.find(`[id="${id}"]`).text()).toBe('getWeather')
+    }
+  })
+
+  it('wraps its trigger in no heading', () => {
+    const wrapper = mount(ChatTool, { props: { part: weather() } })
+
+    expect(wrapper.find('h1, h2, h3, h4, h5, h6').exists()).toBe(false)
+  })
+
   it('opens when the state turns approval-requested', async () => {
     const wrapper = mount(ChatTool, {
       props: { part: weather({ state: 'input-available', output: undefined }) },
@@ -173,5 +230,11 @@ describe('chat-tool-group', () => {
 
     expect(wrapper.emitted('approve')).toEqual([[parts[1]]])
     expect(wrapper.emitted('deny')).toEqual([[parts[1]]])
+  })
+
+  it('wraps its trigger and the cards in no heading', () => {
+    const wrapper = mount(ChatToolGroup, { props: { parts, defaultOpen: true } })
+
+    expect(wrapper.find('h1, h2, h3, h4, h5, h6').exists()).toBe(false)
   })
 })

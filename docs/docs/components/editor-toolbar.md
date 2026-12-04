@@ -139,6 +139,25 @@ The toolbar can go anywhere the editor's slots reach, such as the footer of a re
 
 <ComponentPreview name="editor-toolbar/footer-toolbar" />
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The EditorToolbar component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/editor-toolbar/editor-toolbar.css)):
+
+#### Base Classes
+
+- `.h-editor-toolbar` - The overlay card of the `bubble` and `floating` layouts
+
+#### Element Classes
+
+- `.h-editor-toolbar__group` - A group of buttons
+- `.h-editor-toolbar__separator` - The line between groups
+- `.h-editor-toolbar__url-trigger` - Holds the link or image button
+- `.h-editor-toolbar__url-actions` - The Remove and Apply row of the link popover
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

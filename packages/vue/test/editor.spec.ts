@@ -281,7 +281,9 @@ describe('Editor block and trigger handlers', () => {
   })
 
   it('moves the block at the cursor with Alt+Shift+Arrow keys and keeps the cursor in it', async () => {
-    const { editor, model } = await mountEditor({ props: { modelValue: PARAGRAPHS } })
+    const { editor, model } = await mountEditor({
+      props: { modelValue: PARAGRAPHS, blockKeymap: true },
+    })
 
     editor().commands.setTextSelection(TWO + 2)
 
@@ -296,6 +298,25 @@ describe('Editor block and trigger handlers', () => {
 
     expect(model.value).toBe('<p>One</p><p>Three</p><p>Two</p>')
     expect(editor().state.selection.$from.parent.textContent).toBe('Two')
+  })
+
+  it("leaves Alt+Shift+Up to the browser's paragraph selection without an EditorDragHandle", async () => {
+    const { editor, model } = await mountEditor({ props: { modelValue: PARAGRAPHS } })
+
+    editor().commands.setTextSelection(TWO + 2)
+
+    const event = new KeyboardEvent('keydown', {
+      key: 'ArrowUp',
+      altKey: true,
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    })
+
+    prose().dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(false)
+    expect(model.value).toBe(PARAGRAPHS)
   })
 
   it('types the suggestion trigger after a space when it follows text', async () => {

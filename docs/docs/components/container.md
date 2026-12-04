@@ -41,6 +41,18 @@ app.use(
 )
 ```
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The Container component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/container/container.css)):
+
+#### Base Classes
+
+- `.h-container` - Centred, full-width block with the shared `--container-max-width` and `--container-padding`
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### Container Props

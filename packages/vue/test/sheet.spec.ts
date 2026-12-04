@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { VNodeChild } from 'vue'
 import { h, nextTick } from 'vue'
 
+import type { SheetSlots } from '@/components/sheet/Sheet.types'
 import Sheet from '@/components/sheet/Sheet.vue'
 
 import { expectAccessible } from './a11y'
@@ -15,7 +16,9 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-type SlotFns = Record<string, (props: { close: () => void }) => VNodeChild>
+type SlotFns = {
+  [Name in keyof SheetSlots]?: (...args: Parameters<NonNullable<SheetSlots[Name]>>) => VNodeChild
+}
 
 const LIFECYCLE = ['enter', 'after:enter', 'leave', 'after:leave']
 
@@ -174,7 +177,7 @@ describe('sheet', () => {
     ['bottom', 0],
     ['top', -1],
   ])('renders the handle of placement="%s" at child %i', async (placement, position) => {
-    mountSheet({ defaultOpen: true, placement }, { footer: () => 'Footer' })
+    mountSheet({ defaultOpen: true, placement, closeButton: true }, { footer: () => 'Footer' })
     await settle()
 
     expect(childSlots().at(position)).toBe('sheet-handle')
@@ -415,5 +418,189 @@ describe('sheet', () => {
     await settle()
     expect(dialog()).not.toBeNull()
     await expectAccessible()
+  })
+
+  describe('accessible name', () => {
+    const name = () => {
+      const label = dialog()!.getAttribute('aria-label')
+      if (label) return label
+
+      return document
+        .getElementById(dialog()!.getAttribute('aria-labelledby')!)
+        ?.textContent?.trim()
+    }
+
+    it('is `aria-label` without a title, rendering no empty title', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      mountSheet({ defaultOpen: true, title: undefined, ariaLabel: 'Filters' })
+      await settle()
+
+      expect(name()).toBe('Filters')
+      expect(dialog()!.hasAttribute('aria-labelledby')).toBe(false)
+      expect(dialog()!.querySelector('h2')).toBeNull()
+      expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('Sheet has no accessible name'))
+      await expectAccessible()
+    })
+
+    it('is the #header heading bound to `titleId`', async () => {
+      mountSheet(
+        { defaultOpen: true, title: undefined },
+        { header: ({ titleId }) => h('h2', { id: titleId }, 'Filters') },
+      )
+
+      await settle()
+
+      expect(name()).toBe('Filters')
+      expect(dialog()!.querySelectorAll('h2')).toHaveLength(1)
+      await expectAccessible()
+    })
+
+    it('is the #content heading bound to `titleId`', async () => {
+      mountSheet(
+        { defaultOpen: true, title: undefined },
+        { content: ({ titleId }) => h('h2', { id: titleId }, 'Filters') },
+      )
+
+      await settle()
+
+      expect(name()).toBe('Filters')
+      await expectAccessible()
+    })
+
+    it('warns in development when the sheet has no name', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      mountSheet({ defaultOpen: true, title: undefined })
+      await settle()
+
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('Sheet has no accessible name'))
+    })
+  })
+
+  it.each(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '])(
+    'keeps the scroller still on %j, so a scroll key never dismisses',
+    async (key) => {
+      const wrapper = mountSheet({ defaultOpen: true })
+      await settle()
+
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      dialog()!.dispatchEvent(event)
+      await settle()
+
+      expect(event.defaultPrevented).toBe(true)
+      expect(wrapper.emitted('update:open')).toBeUndefined()
+      expect(dialog()).not.toBeNull()
+    },
+  )
+
+  it('leaves scroll keys to a text field', async () => {
+    mountSheet({ defaultOpen: true }, { body: () => h('textarea', { 'aria-label': 'Note' }) })
+    await settle()
+
+    const event = new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true })
+    dialog()!.querySelector('textarea')!.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+  })
+
+  it('makes an overflowing text-only body a focusable, named region', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(800)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200)
+    mountSheet({ defaultOpen: true })
+    await settle()
+
+    const body = slot('body')!
+    expect(body.getAttribute('tabindex')).toBe('0')
+    expect(body.getAttribute('role')).toBe('region')
+
+    expect(
+      document.getElementById(body.getAttribute('aria-labelledby')!)?.textContent?.trim(),
+    ).toBe('Details')
+
+    await expectAccessible()
+  })
+
+  it('leaves a body with its own controls out of the Tab order', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(800)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200)
+    mountSheet({ defaultOpen: true }, { body: () => h('button', 'Apply') })
+    await settle()
+
+    expect(slot('body')!.hasAttribute('tabindex')).toBe(false)
+    expect(slot('body')!.hasAttribute('role')).toBe(false)
+  })
+
+  it('gives an overflowing body whose only control is disabled its own tab stop', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(800)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200)
+    mountSheet({ defaultOpen: true }, { body: () => h('button', { disabled: true }, 'Apply') })
+    await settle()
+
+    expect(slot('body')!.getAttribute('tabindex')).toBe('0')
+  })
+
+  it('gives an overflowing body whose only control is hidden its own tab stop', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(800)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200)
+
+    mountSheet(
+      { defaultOpen: true },
+      { body: () => h('div', { style: { display: 'none' } }, [h('button', 'Apply')]) },
+    )
+
+    await settle()
+
+    expect(slot('body')!.getAttribute('tabindex')).toBe('0')
+  })
+
+  describe('hidden dismiss button', () => {
+    it('is the named last child of the dialog, out of the Tab order', async () => {
+      mountSheet(
+        { defaultOpen: true },
+        { footer: ({ close }) => h('button', { onClick: close }, 'Done') },
+      )
+
+      await settle()
+
+      const dismiss = slot('dismiss')!
+      expect(dismiss.tagName).toBe('BUTTON')
+      expect(dismiss.textContent?.trim()).toBe('Dismiss')
+      expect(dismiss.tabIndex).toBe(-1)
+      expect(dialog()!.lastElementChild).toBe(dismiss)
+
+      await expectAccessible()
+    })
+
+    it('stays in the accessibility tree', async () => {
+      mountSheet({ defaultOpen: true })
+      await settle()
+
+      const dismiss = slot('dismiss')!
+      expect(dismiss.closest('[aria-hidden]')).toBeNull()
+
+      const named = [...dialog()!.querySelectorAll('button')].filter(
+        (button) => button.textContent?.trim() === 'Dismiss',
+      )
+
+      expect(named).toEqual([dismiss])
+    })
+
+    it('closes the sheet', async () => {
+      const wrapper = mountSheet({ defaultOpen: true })
+      await settle()
+
+      slot('dismiss')!.click()
+      await settle()
+      expect(wrapper.emitted('update:open')).toEqual([[false]])
+      expect(dialog()).toBeNull()
+    })
+
+    it.each([[{ closeButton: true }], [{ dismissible: false }]])(
+      'is absent with %o',
+      async (props) => {
+        mountSheet({ defaultOpen: true, ...props })
+        await settle()
+
+        expect(slot('dismiss')).toBeNull()
+      },
+    )
   })
 })

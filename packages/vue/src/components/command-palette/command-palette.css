@@ -1,0 +1,104 @@
+.h-command-palette {
+  @apply flex min-h-0 w-full max-w-lg min-w-0 flex-col overflow-hidden text-foreground;
+}
+
+.h-command-palette--sm {
+  @apply max-w-sm;
+}
+
+.h-command-palette--lg {
+  @apply max-w-xl;
+}
+
+.h-command-palette__header {
+  @apply flex shrink-0 items-center gap-2 px-2 pt-2 text-sm;
+}
+
+.h-command-palette__input {
+  @apply flex shrink-0 items-center gap-2 border-b border-border/70 px-4;
+}
+
+.h-command-palette__input-field {
+  @apply h-11 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted;
+}
+
+.h-command-palette__content {
+  @apply relative flex min-h-0 flex-1 flex-col overflow-hidden;
+}
+
+.h-command-palette__viewport {
+  @apply relative min-h-0 flex-1 scroll-py-1.5 overflow-y-auto overscroll-contain p-1.5 outline-none;
+}
+
+.h-command-palette__group + .h-command-palette__group {
+  @apply mt-1;
+}
+
+.h-command-palette__label {
+  @apply px-3 py-1.5 text-xs font-medium text-muted;
+}
+
+.h-command-palette__empty {
+  @apply py-6 text-center text-sm text-muted;
+}
+
+.h-command-palette__footer {
+  @apply flex shrink-0 items-center gap-2 border-t border-border/50 bg-default/50 px-3 py-1 text-xs text-muted;
+
+  & kbd {
+    @apply h-5 text-xs;
+  }
+}
+
+.h-command-palette__item {
+  @apply relative flex min-h-9 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm text-foreground outline-none select-none;
+  @apply cursor-(--cursor-interactive) data-highlighted:bg-default active:bg-default-hover data-disabled:status-disabled;
+}
+
+.h-command-palette__item--active {
+  @apply bg-default;
+}
+
+.h-command-palette__item-wrapper {
+  @apply flex min-w-0 flex-1 flex-col text-start;
+}
+
+.h-command-palette__item-label {
+  @apply truncate text-muted;
+
+  & > * + * {
+    @apply ms-1;
+  }
+}
+
+.h-command-palette__item-label-prefix {
+  @apply text-foreground;
+}
+
+.h-command-palette__item-label-base {
+  @apply text-foreground;
+}
+
+.h-command-palette__item-label-suffix {
+  @apply text-muted;
+}
+
+.h-command-palette__item-description {
+  @apply truncate text-xs text-muted;
+}
+
+.h-command-palette__item-label-base,
+.h-command-palette__item-label-suffix,
+.h-command-palette__item-description {
+  & mark {
+    @apply rounded-xs bg-accent-soft text-accent-soft-foreground;
+  }
+}
+
+.h-command-palette__item-trailing {
+  @apply ms-auto inline-flex shrink-0 items-center gap-2;
+}
+
+.h-command-palette__item-trailing-kbds {
+  @apply hidden shrink-0 items-center gap-1 sm:inline-flex;
+}

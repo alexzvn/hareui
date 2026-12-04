@@ -1,0 +1,19 @@
+.h-editor-toolbar {
+  @apply z-50 rounded-3xl bg-overlay text-overlay-foreground p-1 shadow-overlay;
+}
+
+.h-editor-toolbar__group {
+  @apply flex items-center gap-1;
+}
+
+.h-editor-toolbar__separator {
+  @apply mx-1 h-6 w-px shrink-0 self-center rounded-sm bg-separator;
+}
+
+.h-editor-toolbar__url-trigger {
+  @apply inline-flex;
+}
+
+.h-editor-toolbar__url-actions {
+  @apply flex items-center justify-end gap-2;
+}

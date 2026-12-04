@@ -1,7 +1,6 @@
 /* HareUI styles — import after `@import "tailwindcss";` */
 @import 'tw-animate-css';
 
-/* Tokens (HeroUI v3 shared theme + default variables) */
 @import './theme.css';
 @import './keyframes.css';
 @import './variables.css' layer(theme);
@@ -123,6 +122,80 @@
 @import '../components/switch-group/switch-group.css' layer(components);
 @import '../components/input-otp/input-otp.css' layer(components);
 @import '../components/autocomplete/autocomplete.css' layer(components);
+
+@import '../components/chart/chart.css' layer(components);
+@import '../components/chart-legend/chart-legend.css' layer(components);
+@import '../components/chart-tooltip/chart-tooltip.css' layer(components);
+
+@import '../components/container/container.css' layer(components);
+@import '../components/dashboard-group/dashboard-group.css' layer(components);
+@import '../components/dashboard-toolbar/dashboard-toolbar.css' layer(components);
+@import '../components/error/error.css' layer(components);
+@import '../components/footer/footer.css' layer(components);
+@import '../components/main/main.css' layer(components);
+@import '../components/marquee/marquee.css' layer(components);
+@import '../components/number-value/number-value.css' layer(components);
+@import '../components/text-shimmer/text-shimmer.css' layer(components);
+@import '../components/trend-chip/trend-chip.css' layer(components);
+@import '../components/widget/widget.css' layer(components);
+
+@import '../components/dashboard-navbar/dashboard-navbar.css' layer(components);
+@import '../components/dashboard-panel/dashboard-panel.css' layer(components);
+@import '../components/dashboard-resize-handle/dashboard-resize-handle.css' layer(components);
+@import '../components/dashboard-sidebar/dashboard-sidebar.css' layer(components);
+@import '../components/dashboard-sidebar-collapse/dashboard-sidebar-collapse.css' layer(components);
+@import '../components/dashboard-sidebar-toggle/dashboard-sidebar-toggle.css' layer(components);
+@import '../components/splitter/splitter.css' layer(components);
+
+@import '../components/action-bar/action-bar.css' layer(components);
+@import '../components/form-field/form-field.css' layer(components);
+@import '../components/item-card/item-card.css' layer(components);
+@import '../components/item-card-group/item-card-group.css' layer(components);
+@import '../components/list-view/list-view.css' layer(components);
+@import '../components/metric/metric.css' layer(components);
+@import '../components/metric-group/metric-group.css' layer(components);
+
+@import '../components/carousel/carousel.css' layer(components);
+@import '../components/chain-of-thought/chain-of-thought.css' layer(components);
+@import '../components/chat-attachment/chat-attachment.css' layer(components);
+@import '../components/chat-conversation/chat-conversation.css' layer(components);
+@import '../components/chat-list-view/chat-list-view.css' layer(components);
+@import '../components/chat-loader/chat-loader.css' layer(components);
+@import '../components/chat-message/chat-message.css' layer(components);
+@import '../components/chat-message-actions/chat-message-actions.css' layer(components);
+@import '../components/chat-source/chat-source.css' layer(components);
+@import '../components/chat-tool/chat-tool.css' layer(components);
+@import '../components/command-palette/command-palette.css' layer(components);
+@import '../components/pressable-feedback/pressable-feedback.css' layer(components);
+@import '../components/prompt-input/prompt-input.css' layer(components);
+@import '../components/prompt-suggestion/prompt-suggestion.css' layer(components);
+@import '../components/scroll-area/scroll-area.css' layer(components);
+@import '../components/sidebar/sidebar.css' layer(components);
+@import '../components/stepper/stepper.css' layer(components);
+@import '../components/toc/toc.css' layer(components);
+
+@import '../components/cell-color-picker/cell-color-picker.css' layer(components);
+@import '../components/cell-select/cell-select.css' layer(components);
+@import '../components/cell-slider/cell-slider.css' layer(components);
+@import '../components/cell-switch/cell-switch.css' layer(components);
+@import '../components/drop-zone/drop-zone.css' layer(components);
+@import '../components/inline-select/inline-select.css' layer(components);
+@import '../components/native-select/native-select.css' layer(components);
+@import '../components/rating/rating.css' layer(components);
+
+@import '../components/code-block/code-block.css' layer(components);
+@import '../components/editor/editor.css' layer(components);
+@import '../components/editor-drag-handle/editor-drag-handle.css' layer(components);
+@import '../components/editor-suggestion-menu/editor-suggestion-menu.css' layer(components);
+@import '../components/editor-toolbar/editor-toolbar.css' layer(components);
+@import '../components/markdown/markdown.css' layer(components);
+@import '../components/navigation-menu/navigation-menu.css' layer(components);
+@import '../components/timeline/timeline.css' layer(components);
+
+@import '../components/map/map.css' layer(components);
+@import '../components/map-controls/map-controls.css' layer(components);
+@import '../components/map-marker/map-marker.css' layer(components);
+@import '../components/map-popup/map-popup.css' layer(components);
 
 /* Focus and invalid rings of the component classes: in the utilities layer, so they beat a plain user utility like
  * `ring-1` (as the tv utilities did) yet lose to a user state utility like `focus-visible:ring-4` */

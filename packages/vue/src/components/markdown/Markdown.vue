@@ -2,6 +2,7 @@
   <div data-slot="markdown" :aria-busy="streaming || undefined" :class="ui.base()">
     <MarkdownBlock
       v-for="(block, index) in parsed.blocks"
+      :id="`${id}-${index}`"
       :key="index"
       :token="block"
       :context="context"
@@ -10,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 
 import { useComponentUI } from '@/composables/useComponentUI'
 
@@ -21,7 +22,9 @@ import { isSameContext, MarkdownBlock } from './render'
 import type { RenderContext } from './render'
 import theme from './theme'
 
-const props = withDefaults(defineProps<MarkdownProps>(), { value: '' })
+const props = withDefaults(defineProps<MarkdownProps>(), { value: '', headingOffset: 0 })
+
+const id = useId()
 
 const ui = useComponentUI('markdown', { theme, variantProps: () => ({}), props })
 
@@ -39,7 +42,11 @@ const context = computed<RenderContext>((previous) => {
       .map(([slot, toClass]): [string, string] => [slot, toClass()]),
   )
 
-  const next = { classes, components: props.components ?? {} }
+  const next = {
+    classes,
+    components: props.components ?? {},
+    headingOffset: Math.max(0, props.headingOffset),
+  }
 
   return previous && isSameContext(previous, next) ? previous : next
 })

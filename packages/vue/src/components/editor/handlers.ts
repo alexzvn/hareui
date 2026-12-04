@@ -343,16 +343,46 @@ const createTriggerHandler = (defaultChar: string): EditorHandler => {
   }
 }
 
-/** Alt+Shift+Up and Alt+Shift+Down move the block at the cursor, like dragging it with an `EditorDragHandle`. */
-export const BlockKeymap = Extension.create({
+export type BlockMoveAnnouncement = 'up' | 'down' | 'blocked' | 'dropped'
+
+type BlockKeymapOptions = {
+  enabled: () => boolean | undefined
+  announce: (announcement: BlockMoveAnnouncement) => void
+}
+
+export type BlockKeymapStorage = {
+  handles: number
+  announce: (announcement: BlockMoveAnnouncement) => void
+}
+
+declare module '@tiptap/core' {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- tiptap merges extension storage into its `Storage` interface
+  interface Storage {
+    blockKeymap?: BlockKeymapStorage
+  }
+}
+
+export const BlockKeymap = Extension.create<BlockKeymapOptions, BlockKeymapStorage>({
   name: 'blockKeymap',
-  addKeyboardShortcuts: () => ({
-    'Alt-Shift-ArrowUp': ({ editor }) =>
-      editor.commands.command(createMoveCommand({ direction: 'up' })),
-    'Alt-Shift-ArrowDown': ({ editor }) =>
-      editor.commands.command(createMoveCommand({ direction: 'down' })),
-  }),
+  addOptions: () => ({ enabled: () => undefined, announce: () => {} }),
+  addStorage() {
+    return { handles: 0, announce: this.options.announce }
+  },
+  addKeyboardShortcuts() {
+    const move = (direction: MoveDirection) => () => {
+      if (!(this.options.enabled() ?? this.storage.handles > 0)) return false
+
+      const moved = this.editor.commands.command(createMoveCommand({ direction }))
+      this.storage.announce(moved ? direction : 'blocked')
+
+      return true
+    }
+
+    return { 'Alt-Shift-ArrowUp': move('up'), 'Alt-Shift-ArrowDown': move('down') }
+  },
 })
+
+export const getCaretBlock = (editor: Editor) => resolveBlock(editor.state)
 
 /** Creates the built-in handlers, keyed by command kind. */
 export const createEditorHandlers = (): EditorHandlers => ({

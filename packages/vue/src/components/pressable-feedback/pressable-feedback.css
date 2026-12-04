@@ -1,0 +1,97 @@
+.h-pressable-feedback {
+  @apply isolate inline-flex overflow-hidden outline-none select-none no-highlight [-webkit-touch-callout:none];
+  @apply cursor-(--cursor-interactive);
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    @apply status-disabled;
+  }
+}
+
+.h-pressable-feedback__highlight {
+  @apply rounded-[inherit] bg-current opacity-0;
+  @apply transition-opacity duration-150 ease-out motion-reduce:transition-none;
+
+  [data-hovered='true']:not([data-pressed='true']) > & {
+    @apply opacity-(--pressable-feedback-hover-opacity);
+  }
+
+  [data-pressed='true'] > & {
+    @apply opacity-(--pressable-feedback-pressed-opacity);
+  }
+}
+
+.h-pressable-feedback__ripple {
+  @apply rounded-[inherit] forced-colors:hidden;
+  @apply before:absolute before:inset-0 before:bg-current before:opacity-0;
+  @apply before:transition-opacity before:duration-(--pressable-feedback-ripple-duration) motion-reduce:before:transition-none;
+
+  [data-hovered='true'] > &::before {
+    @apply opacity-(--pressable-feedback-hover-opacity);
+  }
+}
+
+.h-pressable-feedback__ripple-wave {
+  @apply origin-center rounded-full;
+  @apply bg-[radial-gradient(closest-side,currentColor_max(100%_-_70px,65%),transparent_100%)];
+  @apply opacity-(--pressable-feedback-pressed-opacity) transition-opacity duration-[375ms];
+
+  &[data-released='true'] {
+    @apply opacity-0;
+  }
+}
+
+.h-pressable-feedback__hold,
+.h-pressable-feedback__progress {
+  @apply flex items-center justify-center gap-[inherit] rounded-[inherit] bg-accent text-accent-foreground;
+  @apply transition-[clip-path,opacity] duration-(--pressable-feedback-release-duration) ease-out;
+  clip-path: inset(0 100% 0 0);
+
+  &[data-state='holding'],
+  &[data-state='progressing'] {
+    @apply duration-(--pressable-feedback-duration) ease-linear;
+    clip-path: inset(0);
+  }
+
+  &[data-state='complete'] {
+    @apply transition-none;
+    clip-path: inset(0);
+  }
+}
+
+.h-pressable-feedback__hold--left,
+.h-pressable-feedback__progress--left {
+  clip-path: inset(0 0 0 100%);
+}
+
+.h-pressable-feedback__hold--down,
+.h-pressable-feedback__progress--down {
+  clip-path: inset(0 0 100% 0);
+}
+
+.h-pressable-feedback__hold--up,
+.h-pressable-feedback__progress--up {
+  clip-path: inset(100% 0 0 0);
+}
+
+.h-pressable-feedback__hold,
+.h-pressable-feedback__progress {
+  @variant motion-reduce {
+    @apply opacity-0;
+    clip-path: inset(0);
+
+    &:is([data-state='holding'], [data-state='progressing'], [data-state='complete']) {
+      @apply opacity-100;
+    }
+  }
+}
+
+.h-pressable-feedback__highlight,
+.h-pressable-feedback__ripple,
+.h-pressable-feedback__hold,
+.h-pressable-feedback__progress {
+  :disabled > &,
+  [aria-disabled='true'] > & {
+    @apply hidden;
+  }
+}

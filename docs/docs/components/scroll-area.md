@@ -49,7 +49,7 @@ Whether to virtualize is read once, when the ScrollArea mounts. Without virtuali
 and `paddingEnd` options instead.
 
 `virtualize` takes any [TanStack Virtual option](https://tanstack.com/virtual/v3/docs/api/virtualizer#options) except
-`count`, `horizontal`, `isRtl` and `enabled`, which the ScrollArea sets itself. `estimateSize` defaults to 100 px.
+`count`, `horizontal`, `isRtl` and `enabled`, which the ScrollArea sets itself. `estimateSize` defaults to 100px.
 `overscan`, the number of items rendered beyond each edge, defaults to 12.
 
 ### Orientation
@@ -66,7 +66,7 @@ The date strip below opens on today: it calls `scrollToIndex` once mounted.
 Set `lanes` in `virtualize` to lay items out in columns (or rows, when horizontal). Each item goes into the shortest
 lane, so items of different heights pack together. `gap` spaces the lanes and the items in them.
 
-Here each note is as tall as its content. The number of lanes follows the container width: one lane per 220 px, up to
+Here each note is as tall as its content. The number of lanes follows the container width: one lane per 220px, up to
 four. Pass `lanes` a computed value to do the same.
 
 <ComponentPreview name="scroll-area/masonry" />
@@ -97,6 +97,8 @@ anything else, such as `scrollToOffset` or `getVirtualItems`.
 
 To virtualize a list that scrolls together with other content in a container, return that container from
 `virtualize.getScrollElement`. The ScrollArea then grows to the list's full size instead of scrolling itself.
+That container is yours: give it `tabindex="0"` and a name (`aria-label` and `role="region"`) so keyboard users can
+reach it and scroll it.
 
 Set `scrollMargin` to the distance from the top of the container's content to the top of the list. Here that is the
 product header's height, measured with a `ResizeObserver` so it stays right when the header wraps.
@@ -118,12 +120,46 @@ pause expensive rendering while the list moves.
 
 ## Accessibility
 
-- The ScrollArea adds no roles or labels: it is a plain scroll container around your items. For rows people select
-  or navigate with the arrow keys, use [ListView](/docs/components/list-view).
-- Browsers let keyboard users focus a scroll container that holds no focusable content, and scroll it with the
-  arrow keys. The root shows the focus ring when focused this way.
+- Pass `aria-label` or `aria-labelledby` to name the ScrollArea: a named root becomes a `region` landmark. Unnamed,
+  it adds no role. For rows people select or navigate with the arrow keys, use
+  [ListView](/docs/components/list-view).
+- When the content overflows and holds nothing focusable, the root takes a tab stop (`tabindex="0"`) so keyboard
+  users can reach it and scroll it with the arrow keys, Safari included. The root shows the focus ring then.
+- Set `list-as="ul"` and `item-as="li"` for list semantics: the list and each item wrapper render as those elements.
+  Virtualized, each item wrapper also gets `aria-setsize` and `aria-posinset`, so screen readers announce its
+  position in the full list.
+- The item holding focus stays rendered while it is scrolled out of view, so focus isn't lost and Tab goes on from
+  it.
 - A virtualized list renders only the items in view, so the browser's find in page and screen readers' browse mode
   see only those items.
+
+## Styling Reference
+
+| `ui` key   | `data-slot` | Description                                                                        |
+| ---------- | ----------- | ---------------------------------------------------------------------------------- |
+| `root`     | `root`      | The scroll container (a ScrollShadow with `shadow`). Carries `data-orientation`    |
+| `viewport` | `viewport`  | The list element, a flex column or row. Virtualized, it is sized to the whole list |
+| `item`     | `item`      | The wrapper of each item. Carries `data-index`                                     |
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The ScrollArea component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/scroll-area/scroll-area.css)):
+
+#### Base Classes
+
+- `.h-scroll-area` - The scroll container, with a thin scrollbar
+
+#### Element Classes
+
+- `.h-scroll-area__viewport` - The list element, a flex column
+
+#### Variant Classes
+
+- `.h-scroll-area__viewport--horizontal` - Lays the items out in a row
+
+The item wrapper has no class. With `unstyled`, the root still scrolls.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API Reference
 

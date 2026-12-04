@@ -4,7 +4,7 @@
       data-slot="chart-cursor"
       :data-kind="cursor.kind"
       :d="cursor.d"
-      :class="chart.classes('cursor')"
+      :class="['pointer-events-none', chart.classes('cursor')]"
     />
   </ChartLayer>
   <!-- Chart parts mount inside the <svg>: the empty foreignObject puts the teleported panel back in the HTML

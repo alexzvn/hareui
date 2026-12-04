@@ -293,4 +293,22 @@ describe('prompt-input-editor', () => {
     expect(wrapper.emitted('update:queue')?.at(-1)).toEqual([[{ text: 'Next' }]])
     expect(getView(wrapper).editor.isEmpty).toBe(true)
   })
+
+  it('leaves aria-describedby off the editable unless given', async () => {
+    const wrapper = await mountEditor()
+
+    expect(getView(wrapper).hasAttribute('aria-describedby')).toBe(false)
+  })
+
+  it('drops the default name when aria-labelledby is given, and keeps it for an id', async () => {
+    const labelled = await mountEditor({ 'aria-labelledby': 'heading' } as MountProps)
+
+    expect(getView(labelled).getAttribute('aria-labelledby')).toBe('heading')
+    expect(getView(labelled).hasAttribute('aria-label')).toBe(false)
+
+    const withId = await mountEditor({ id: 'pie' } as MountProps)
+
+    expect(getView(withId).id).toBe('pie')
+    expect(getView(withId).getAttribute('aria-label')).toBe('Message input')
+  })
 })

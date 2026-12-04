@@ -12,6 +12,8 @@ import EditorSuggestionMenu from '@/components/editor-suggestion-menu/EditorSugg
 import type { EditorProps } from '@/components/editor/Editor.types'
 import Editor from '@/components/editor/Editor.vue'
 
+import { expectAccessible } from './a11y'
+
 const nextFrame = () => {
   const { promise, resolve } = Promise.withResolvers<void>()
   requestAnimationFrame(() => resolve())
@@ -54,6 +56,7 @@ type MenuProps = {
   portal?: boolean
   loading?: boolean
   onSelect?: (item: EditorSuggestionMenuItem) => void
+  'aria-label'?: string
   'onUpdate:open'?: (open: boolean) => void
 }
 
@@ -114,6 +117,16 @@ const type = async (editor: TiptapEditor, text: string) => {
   await settle()
 }
 
+const status = () =>
+  document.querySelector('[data-slot=editor-menu-status]')?.textContent?.trim() ?? ''
+
+const waitForStatus = () => {
+  const { promise, resolve } = Promise.withResolvers<void>()
+  setTimeout(resolve, 600)
+
+  return promise
+}
+
 const pressKey = async (editor: TiptapEditor, key: string) => {
   editor.view.dom.dispatchEvent(
     new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
@@ -133,7 +146,8 @@ describe('EditorSuggestionMenu', () => {
     expect(menu()?.getAttribute('role')).toBe('listbox')
     expect(optionLabels()).toEqual(['Text', 'Heading 1', 'Heading 2', 'Bullet list', 'Quote'])
     expect(menu()?.textContent).toContain('Style')
-    expect(menu()?.querySelectorAll('[role=separator]')).toHaveLength(1)
+    expect(menu()?.querySelectorAll('[role=none]')).toHaveLength(1)
+    await expectAccessible()
     expect(highlighted()).toBe('Text')
 
     const group = menu()!.querySelector('[role=group]')!
@@ -156,7 +170,7 @@ describe('EditorSuggestionMenu', () => {
 
     expect(optionLabels()).toEqual(['Text', 'Bullet list'])
     expect(menu()?.querySelectorAll('[role=group]')).toHaveLength(2)
-    expect(menu()?.querySelectorAll('[role=separator]')).toHaveLength(1)
+    expect(menu()?.querySelectorAll('[role=none]')).toHaveLength(1)
   })
 
   it('renders the menu outside the editor, whose field clips its content', async () => {
@@ -183,7 +197,7 @@ describe('EditorSuggestionMenu', () => {
 
     expect(optionLabels()).toEqual(['Heading 1', 'Heading 2'])
     expect(menu()?.textContent).toContain('Style')
-    expect(menu()?.querySelectorAll('[role=separator]')).toHaveLength(0)
+    expect(menu()?.querySelectorAll('[role=none]')).toHaveLength(0)
   })
 
   it('ranks exact matches first, then matches at the start, then matches anywhere', async () => {
@@ -212,16 +226,43 @@ describe('EditorSuggestionMenu', () => {
     expect(optionLabels()).toEqual(['Bullet list'])
   })
 
-  it('stays open with a "No results" row when nothing matches', async () => {
+  it('stays open with a "No results" row and no empty listbox when nothing matches', async () => {
     const { editor } = await mountMenus()
+    const dom = editor().view.dom
 
     await type(editor(), '/zzz')
 
     expect(optionLabels()).toEqual([])
     expect(menu()?.querySelector('[data-slot=empty]')?.textContent?.trim()).toBe('No results')
+    expect(document.querySelector('[role=listbox]')).toBeNull()
+    expect(dom.hasAttribute('aria-controls')).toBe(false)
+    expect(dom.hasAttribute('aria-activedescendant')).toBe(false)
+    await expectAccessible()
   })
 
-  it('shows a spinner row instead of the items while `loading`', async () => {
+  it('announces "No results", loading and the result count once typing settles', async () => {
+    const { editor } = await mountMenus()
+
+    await type(editor(), '/')
+
+    expect(status()).toBe('')
+    await waitForStatus()
+    expect(status()).toBe('5 results')
+
+    await type(editor(), 'quo')
+    await waitForStatus()
+    expect(status()).toBe('1 result')
+
+    await type(editor(), 'zzz')
+    await waitForStatus()
+    expect(status()).toBe('No results')
+
+    await pressKey(editor(), 'Escape')
+
+    expect(status()).toBe('')
+  })
+
+  it('shows a spinner row instead of the items while `loading`, and announces it', async () => {
     const { editor } = await mountMenus([{ loading: true }])
 
     await type(editor(), '/')
@@ -229,15 +270,39 @@ describe('EditorSuggestionMenu', () => {
     expect(optionLabels()).toEqual([])
     expect(menu()?.querySelector('[data-slot=loading]')).not.toBeNull()
     expect(menu()?.getAttribute('aria-busy')).toBe('true')
+    expect(document.querySelector('[role=listbox]')).toBeNull()
+
+    await waitForStatus()
+
+    expect(status()).toBe('Loading')
+    await expectAccessible()
   })
 
-  it('wires the editor to the listbox while open', async () => {
+  it('names the listbox and passes axe while open', async () => {
+    const { editor } = await mountMenus()
+
+    await type(editor(), '/')
+
+    expect(menu()?.getAttribute('role')).toBe('listbox')
+    expect(menu()?.getAttribute('aria-label')).toBe('Commands')
+    await expectAccessible()
+  })
+
+  it('takes the listbox name from `aria-label`', async () => {
+    const { editor } = await mountMenus([{ 'aria-label': 'Blocks' }])
+
+    await type(editor(), '/')
+
+    expect(menu()?.getAttribute('aria-label')).toBe('Blocks')
+  })
+
+  it('wires the editor to the listbox while open, without `aria-expanded` on the textbox', async () => {
     const { editor } = await mountMenus()
     const dom = editor().view.dom
 
     await type(editor(), '/')
 
-    expect(dom.getAttribute('aria-expanded')).toBe('true')
+    expect(dom.hasAttribute('aria-expanded')).toBe(false)
     expect(dom.getAttribute('aria-controls')).toBe(menu()!.id)
     expect(dom.getAttribute('aria-autocomplete')).toBe('list')
 
@@ -251,7 +316,7 @@ describe('EditorSuggestionMenu', () => {
 
     await pressKey(editor(), 'Escape')
 
-    expect(dom.hasAttribute('aria-expanded')).toBe(false)
+    expect(dom.hasAttribute('aria-controls')).toBe(false)
     expect(dom.hasAttribute('aria-activedescendant')).toBe(false)
   })
 

@@ -19,6 +19,8 @@
       <div v-if="$slots.footer" data-slot="editor-footer" :class="ui.footer()">
         <slot name="footer" :editor="editor" :handlers="handlers" />
       </div>
+
+      <span role="status" class="sr-only" data-slot="editor-announcer">{{ announcement }}</span>
     </template>
   </Primitive>
 </template>
@@ -39,9 +41,10 @@ import { EditorContent, mergeAttributes, useEditor } from '@tiptap/vue-3'
 import type { Content, Editor as TiptapEditor, EditorOptions } from '@tiptap/vue-3'
 import { defu } from 'defu'
 import { Primitive } from 'reka-ui'
-import { computed, provide, useAttrs, watch } from 'vue'
+import { computed, nextTick, provide, ref, useAttrs, watch } from 'vue'
 
 import { useComponentUI } from '@/composables/useComponentUI'
+import { useLocale } from '@/composables/useLocale'
 
 import { editorHandlersKey } from './context'
 import type {
@@ -53,6 +56,7 @@ import type {
   EditorSlots,
 } from './Editor.types'
 import { BlockKeymap, createEditorHandlers } from './handlers'
+import type { BlockMoveAnnouncement } from './handlers'
 import theme from './theme'
 
 defineOptions({ inheritAttrs: false })
@@ -65,6 +69,7 @@ const props = withDefaults(defineProps<EditorProps<H>>(), {
   mention: true,
   editable: true,
   autofocus: false,
+  blockKeymap: undefined,
 })
 
 const emit = defineEmits<EditorEmits>()
@@ -133,6 +138,24 @@ const ui = useComponentUI('editor', {
   props,
   classSlot: 'root',
 })
+
+const { t } = useLocale()
+
+const ANNOUNCEMENT_KEYS = {
+  up: 'editor.movedUp',
+  down: 'editor.movedDown',
+  blocked: 'editor.cantMove',
+  dropped: 'editor.moved',
+} as const
+
+const announcement = ref('')
+const announce = (kind: BlockMoveAnnouncement) => {
+  announcement.value = ''
+
+  void nextTick(() => {
+    announcement.value = t(ANNOUNCEMENT_KEYS[kind])
+  })
+}
 
 // Fallthrough attributes (`aria-label`, `id`, ...) go on the editable element; listeners stay off it.
 const editableAttrs = computed(() =>
@@ -204,7 +227,7 @@ const createExtensions = () => {
     StarterKit.configure(starterKitOptions.value),
     isRichText && InlineCode,
     isRichText && WrappedHorizontalRule,
-    BlockKeymap,
+    BlockKeymap.configure({ enabled: () => props.blockKeymap, announce }),
     props.image !== false && Image.configure(imageOptions.value),
     props.mention && MentionNode.configure(MENTION_OPTIONS),
     placeholder &&

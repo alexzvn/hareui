@@ -8,7 +8,7 @@ links:
 
 ## Usage
 
-Place the map in an element with a height: it fills its parent. Pass `center` and a `zoom` level, from 0 (the whole world) to 22. Then add markers and other parts inside it.
+Place the map in an element with a height: it fills its parent. Pass `center` and a `zoom` level, from 0 (the whole world) to 22. Then add markers and other parts inside it. Set `label` to say what the map shows, and `description` to sum up its data.
 
 ```ts
 import { Map, MapMarker } from '@hareui/vue/map'
@@ -120,13 +120,13 @@ For data that lives in arrays, pass `markers`, `routes`, `arcs` or `polygons` to
 
 `MapMarker` places its content at `position`. With no content it shows a dot, and its `label` under it. Fill it with `MapMarkerDot` and `MapMarkerLabel` to style them, or with any element of your own. `label` also names the marker for screen readers.
 
-`MapMarkerTooltip` shows while the pointer is over the marker or it has focus. `@hover` reports the pointer moving on and off it, for highlighting a matching list row.
+`MapMarkerTooltip` shows while the pointer is over the marker or it has focus, until `Escape`. A marker with a tooltip can take focus, so keyboard users see the tooltip too. `@hover` reports the pointer moving on and off it, for highlighting a matching list row.
 
 <ComponentPreview name="map/bike-docks" />
 
 ### Draggable markers
 
-Set `draggable` and bind `v-model:position` to let users move a marker. `@dragend` reports where it was dropped.
+Set `draggable` and bind `v-model:position` to let users move a marker. With the marker focused, the arrow keys move it 10px, or 50px with Shift. `@dragend` reports where it was dropped, or where the arrow keys left it.
 
 <ComponentPreview name="map/address-picker" />
 
@@ -138,7 +138,7 @@ A marker follows its `position` as it changes, without being redrawn. Update it 
 
 ## Popups
 
-`MapMarkerPopup` opens when its marker is pressed. `MapPopup` stands on its own at any `position`: show it with `v-if`, and hide it again on `@close`. Both close on `Escape` and on a press outside them. Set `close-button` to add a close button.
+`MapMarkerPopup` opens when its marker is pressed. `MapPopup` stands on its own at any `position`. Show it with `v-if`, and hide it again on `@close`. Both close on a press outside them. Set `close-button` to add a close button, and `label` to name a `MapPopup`.
 
 <ComponentPreview name="map/coffee-guide" />
 
@@ -182,7 +182,7 @@ Set `controls` on `Map` to show zoom buttons. Pass an object to pick the buttons
 - `fullscreen`: toggles fullscreen.
 - `position`: `top-left`, `top-right`, `bottom-left` or `bottom-right` (default).
 
-For your own buttons, place `MapControls` in the map and fill it with control parts. `MapControlButton` takes an `icon` and a `label`, and `active` shows it pressed.
+For your own buttons, place `MapControls` in the map and fill it with control parts. `MapControlButton` takes an `icon` and a `label`. Set `active` to show it pressed, or `disabled` to make it unavailable.
 
 ## Camera
 
@@ -210,6 +210,17 @@ const showAll = () => map.value?.fitPoints(points, { padding: { left: 320 } })
 
 The map shows a loader until it first draws. Set `loading` to show it while your own data is on its way.
 
+## Accessibility
+
+- The map is a region named by `label`, "Map" by default (translated through the `App` locale), and described by `description`.
+- Screen readers can't read what's drawn on the canvas, such as lines, areas, heatmaps and clusters. Also give the data as a list or table next to the map.
+- With the map focused, the arrow keys pan it and `+` and `-` zoom it.
+- A marker that opens a popup, takes `@click` or is draggable is a button. `Tab` reaches it, and `Enter` or `Space` presses it. Any other marker is an image named by its `label`.
+- A marker's tooltip always describes it, and a marker with only a tooltip takes focus.
+- A draggable marker is announced as a draggable marker, with how to move it: the arrow keys, further with Shift.
+- Popups are dialogs named by `label`, by their marker's label, or "Map popup". A popup opened with the keyboard takes focus, and `Escape` closes it while focus is in it or on its marker. When it closes with focus inside, focus goes back to its marker.
+- Control buttons are named by their `label` and show it as a tooltip. A zoom button at the zoom limit stays focusable and is announced as unavailable.
+
 ## Customization
 
 ### Global theme override
@@ -226,10 +237,10 @@ app.use(
 )
 ```
 
-The map's colors come from CSS variables. Set them on any ancestor to restyle every map inside it:
+The map's colors come from CSS variables. The map sets their defaults on its own root, so set yours on the map itself, for example through its `class`:
 
 ```css
-.my-maps {
+.my-map {
   --map-route-color: var(--success);
   --map-cluster-small: var(--accent);
 }
@@ -255,6 +266,53 @@ The map's colors come from CSS variables. Set them on any ancestor to restyle ev
 | `MapControls` | `icon`          | -                    | A button's icon                                                                     |
 | `MapControls` | `spinner`       | -                    | The spinner the locate button shows while it waits for the position                 |
 | `MapControls` | `compassIcon`   | -                    | The compass, turned and tilted with the map                                         |
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The map components use these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/map/map.css)):
+
+#### Map Classes
+
+- `.h-map` - Root, filled with the default color until the tiles draw. It sets the `--map-*` color variables
+- `.h-map__canvas` - The element maplibre-gl draws in. It styles the attribution pill, the box-zoom outline and the `cooperativeGestures` hint
+- `.h-map__loader` - Blurred overlay shown while loading
+- `.h-map__loader-spinner` - The loader's muted spinner
+
+#### Marker Classes
+
+These live in [map-marker.css](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/map-marker/map-marker.css).
+
+- `.h-map-marker` - One marker, centered on its position
+- `.h-map-marker__dot` - 16px dot with a ring. It grows while the marker's popup is open
+- `.h-map-marker__label` - Label above the dot
+- `.h-map-marker__label--bottom` - Label below the dot
+- `.h-map-marker__tooltip` - Tooltip card above the marker
+- `.h-map-marker__tooltip--bottom` - Tooltip below the marker
+- `.h-map-marker__tooltip--left` - Tooltip on the left of the marker
+- `.h-map-marker__tooltip--right` - Tooltip on the right of the marker
+
+The default `top` label and tooltip add no class.
+
+#### Popup Classes
+
+These live in [map-popup.css](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/map-popup/map-popup.css).
+
+- `.h-map-popup` - The popup card
+- `.h-map-popup--close-button` - Makes room for the close button
+- `.h-map-popup__close` - The 20px close button
+
+#### Controls Classes
+
+These live in [map-controls.css](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/map-controls/map-controls.css).
+
+- `.h-map-controls` - Column of control groups
+- `.h-map-controls__group` - One group of buttons
+- `.h-map-controls__button` - 32px icon button
+- `.h-map-controls__icon` - A button's 16px icon
+- `.h-map-controls__spinner` - 16px spinner
+- `.h-map-controls__compass-icon` - The compass needle
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them. With `unstyled`, the canvas, markers, popups, controls and loader stay in place.
 
 ## API Reference
 
@@ -349,14 +407,6 @@ The map's colors come from CSS variables. Set them on any ancestor to restyle ev
 <ApiTheme component="MapPopup" />
 
 <ApiTheme component="MapControls" />
-
-## Accessibility
-
-- A marker with a `@click` listener, a popup or `draggable` is a button: `Tab` reaches it, and `Enter` or `Space` presses it. Other markers are images named by their `label`.
-- A marker's tooltip describes it to screen readers while it shows.
-- Popups are dialogs named by `label`, or by their marker's label. Focus moves into a popup opened from the keyboard, and `Escape` returns it to the marker.
-- Control buttons are named by their `label` and carry a tooltip with it.
-- Lines, areas, heatmaps and clusters are drawn on the canvas, so screen readers don't see them. Show the same data in a list or legend beside the map.
 
 ## Related Components
 

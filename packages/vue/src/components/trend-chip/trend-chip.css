@@ -1,0 +1,23 @@
+.h-trend-chip__label {
+  @apply whitespace-nowrap;
+}
+
+.h-trend-chip__indicator {
+  @apply size-3 shrink-0;
+}
+
+.h-trend-chip__indicator--md {
+  @apply size-3.5;
+}
+
+.h-trend-chip__indicator--lg {
+  @apply size-4;
+}
+
+.h-trend-chip__value {
+  @apply tabular-nums;
+}
+
+.h-trend-chip__suffix {
+  @apply text-muted;
+}

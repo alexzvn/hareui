@@ -24,6 +24,8 @@ export type SheetProps = {
   defaultOpen?: boolean
   /** Title rendered in the header, and the dialog's accessible name. */
   title?: string
+  /** Accessible name of the sheet when it has no title; replaces the title as the name. */
+  ariaLabel?: string
   /**
    * Edge of the screen the sheet slides in from, and the direction it is swiped away to.
    * @defaultValue 'bottom'
@@ -88,8 +90,11 @@ export type SheetProps = {
 export type SheetSlots = {
   /** The trigger element. Omit to control the sheet purely via `v-model:open`. */
   default?: (props: { open: boolean }) => VNode[]
-  /** Replaces the whole header (title). The `title` prop still names the dialog for assistive technology. */
-  header?: () => VNode[]
+  /**
+   * Replaces the whole header (title). The `title` prop still names the dialog for assistive technology; without it,
+   * put `titleId` on the header's heading to name the dialog.
+   */
+  header?: (props: { titleId: string }) => VNode[]
   /** Replaces the title text. */
   title?: () => VNode[]
   /** The sheet body. It scrolls once the sheet is fully expanded. */
@@ -98,8 +103,11 @@ export type SheetSlots = {
   footer?: (props: { close: () => void }) => VNode[]
   /** Replaces the default close button. */
   close?: (props: { close: () => void }) => VNode[]
-  /** Replaces the entire sheet content (handle, header, body, footer, close button). */
-  content?: (props: { close: () => void }) => VNode[]
+  /**
+   * Replaces the entire sheet content (handle, header, body, footer, close button). Without `title`, put `titleId` on
+   * a heading to name the dialog.
+   */
+  content?: (props: { close: () => void; titleId: string }) => VNode[]
 }
 
 /** Events emitted by `Sheet`. */

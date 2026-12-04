@@ -1,7 +1,12 @@
 <template>
   <div v-if="hasHeader" data-slot="sidebar-header" :class="ui.header()">
     <slot name="header" v-bind="sectionProps">
-      <div v-if="hasTitle || hasDescription" data-slot="sidebar-wrapper" :class="ui.wrapper()">
+      <div
+        v-if="hasTitle || hasDescription"
+        data-slot="sidebar-wrapper"
+        :inert="iconCollapsed || undefined"
+        :class="ui.wrapper({ class: iconCollapsed && 'hidden' })"
+      >
         <p v-if="hasTitle" data-slot="sidebar-title" :class="ui.title()">
           <slot name="title" :state="state">{{ title }}</slot>
         </p>
@@ -11,7 +16,12 @@
         </p>
       </div>
 
-      <div v-if="!!slots.actions || canClose" data-slot="sidebar-actions" :class="ui.actions()">
+      <div
+        v-if="!!slots.actions || canClose"
+        data-slot="sidebar-actions"
+        :inert="iconCollapsed || undefined"
+        :class="ui.actions({ class: iconCollapsed && 'hidden' })"
+      >
         <slot name="actions" :state="state" />
 
         <slot name="close" :state="state" :ui="ui">
@@ -75,6 +85,7 @@ const props = defineProps<{
   description?: string
   canClose: boolean
   closeButton: boolean | SidebarCloseProps
+  iconCollapsed: boolean
 }>()
 
 const emit = defineEmits<{ close: [] }>()
