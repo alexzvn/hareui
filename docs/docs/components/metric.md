@@ -56,7 +56,7 @@ import { Metric } from '@hareui/vue'
 
 ### Sparkline
 
-Put an `AreaChart` from `@hareui/vue/charts` in the `chart` slot. The chart area is 80 px high and runs to the card
+Put an `AreaChart` from `@hareui/vue/charts` in the `chart` slot. The chart area is 80px high and runs to the card
 edges. Its left and right ends fade out. Set `--metric-chart-fade` on the card to change the fade width (10% by
 default).
 
@@ -65,7 +65,7 @@ default).
 ### Inline Chart
 
 Set `chart-placement="inline"` to put the chart beside the value instead. The value and the trend stack in the first
-column and the chart fills the second, 70 px high.
+column and the chart fills the second, 70px high.
 
 <ComponentPreview name="metric/chart-inline" />
 
@@ -103,17 +103,55 @@ The `value` slot receives `{ formatted, value }`. The `title` and `trend` slots 
 | `base`        | `metric`           | Root card                                         |
 | `list`        | `metric-list`      | `dl` of header and content (`display: contents`)  |
 | `header`      | `metric-header`    | The `dt`: row with the icon and title             |
-| `icon`        | `metric-icon`      | 32 px icon box, with `data-status`                |
+| `icon`        | `metric-icon`      | 32px icon box, with `data-status`                 |
 | `title`       | `metric-title`     | Title text                                        |
 | `actions`     | `metric-actions`   | Top-right actions container                       |
 | `actionsIcon` | —                  | Three-dot icon of the default button              |
 | `content`     | `metric-content`   | The `dd`: grid with the value, trend and progress |
-| `value`       | `metric-value`     | The value, 24 px semibold                         |
+| `value`       | `metric-value`     | The value, 24px semibold                          |
 | `trend`       | `metric-trend`     | The default trend chip                            |
 | `progress`    | `metric-progress`  | Full-width progress row                           |
-| `chart`       | `metric-chart`     | Chart area: 80 px at the bottom, 70 px inline     |
+| `chart`       | `metric-chart`     | Chart area: 80px at the bottom, 70px inline       |
 | `separator`   | `metric-separator` | Edge-to-edge line before the footer               |
 | `footer`      | `metric-footer`    | Footer row                                        |
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The Metric component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/metric/metric.css)):
+
+#### Base & Element Classes
+
+- `.h-metric` - Root card, 16px radius
+- `.h-metric__list` - The `dl` of header and content, laid out as `display: contents`
+- `.h-metric__header` - Row with the icon and title
+- `.h-metric__icon` - 32px icon box
+- `.h-metric__title` - Title text, truncated
+- `.h-metric__actions` - Top-right actions container
+- `.h-metric__actions-icon` - Three-dot icon of the default button
+- `.h-metric__content` - Grid with the value, trend and progress
+- `.h-metric__value` - The value, 24px semibold
+- `.h-metric__progress` - Full-width progress row
+- `.h-metric__chart` - Chart area, with faded edges
+- `.h-metric__separator` - Edge-to-edge line before the footer
+- `.h-metric__footer` - Footer row
+
+#### Chart Placement Classes
+
+- `.h-metric__chart--bottom` - 80px chart bleeding to the card edges
+- `.h-metric__content--inline` - Two equal columns, aligned to the bottom
+- `.h-metric__value--inline` - Value in the first column
+- `.h-metric__trend--inline` - Trend chip in the first column, under the value
+- `.h-metric__chart--inline` - 70px chart in the second column
+
+#### Status Classes
+
+- `.h-metric__icon--success` - Success-tinted icon box
+- `.h-metric__icon--warning` - Warning-tinted icon box
+- `.h-metric__icon--danger` - Danger-tinted icon box
+
+The root is a Card, so it also carries the `.h-card` classes.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API Reference
 

@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PressableFeedback } from '@/components/pressable-feedback'
 
+import { axeViolations } from './a11y'
+
 const pointer = { button: 0, pointerId: 1, pointerType: 'mouse' }
 
 const mountHold = (props: Record<string, unknown> = {}) => {
@@ -200,6 +202,102 @@ describe('PressableFeedback', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
     await wrapper.trigger('keyup', { key: ' ' })
     expect(onClick).toHaveBeenCalledTimes(2)
+  })
+
+  it('confirms a virtual click from assistive technology at once', async () => {
+    const wrapper = mountHold()
+
+    ;(wrapper.element as HTMLElement).click()
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.emitted('confirm')).toHaveLength(1)
+    expect(wrapper.emitted('reset')).toHaveLength(1)
+    expect(holdLayer(wrapper).attributes('data-state')).toBe('idle')
+
+    expect(
+      document.querySelector('[data-slot="live-announcer"][aria-live="polite"]')?.textContent,
+    ).toBe('Confirmed')
+  })
+
+  it('does not confirm a pointer click without a hold', async () => {
+    const wrapper = mountHold()
+
+    await wrapper.trigger('pointerdown', pointer)
+    await wrapper.trigger('pointerup', pointer)
+    wrapper.element.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+    vi.advanceTimersByTime(5000)
+
+    expect(wrapper.emitted('confirm')).toBeUndefined()
+  })
+
+  it('does not confirm the click fired by Enter or Space on a plain element', async () => {
+    const wrapper = mountHold({ as: 'div' })
+
+    await wrapper.trigger('keydown', { key: 'Enter' })
+    await wrapper.trigger('keyup', { key: 'Enter' })
+    await wrapper.trigger('keydown', { key: ' ' })
+    await wrapper.trigger('keyup', { key: ' ' })
+
+    expect(wrapper.emitted('confirm')).toBeUndefined()
+  })
+
+  it('describes the hold and keeps the overlay copies out of the tab order', () => {
+    const wrapper = mount(PressableFeedback, {
+      props: { hold: true, progress: true },
+      slots: { default: '<span id="lbl">Delete</span>' },
+      attachTo: document.body,
+    })
+
+    const describedBy = wrapper.attributes('aria-describedby')
+    expect(document.getElementById(describedBy!)?.textContent).toBe('Press and hold to confirm')
+    expect(holdLayer(wrapper).attributes('inert')).toBeDefined()
+
+    expect(
+      wrapper.get('[data-slot="pressable-feedback-progress"]').attributes('inert'),
+    ).toBeDefined()
+  })
+
+  it('keeps link and sectioning semantics', () => {
+    const link = mount(PressableFeedback, {
+      props: { as: 'a' },
+      attrs: { href: '#x' },
+      slots: { default: 'Go' },
+    })
+
+    expect(link.attributes('role')).toBeUndefined()
+    expect(link.attributes('tabindex')).toBeUndefined()
+
+    const card = mount(PressableFeedback, { props: { as: 'article' }, slots: { default: 'Card' } })
+    expect(card.attributes('role')).toBeUndefined()
+    expect(card.attributes('tabindex')).toBe('0')
+  })
+
+  it('has no axe violations with ids and focusables in the overlay copies', async () => {
+    vi.useRealTimers()
+
+    mount(PressableFeedback, {
+      props: { as: 'div', hold: true },
+      slots: { default: '<span id="lbl">Delete</span>' },
+      attachTo: document.body,
+    })
+
+    mount(PressableFeedback, {
+      props: { as: 'article', progress: true },
+      slots: { default: '<a href="#x">Read more</a>' },
+      attachTo: document.body,
+    })
+
+    mount(PressableFeedback, {
+      props: { as: 'a', hold: true },
+      attrs: { href: '#y' },
+      slots: { default: 'Go' },
+      attachTo: document.body,
+    })
+
+    const rules = (await axeViolations()).map((v) => v.split(':')[0])
+    expect(rules).not.toContain('aria-hidden-focus')
+    expect(rules).not.toContain('aria-allowed-role')
+    expect(rules).not.toContain('nested-interactive')
   })
 
   it('adds a ripple wave on press', async () => {

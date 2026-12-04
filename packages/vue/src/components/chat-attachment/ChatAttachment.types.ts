@@ -23,13 +23,21 @@ export type ChatAttachmentProps = {
   part?: ChatFilePart
   /** The file's name. Defaults to the file's or the part's. */
   name?: string
+  /**
+   * The thumbnail's alt text. Defaults to the file's name, or "Image attachment" without one. An empty value falls back
+   * too: the thumbnail is content, never decoration.
+   */
+  alt?: string
   /** The file's media type, e.g. `image/png`. Defaults to the file's or the part's. */
   type?: string
   /** The preview's URL. Defaults to the part's URL, or an object URL of `file`. */
   url?: string
   /** The file's size in bytes, for parts. Defaults to the file's size. */
   bytes?: number
-  /** The line under the name. Defaults to the formatted size, or the file's extension. */
+  /**
+   * The line under the name. Defaults to "Upload failed" in the `error` status, else the formatted size or the file's
+   * extension.
+   */
   description?: string
   /**
    * The icon of a `file` attachment, or of a `media` one without a preview. Defaults to an icon for the file's format:
@@ -38,7 +46,8 @@ export type ChatAttachmentProps = {
   icon?: IconValue
   /**
    * Where the file is in its upload. `uploading` swaps a `file` attachment's icon for a spinner and shimmers its name,
-   * or dims a `media` thumbnail behind a spinner. `error` marks the attachment as failed.
+   * or dims a `media` thumbnail behind a spinner. `error` marks the attachment as failed: a `file` attachment says
+   * "Upload failed" under its name, a `media` thumbnail shows an error icon.
    * @defaultValue 'idle'
    */
   status?: ChatAttachmentStatus

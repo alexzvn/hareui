@@ -115,7 +115,7 @@ Show bulk actions while rows are selected: bind the [ActionBar](./action-bar)'s 
 ### Virtualize
 
 Set `virtualize` to render only the rows in view, for lists with thousands of rows. Give the list a fixed height (here
-`h-96`), and it scrolls itself. To tune it, pass `{ estimateSize, overscan }`. The defaults are 48 px and 5 rows.
+`h-96`), and it scrolls itself. To tune it, pass `{ estimateSize, overscan }`. The defaults are 48px and 5 rows.
 
 <ComponentPreview name="list-view/virtualize" />
 
@@ -142,6 +142,34 @@ and Shift+Tab leave the list.
 
 The selection checkbox isn't a tab stop: Space and the pointer toggle it, so the arrow keys go straight to the row's
 actions.
+
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The ListView component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/list-view/list-view.css)):
+
+#### Base & Element Classes
+
+- `.h-list-view` - Full-width root holding the rows
+- `.h-list-view__item` - Row with a divider below it, except the last
+- `.h-list-view__selection-cell` - Cell holding the selection checkbox
+- `.h-list-view__content` - Row content
+- `.h-list-view__text` - Column with the label and description
+- `.h-list-view__label` - Label, 14px medium, truncated
+- `.h-list-view__description` - Description, 12px muted, truncated
+- `.h-list-view__action` - Trailing actions
+- `.h-list-view__empty-state` - Empty state row
+
+#### Variant Classes
+
+- `.h-list-view--primary` - Secondary surface wrapper around the rows
+- `.h-list-view__item--primary` - Surface rows, the first and last rounded
+- `.h-list-view__item--secondary` - Transparent rows, with an accent tint when selected
+
+The row icon's styles win over an icon's own classes. With `unstyled`, a virtualized list still scrolls.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API Reference
 

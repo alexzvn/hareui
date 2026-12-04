@@ -73,6 +73,25 @@ Every click calls the action's `onClick` with the event and `message`. Then the 
 
 <ComponentPreview name="chat-message-actions/events" />
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The ChatMessageActions component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/chat-message-actions/chat-message-actions.css)):
+
+#### Base Classes
+
+- `.h-chat-message-actions` - The row of buttons
+
+#### Element Classes
+
+- `.h-chat-message-actions__action` - One ghost button, `muted` until pressed
+- `.h-chat-message-actions__icon` - A button's icon
+
+With `unstyled`, the copy status stays hidden on screen.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### ChatMessageActions props

@@ -125,7 +125,35 @@ Listen to `select` to react to a pick, and to `update:open` to know when the men
 
 ## Accessibility
 
-The editor keeps focus while the menu is open. It gets `aria-expanded`, `aria-controls` and `aria-activedescendant`, so screen readers announce the highlighted entry as the arrow keys move.
+The editor keeps focus while the menu is open. It gets `aria-controls` and `aria-activedescendant`, so screen readers announce the highlighted entry as the arrow keys move.
+
+The list is named "Commands" by default. Pass `aria-label` to rename it. Sections are labelled groups. While the menu loads or nothing matches, there is no list. A status tells screen readers "Loading", "No results" or the number of results once typing pauses.
+
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The EditorSuggestionMenu component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/editor-suggestion-menu/editor-suggestion-menu.css)):
+
+#### Base Classes
+
+- `.h-editor-suggestion-menu` - The overlay panel
+
+#### Element Classes
+
+- `.h-editor-suggestion-menu__viewport` - The scrolling list
+- `.h-editor-suggestion-menu__group` - One group
+- `.h-editor-suggestion-menu__label` - A section heading
+- `.h-editor-suggestion-menu__separator` - The line between groups
+- `.h-editor-suggestion-menu__item` - One item, filled while `data-highlighted`
+- `.h-editor-suggestion-menu__item-icon` - The round well around the item icon
+- `.h-editor-suggestion-menu__item-wrapper` - Holds the item label and description
+- `.h-editor-suggestion-menu__item-label` - The item label
+- `.h-editor-suggestion-menu__item-description` - The item description
+- `.h-editor-suggestion-menu__empty` - The empty and loading row
+- `.h-editor-suggestion-menu__trigger` - The trigger and query in the editor while the menu is open
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API Reference
 

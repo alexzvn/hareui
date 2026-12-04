@@ -6,8 +6,10 @@
       ref="regionEl"
       role="region"
       :aria-label="regionLabel"
+      aria-live="off"
       tabindex="-1"
       data-slot="toast-region"
+      data-top-layer
       :data-expanded="resolvedIsExpanded ? 'true' : undefined"
       :style="{
         '--gap': `${gap}px`,

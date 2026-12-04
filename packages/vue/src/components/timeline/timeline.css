@@ -1,0 +1,206 @@
+.h-timeline {
+  @apply m-0 flex list-none p-0;
+  --timeline-gap: --spacing(3.5);
+  --timeline-marker-size: --spacing(7);
+  --timeline-item-gap: --spacing(4);
+}
+
+.h-timeline--sm {
+  --timeline-gap: --spacing(2.5);
+  --timeline-marker-size: --spacing(5.5);
+}
+
+.h-timeline--lg {
+  --timeline-gap: --spacing(4.5);
+  --timeline-marker-size: --spacing(9);
+}
+
+.h-timeline--compact {
+  --timeline-item-gap: --spacing(3);
+}
+
+.h-timeline__item {
+  @apply relative min-w-0;
+}
+
+.h-timeline__container {
+  @apply relative flex shrink-0;
+}
+
+.h-timeline__indicator {
+  @apply relative z-10 flex size-(--timeline-marker-size) shrink-0 items-center justify-center rounded-full border border-border bg-transparent text-xs font-semibold text-muted;
+
+  & > svg {
+    @apply size-[55%];
+  }
+}
+
+.h-timeline__indicator--current {
+  @apply border-accent bg-accent-soft text-accent;
+}
+
+.h-timeline__indicator--success {
+  @apply border-[color-mix(in_srgb,var(--color-success)_55%,var(--color-border))] bg-success/12 text-success;
+}
+
+.h-timeline__indicator--warning {
+  @apply border-[color-mix(in_srgb,var(--color-warning)_55%,var(--color-border))] bg-warning/12 text-warning;
+}
+
+.h-timeline__indicator--danger {
+  @apply border-[color-mix(in_srgb,var(--color-danger)_55%,var(--color-border))] bg-danger/12 text-danger;
+}
+
+.h-timeline__indicator--muted {
+  @apply opacity-70;
+}
+
+.h-timeline .h-timeline__avatar {
+  @apply size-full rounded-full;
+
+  & > [data-slot='avatar-fallback'] {
+    @apply text-[length:inherit];
+  }
+}
+
+.h-timeline__separator {
+  @apply absolute bg-separator;
+}
+
+.h-timeline__separator--filled {
+  @apply bg-accent;
+}
+
+.h-timeline--success .h-timeline__separator--filled {
+  @apply bg-success;
+}
+
+.h-timeline--warning .h-timeline__separator--filled {
+  @apply bg-warning;
+}
+
+.h-timeline--danger .h-timeline__separator--filled {
+  @apply bg-danger;
+}
+
+.h-timeline__wrapper {
+  @apply flex min-w-0 flex-col gap-0.5;
+}
+
+.h-timeline__date {
+  @apply text-xs leading-5 text-muted;
+}
+
+.h-timeline__title {
+  @apply text-sm leading-5 font-medium text-foreground;
+}
+
+.h-timeline__description {
+  @apply text-xs leading-5 text-pretty text-muted;
+}
+
+.h-timeline--sm {
+  & .h-timeline__indicator {
+    @apply text-[10px] leading-[inherit];
+  }
+
+  & .h-timeline__title {
+    @apply text-xs;
+  }
+}
+
+.h-timeline--lg {
+  & .h-timeline__indicator {
+    @apply border-2 text-sm;
+  }
+
+  & .h-timeline__title {
+    @apply text-base leading-6;
+  }
+
+  & .h-timeline__description {
+    @apply text-sm;
+  }
+}
+
+.h-timeline .h-timeline__indicator--avatar {
+  @apply overflow-hidden border-0;
+}
+
+.h-timeline--vertical {
+  @apply flex-col;
+
+  & .h-timeline__item {
+    @apply grid grid-cols-[var(--timeline-marker-size)_minmax(0,1fr)] gap-x-(--timeline-gap) pb-(--timeline-item-gap) last:pb-0;
+  }
+
+  & .h-timeline__container {
+    @apply col-start-1 row-start-1 min-h-(--timeline-marker-size) justify-center;
+  }
+
+  & .h-timeline__separator {
+    @apply top-(--timeline-marker-size) bottom-[calc(var(--timeline-item-gap)*-1)] left-1/2 w-0.5 -translate-x-1/2;
+  }
+
+  & .h-timeline__wrapper {
+    @apply col-start-2 min-h-(--timeline-marker-size) pt-1;
+  }
+}
+
+.h-timeline--vertical.h-timeline--sm .h-timeline__wrapper {
+  @apply pt-px;
+}
+
+.h-timeline--vertical.h-timeline--lg .h-timeline__wrapper {
+  @apply pt-1.5;
+}
+
+.h-timeline--center {
+  & .h-timeline__item {
+    @apply grid-cols-[minmax(0,1fr)_var(--timeline-marker-size)_minmax(0,1fr)];
+  }
+
+  & .h-timeline__container {
+    @apply col-start-2;
+  }
+
+  & .h-timeline__wrapper {
+    @apply col-start-3 row-start-1 items-start text-start;
+  }
+
+  & .h-timeline__date {
+    @apply col-start-1 row-start-1 justify-self-end pt-1 text-end;
+  }
+
+  & .h-timeline__wrapper--start {
+    @apply col-start-1 items-end text-end;
+  }
+
+  & .h-timeline__date--start {
+    @apply col-start-3 justify-self-start text-start;
+  }
+}
+
+.h-timeline--center.h-timeline--sm .h-timeline__date {
+  @apply pt-px;
+}
+
+.h-timeline--center.h-timeline--lg .h-timeline__date {
+  @apply pt-2;
+}
+
+.h-timeline--horizontal {
+  @apply w-full flex-row;
+
+  & .h-timeline__item {
+    @apply flex flex-1 flex-col gap-(--timeline-gap) pe-(--timeline-item-gap) last:pe-0;
+  }
+
+  & .h-timeline__container {
+    @apply items-center;
+  }
+
+  & .h-timeline__separator {
+    @apply start-(--timeline-marker-size) end-[calc(var(--timeline-item-gap)*-1)] top-1/2 h-0.5 -translate-y-1/2;
+  }
+}

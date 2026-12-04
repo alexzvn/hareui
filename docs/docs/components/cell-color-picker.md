@@ -119,9 +119,23 @@ app.use(
 - `popover` → `[data-slot="color-picker-popover"]`: popover panel
 - `presets` → `[data-slot="color-swatch-picker"]`: preset palette
 
-The root is named `cell-color-picker`. The other parts keep the [ColorPicker](/docs/components/color-picker) names. `trigger` and `popover` classes are merged over the ColorPicker theme.
+The root is named `cell-color-picker`. The other parts keep the [ColorPicker](/docs/components/color-picker) names.
 
 The row background follows `--cell-bg-current`, so a plain `bg-*` class in `ui.trigger` wins in every state. The `secondary` variant sets `--cell-bg`, `--cell-bg-hover` and `--cell-bg-focus`.
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The CellColorPicker component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/cell-color-picker/cell-color-picker.css)):
+
+- `.h-cell-color-picker` - Root
+- `.h-cell-color-picker__trigger` - The row with field styling
+- `.h-cell-color-picker__label` - Leading text, truncated
+- `.h-cell-color-picker__value-display` - Hex value
+- `.h-cell-color-picker__swatch` - Round swatch at the end of the row
+- `.h-cell-color-picker__presets` - Spacing for the preset palette
+- `.h-cell-color-picker__trigger--secondary` - Secondary variant without shadow, for use on surfaces
+
+The default variant adds no class. The row also carries the [ColorPicker classes](/docs/components/color-picker#css-classes), the swatch the [ColorSwatch classes](/docs/components/color-swatch#css-classes) and the palette the [ColorSwatchPicker classes](/docs/components/color-swatch-picker#css-classes). The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ### Interactive States
 

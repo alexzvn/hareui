@@ -165,6 +165,33 @@ The list sets `[data-orientation="horizontal"]` or `[data-orientation="vertical"
 }
 ```
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The ChartLegend component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/chart-legend/chart-legend.css)):
+
+#### Base & Orientation Classes
+
+- `.h-chart-legend` - Base legend list, a wrapping row
+- `.h-chart-legend--vertical` - Vertical orientation
+
+The default `horizontal` orientation adds no class.
+
+#### Modifier Classes
+
+- `.h-chart-legend--line` - Line indicators (the default `dot` adds no class)
+- `.h-chart-legend--toggleable` - Items are toggle buttons
+
+#### Element Classes
+
+- `.h-chart-legend__item` - One row, dimmed while its series is hidden
+- `.h-chart-legend__trigger` - The `<button>` or `<span>` inside a row
+- `.h-chart-legend__indicator` - Color swatch
+- `.h-chart-legend__label` - Series name
+- `.h-chart-legend__value` - Value (`showValue`)
+- `.h-chart-legend__percent` - Percentage (`showPercent`)
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

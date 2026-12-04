@@ -8,8 +8,9 @@
   >
     <div ref="container" data-slot="map-canvas" :class="ui.canvas({ class: CANVAS_CLASS })" />
     <span ref="probe" hidden />
+    <span v-if="description" :id="descriptionId" hidden>{{ description }}</span>
 
-    <div v-if="isLoading" data-slot="map-loader" :class="ui.loader()">
+    <div v-if="isLoading" data-slot="map-loader" :class="ui.loader({ class: LOADER_CLASS })">
       <Spinner size="sm" color="current" :class="ui.loaderSpinner()" />
     </div>
 
@@ -62,7 +63,11 @@
         :draggable="marker.draggable"
         :class="marker.class"
         :ui="marker.ui"
-        @click="emit('markerClick', marker, $event)"
+        v-on="
+          listensTo('onMarkerClick')
+            ? { click: (event: MouseEvent | KeyboardEvent) => emit('markerClick', marker, event) }
+            : {}
+        "
         @dragend="emit('markerDragend', marker, $event)"
       >
         <slot
@@ -104,6 +109,7 @@ import {
   onUnmounted,
   ref,
   shallowRef,
+  useId,
   useTemplateRef,
   watch,
 } from 'vue'
@@ -118,6 +124,7 @@ import MapMarkerPopup from '@/components/map-marker/MapMarkerPopup.vue'
 import MapMarkerTooltip from '@/components/map-marker/MapMarkerTooltip.vue'
 import Spinner from '@/components/spinner/Spinner.vue'
 import { useComponentUI } from '@/composables/useComponentUI'
+import { useLocale } from '@/composables/useLocale'
 import { hareUIConfigKey } from '@/config'
 
 import { createColorResolver } from './color'
@@ -163,8 +170,8 @@ const HANDLERS = [
 // What maplibre-gl's own stylesheet does for its DOM, so the map works with `unstyled`; the theme only styles it.
 const CANVAS_CLASS = [
   'absolute inset-0 [-webkit-tap-highlight-color:transparent]',
-  // Canvas, sized by maplibre-gl
   '[&_.maplibregl-canvas]:absolute [&_.maplibregl-canvas]:top-0 [&_.maplibregl-canvas]:left-0',
+  '[&_.maplibregl-canvas:focus-visible]:-outline-offset-2',
   // Grab cursors while the map can be dragged
   '[&_.maplibregl-interactive]:cursor-grab [&_.maplibregl-interactive]:select-none [&_.maplibregl-interactive:active]:cursor-grabbing',
   '[&_.maplibregl-interactive.maplibregl-track-pointer]:cursor-pointer',
@@ -174,10 +181,9 @@ const CANVAS_CLASS = [
   '[&_.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan]:touch-none [&_.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan_canvas]:touch-none',
   '[&_.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan.maplibregl-cooperative-gestures]:[touch-action:pan-x_pan-y]',
   '[&_.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan.maplibregl-cooperative-gestures_canvas]:[touch-action:pan-x_pan-y]',
-  // Markers and popups, moved by maplibre-gl transforms
   '[&_.maplibregl-marker]:absolute [&_.maplibregl-marker]:top-0 [&_.maplibregl-marker]:left-0 [&_.maplibregl-marker]:will-change-transform',
   '[&_.maplibregl-popup]:pointer-events-none [&_.maplibregl-popup]:absolute [&_.maplibregl-popup]:top-0 [&_.maplibregl-popup]:left-0 [&_.maplibregl-popup]:z-10 [&_.maplibregl-popup]:flex [&_.maplibregl-popup]:will-change-transform',
-  '[&_.maplibregl-popup-content]:pointer-events-auto',
+  '[&_.maplibregl-popup-content]:pointer-events-auto [&_.maplibregl-popup-tip]:hidden',
   // Control corners
   '[&_:is(.maplibregl-ctrl-top-left,.maplibregl-ctrl-top-right,.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right)]:pointer-events-none',
   '[&_:is(.maplibregl-ctrl-top-left,.maplibregl-ctrl-top-right,.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right)]:absolute',
@@ -195,6 +201,8 @@ const CANVAS_CLASS = [
   '[&_.maplibregl-cooperative-gesture-screen]:z-20 [&_.maplibregl-cooperative-gesture-screen]:opacity-0 [&_.maplibregl-cooperative-gesture-screen.maplibregl-show]:opacity-100',
   '[&_.maplibregl-mobile-message]:hidden pointer-coarse:[&_.maplibregl-mobile-message]:block pointer-coarse:[&_.maplibregl-desktop-message]:hidden',
 ]
+
+const LOADER_CLASS = 'absolute inset-0 z-20 flex items-center justify-center'
 
 const props = withDefaults(defineProps<MapProps<M, P>>(), {
   projection: 'mercator',
@@ -220,6 +228,8 @@ const pitch = defineModel<number>('pitch', { default: 0 })
 
 const instance = getCurrentInstance()
 const config = inject(hareUIConfigKey, undefined)
+const { t } = useLocale()
+const descriptionId = useId()
 
 const rootRef = useTemplateRef<HTMLDivElement>('root')
 const containerRef = useTemplateRef<HTMLDivElement>('container')
@@ -240,6 +250,8 @@ const pointer = createPointer()
 let isDisposed = false
 
 const isLoading = computed(() => props.loading || !isLoaded.value)
+
+const label = computed(() => props.label ?? t('map.label'))
 
 const ui = useComponentUI('map', { theme, variantProps: () => ({}), props })
 
@@ -438,6 +450,13 @@ onMounted(async () => {
     maxZoom: props.maxZoom,
     interactive: props.interactive,
     ...props.options,
+    locale: {
+      'AttributionControl.ToggleAttribution': t('map.toggleAttribution'),
+      'CooperativeGesturesHandler.WindowsHelpText': t('map.cooperativeGesturesWindows'),
+      'CooperativeGesturesHandler.MacHelpText': t('map.cooperativeGesturesMac'),
+      'CooperativeGesturesHandler.MobileHelpText': t('map.cooperativeGesturesMobile'),
+      ...props.options?.locale,
+    },
     container: containerRef.value,
     style: mapStyle.value,
     center: toLngLat(center.value),
@@ -479,6 +498,20 @@ watch(
     if (map.value) setInteractive(map.value, interactive)
   },
 )
+
+watch([map, label, () => props.description], ([current, name, description]) => {
+  const canvas = current?.getCanvas()
+  if (!canvas) return
+
+  canvas.setAttribute('aria-label', name)
+
+  if (!description) {
+    canvas.removeAttribute('aria-describedby')
+    return
+  }
+
+  canvas.setAttribute('aria-describedby', descriptionId)
+})
 
 watch(
   () => props.minZoom,

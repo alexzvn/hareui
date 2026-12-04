@@ -1,0 +1,121 @@
+.h-chat-attachment {
+  @apply shrink-0 rounded-[calc(var(--radius)*1.5)] border border-border bg-transparent;
+}
+
+.h-chat-attachment__preview {
+  @apply flex items-center justify-center overflow-hidden;
+}
+
+.h-chat-attachment__image {
+  @apply size-full object-cover;
+}
+
+.h-chat-attachment__icon {
+  @apply inline-flex items-center justify-center *:size-5;
+}
+
+.h-chat-attachment__name {
+  @apply block min-w-0 truncate text-sm;
+}
+
+.h-chat-attachment__shimmer {
+  @apply block max-w-full;
+}
+
+.h-chat-attachment__size {
+  @apply block text-xs text-muted tabular-nums;
+}
+
+.h-chat-attachment__remove {
+  @apply inline-flex shrink-0 cursor-(--cursor-interactive) items-center justify-center rounded-full bg-default text-muted no-highlight;
+  @apply transition-[opacity,background-color,color] duration-150 ease-out motion-reduce:transition-none;
+}
+
+.h-chat-attachment__overlay {
+  @apply flex items-center justify-center bg-background/60;
+}
+
+.h-chat-attachment__error-icon {
+  @apply size-5 text-danger;
+}
+
+.h-chat-attachment:where(:not(.h-chat-attachment--media)) {
+  @apply flex h-16 max-w-64 items-center gap-2.5 px-3;
+
+  .h-chat-attachment__preview {
+    @apply min-w-5 shrink-0 text-muted;
+  }
+
+  .h-chat-attachment__info {
+    @apply flex min-w-0 flex-1 flex-col justify-center gap-0.5;
+  }
+
+  .h-chat-attachment__name {
+    @apply font-medium text-foreground;
+  }
+
+  .h-chat-attachment__remove {
+    @apply size-5 bg-transparent;
+  }
+
+  .h-chat-attachment__remove-icon {
+    @apply size-3;
+  }
+}
+
+.h-chat-attachment--media {
+  @apply size-16 overflow-hidden;
+
+  .h-chat-attachment__preview {
+    @apply size-full;
+  }
+
+  .h-chat-attachment__info {
+    @apply pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/60 to-transparent px-1.5 pt-5 pb-1 opacity-0;
+    @apply transition-opacity duration-150 motion-reduce:transition-none;
+  }
+
+  .h-chat-attachment__name {
+    @apply text-xs font-medium text-white;
+  }
+
+  .h-chat-attachment__size {
+    @apply hidden;
+  }
+
+  .h-chat-attachment__remove {
+    @apply absolute end-1.5 top-1.5 size-3 opacity-0 shadow-sm backdrop-blur;
+  }
+
+  .h-chat-attachment__remove-icon {
+    @apply size-2;
+  }
+
+  &:focus-within .h-chat-attachment__remove {
+    @apply opacity-100;
+  }
+
+  @media (hover: hover) {
+    &:hover .h-chat-attachment__info,
+    &:hover .h-chat-attachment__remove {
+      @apply opacity-100;
+    }
+  }
+}
+
+.h-chat-attachment--error {
+  @apply border-danger;
+
+  .h-chat-attachment__preview,
+  .h-chat-attachment__size {
+    @apply text-danger;
+  }
+}
+
+.h-chat-attachment-group {
+  @apply flex flex-wrap items-start gap-2;
+}
+
+.h-chat-attachment__remove {
+  @apply hover:bg-default-hover hover:text-foreground;
+}

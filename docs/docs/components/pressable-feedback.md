@@ -117,7 +117,8 @@ through.
 ### Custom element
 
 Any element can be pressable. A plain element other than a `button` gets `role="button"`, joins the tab order and
-clicks on Enter and Space, like a native button.
+clicks on Enter and Space, like a native button. An `a` with an `href` stays a link, and a sectioning element such as
+`article` keeps its own role but still joins the tab order.
 
 <ComponentPreview name="pressable-feedback/custom-element" />
 
@@ -138,13 +139,60 @@ A disabled element shows no feedback and emits nothing.
 
 - With the default `as="button"`, the element is a native `<button type="button">`.
 - Another plain element gets `role="button"` and `tabindex="0"`, plus `aria-disabled` when disabled.
+- An `a` with an `href` keeps its link role. Sectioning elements such as `article` keep theirs too.
 - A component passed to `as`, such as `Button`, receives `disabled` and keeps its own semantics.
 - Space and Enter press the element like the pointer does: holding either key fills the hold overlay, and releasing
   it early cancels the hold.
-- Feedback layers are `aria-hidden`. A hold is only visible, so tell people what it does in the label ("Hold to
-  delete") and announce the result, for example in a `role="status"` region.
+- A screen reader, switch or voice control can't hold, so their click (a virtual click, `event.detail === 0`)
+  confirms a hold at once. A pointer click without a hold never confirms.
+- With `hold`, the element is described by "Press and hold to confirm" (`pressableFeedback.holdInstructions`), and a
+  confirm is announced as "Confirmed" (`pressableFeedback.confirmed`).
+- Feedback layers are `aria-hidden`, and the hold and progress overlays are `inert`. An overlay that repeats the
+  default slot also repeats its ids, so fill `#hold` and `#progress` when the content has ids.
 - Under `prefers-reduced-motion: reduce`, the ripple appears at full size without growing and the hold and progress
   overlays fade in instead of sweeping. The hold still takes the full `duration`.
+
+## Styling Reference
+
+| `ui` key     | `data-slot`                    | Description                                                                                                 |
+| ------------ | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `base`       | `pressable-feedback`           | The element. Carries `data-hovered`, `data-pressed`, `data-holding`, `data-progressing` and `data-complete` |
+| `ripple`     | `pressable-feedback-ripple`    | The ripple layer and its hover tint                                                                         |
+| `rippleWave` | —                              | One ripple wave. Carries `data-released` once the press ends                                                |
+| `highlight`  | `pressable-feedback-highlight` | The hover and press tint                                                                                    |
+| `hold`       | `pressable-feedback-hold`      | The hold overlay. Carries `data-state` and `data-sweep`                                                     |
+| `progress`   | `pressable-feedback-progress`  | The progress overlay. Carries `data-state` and `data-sweep`                                                 |
+
+A component passed to `as` keeps its own `data-slot`.
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The PressableFeedback component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/pressable-feedback/pressable-feedback.css)):
+
+#### Base Classes
+
+- `.h-pressable-feedback` - The element, which clips its layers
+
+#### Element Classes
+
+- `.h-pressable-feedback__ripple` - The ripple layer and its hover tint
+- `.h-pressable-feedback__ripple-wave` - One ripple wave
+- `.h-pressable-feedback__highlight` - The hover and press tint
+- `.h-pressable-feedback__hold` - The hold overlay
+- `.h-pressable-feedback__progress` - The progress overlay
+
+#### Modifier Classes
+
+- `.h-pressable-feedback__hold--left` - Sweeps the hold overlay leftward
+- `.h-pressable-feedback__hold--down` - Sweeps the hold overlay downward
+- `.h-pressable-feedback__hold--up` - Sweeps the hold overlay upward
+- `.h-pressable-feedback__progress--left` - Sweeps the progress overlay leftward
+- `.h-pressable-feedback__progress--down` - Sweeps the progress overlay downward
+- `.h-pressable-feedback__progress--up` - Sweeps the progress overlay upward
+
+The default `right` sweep adds no class. With `unstyled`, the layers stay over the content.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API
 

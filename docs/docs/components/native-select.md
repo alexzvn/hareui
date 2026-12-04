@@ -154,6 +154,26 @@ The select's background follows `--native-select-bg-current`, so a plain `bg-*` 
 
 > **Note:** The child components ([Label](/docs/components/label), [Description](/docs/components/description), [FieldError](/docs/components/field-error)) have their own themes.
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The NativeSelect component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/native-select/native-select.css)):
+
+#### Base Classes
+
+- `.h-native-select` - Root container with the label, description and error
+- `.h-native-select__trigger` - Relative wrapper around the select and indicator
+- `.h-native-select__select` - The `<select>` with field styling
+- `.h-native-select__indicator` - Icon at the end of the select
+
+#### Modifier Classes
+
+- `.h-native-select__select--secondary` - Secondary variant without shadow, for use on surfaces
+- `.h-native-select--full-width` - Stretches to the container width
+
+The default `primary` variant adds no class.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ### Interactive States
 
 - **Hover**: `:hover` on the select

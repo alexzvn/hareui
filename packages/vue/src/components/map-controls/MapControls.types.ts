@@ -1,5 +1,5 @@
 import type { IconValue } from '@/types/icon'
-import type { ComponentSlots, ComponentVariants } from '@/types/tv'
+import type { ComponentSlots } from '@/types/tv'
 import type { ClassValue } from '@/utils/tv'
 
 import type theme from './theme'
@@ -7,7 +7,7 @@ import type theme from './theme'
 type MapControlsTheme = typeof theme
 
 /** The corner of the map the controls sit in. */
-export type MapControlsPosition = NonNullable<ComponentVariants<MapControlsTheme>['position']>
+export type MapControlsPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
 
 /** Props of `MapControls`: a column of control groups in a corner of the map. */
 export type MapControlsProps = {
@@ -66,7 +66,8 @@ export type MapControlButtonProps = {
   /** Whether a toggle button, such as a layer switch, is on. Leave unset on buttons that don't toggle. */
   active?: boolean
   /**
-   * Disables the button.
+   * Disables the button. It stays focusable and is announced as unavailable, so focus isn't lost when it disables
+   * while focused, as a zoom button does at the zoom limit.
    * @defaultValue false
    */
   disabled?: boolean

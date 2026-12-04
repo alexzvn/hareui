@@ -1,5 +1,6 @@
 <template>
   <Disclosure
+    :heading-level="false"
     data-slot="chain-of-thought"
     :data-streaming="streaming ? 'true' : undefined"
     :open="isOpen"
@@ -30,6 +31,11 @@
           :data-status="step.status ?? 'done'"
           :class="ui.step({ status: step.status ?? 'done', override: step.class })"
         >
+          <span
+            data-slot="chain-of-thought-step-status"
+            :class="ui.stepStatus({ class: 'sr-only' })"
+            >{{ t(`chainOfThought.${step.status ?? 'done'}`) }}</span
+          >
           <div v-if="step.label || slots['step-label']" :class="ui.stepHeader()">
             <IconRenderer
               v-if="step.icon"

@@ -11,6 +11,9 @@ import { get } from '@/utils/get'
 
 import type { EditorMenuEntry, EditorMenuSection } from './EditorSuggestionMenu.types'
 
+/** The menu (by listbox id) that last wrote the combobox attributes on each editor element. */
+export const comboboxOwners = new WeakMap<Element, string>()
+
 /** The fields every menu item may have. */
 export type EditorMenuItemBase = {
   type?: undefined

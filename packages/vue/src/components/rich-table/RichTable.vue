@@ -122,7 +122,7 @@
                     type="button"
                     :disabled="isRowOrderLocked"
                     :aria-label="t('dragAndDrop.handle', { item: getRowLabel(entry.row) })"
-                    :aria-description="t('dragAndDrop.instructions')"
+                    :aria-description="handleDescription"
                     data-slot="rich-table-drag-handle"
                     :class="ui.dragHandle({ class: 'touch-none select-none' })"
                     @pointerdown="onHandlePointerDown($event, entry.row.id)"
@@ -464,6 +464,7 @@ const { getColumnEdge, getColumnStyles, columnLayouts } = useRichTableColumnLayo
 
 const {
   isLocked: isRowOrderLocked,
+  handleDescription,
   getRowLabel,
   getRowAttributes,
   onHandlePointerDown,

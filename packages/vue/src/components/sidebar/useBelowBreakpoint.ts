@@ -3,7 +3,6 @@ import { onBeforeUnmount, onMounted, ref, toValue, watch } from 'vue'
 
 import type { SidebarBreakpoint } from './Sidebar.types'
 
-// The default Tailwind CSS breakpoints, in rem, so the query matches the `md:` (etc.) classes of the theme.
 const breakpoints = {
   sm: 40,
   md: 48,

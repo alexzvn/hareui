@@ -1,0 +1,98 @@
+.h-rating {
+  @apply inline-flex flex-col items-start gap-1.5;
+
+  & > [data-slot='field-error'] {
+    @apply px-0;
+  }
+}
+
+.h-rating__items {
+  @apply flex flex-row items-center gap-[5px];
+}
+
+.h-rating__item {
+  @apply flex shrink-0 items-center justify-center no-highlight;
+  cursor: var(--cursor-interactive);
+
+  transition: scale 150ms ease;
+  @apply motion-reduce:transition-none;
+
+  &:active {
+    @apply scale-80;
+  }
+}
+
+.h-rating__icon {
+  @apply flex size-5 shrink-0 items-center justify-center text-surface-tertiary;
+
+  transition: color 100ms ease-out;
+  @apply motion-reduce:transition-none;
+
+  &[data-active='true'] {
+    @apply text-warning;
+  }
+
+  & > svg {
+    @apply size-full;
+  }
+}
+
+.h-rating__fill {
+  @apply flex items-center;
+}
+
+.h-rating__step {
+  @apply cursor-[inherit] rounded-[calc(var(--radius)*0.5)] outline-none;
+}
+
+.h-rating--accent .h-rating__icon[data-active='true'] {
+  @apply text-accent;
+}
+
+.h-rating--success .h-rating__icon[data-active='true'] {
+  @apply text-success;
+}
+
+.h-rating--danger .h-rating__icon[data-active='true'] {
+  @apply text-danger;
+}
+
+.h-rating--default .h-rating__icon[data-active='true'] {
+  @apply text-foreground;
+}
+
+.h-rating--sm {
+  & .h-rating__items {
+    @apply gap-1;
+  }
+
+  & .h-rating__icon {
+    @apply size-4;
+  }
+}
+
+.h-rating--lg {
+  & .h-rating__items {
+    @apply gap-2;
+  }
+
+  & .h-rating__icon {
+    @apply size-7;
+  }
+}
+
+.h-rating--vertical .h-rating__items {
+  @apply flex-col;
+}
+
+.h-rating--readonly .h-rating__item {
+  @apply cursor-default;
+
+  &:active {
+    scale: none;
+  }
+}
+
+.h-rating--disabled .h-rating__items {
+  @apply status-disabled;
+}

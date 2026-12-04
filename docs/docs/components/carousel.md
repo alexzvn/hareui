@@ -223,6 +223,33 @@ app.use(
 | `thumbnails` | `carousel-thumbnails` | The scrollable thumbnails list                                                           |
 | `thumbnail`  | `carousel-thumbnail`  | One thumbnail button. Carries `data-selected` when selected                              |
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The Carousel component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/carousel/carousel.css)):
+
+#### Base Classes
+
+- `.h-carousel` - The focusable region
+
+#### Element Classes
+
+- `.h-carousel__wrapper` - Positions the arrows around the viewport
+- `.h-carousel__item` - One slide, the full width of the viewport
+- `.h-carousel__controls` - The row below the slides
+- `.h-carousel__dots` - The dots list
+- `.h-carousel__dot` - One dot, accent while `data-selected`
+- `.h-carousel__thumbnails` - The thumbnails list
+- `.h-carousel__thumbnail` - One thumbnail, ringed while `data-selected`
+
+#### Type Classes
+
+- `.h-carousel--modal` - Leaves more room between the slides and the controls
+- `.h-carousel--miniatures` - Puts the arrows in the controls row, beside the thumbnails
+
+The `in-place` type, the viewport and the container add no class. With `unstyled`, the slides still sit in one clipped row and the arrows keep their place.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

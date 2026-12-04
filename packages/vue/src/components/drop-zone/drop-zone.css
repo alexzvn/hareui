@@ -1,0 +1,139 @@
+.h-drop-zone {
+  @apply flex flex-col gap-3;
+}
+
+.h-drop-zone__area {
+  @apply flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border-secondary px-6 py-8 text-center outline-none forced-color-adjust-none;
+
+  @apply transition-[background-color,border-color] duration-150 motion-reduce:transition-none;
+
+  &[data-drop-target='true'] {
+    @apply border-accent bg-accent-soft;
+  }
+
+  &[data-disabled='true'] {
+    @apply status-disabled;
+  }
+}
+
+.h-drop-zone__icon {
+  @apply flex items-center justify-center text-muted;
+}
+
+:where(.h-drop-zone__icon svg) {
+  @apply size-8;
+}
+
+.h-drop-zone__label {
+  @apply text-sm font-medium text-foreground;
+}
+
+.h-drop-zone__description {
+  @apply text-xs text-muted;
+}
+
+.h-drop-zone__trigger {
+  @apply mt-1;
+}
+
+.h-drop-zone__file-list {
+  @apply flex flex-col gap-2 empty:hidden;
+}
+
+.h-drop-zone__file-item {
+  @apply relative flex items-start gap-3 rounded-2xl border border-border p-3;
+
+  @apply transition-[border-color] duration-150 motion-reduce:transition-none;
+
+  &[data-status='failed'] {
+    @apply border-danger/30;
+  }
+}
+
+.h-drop-zone__file-format-icon {
+  @apply relative h-10 w-8 shrink-0;
+}
+
+.h-drop-zone__file-format-icon-badge {
+  @apply absolute bottom-1 left-0 flex h-3.5 max-w-8 items-center overflow-hidden rounded-[0.25rem] px-[3px] py-0.5 text-[8px] leading-none font-bold whitespace-nowrap text-white uppercase;
+
+  &[data-color='gray'] {
+    @apply bg-gray-500;
+  }
+
+  &[data-color='red'] {
+    @apply bg-red-500;
+  }
+
+  &[data-color='green'] {
+    @apply bg-green-500;
+  }
+
+  &[data-color='blue'] {
+    @apply bg-blue-500;
+  }
+
+  &[data-color='orange'] {
+    @apply bg-orange-500;
+  }
+
+  &[data-color='purple'] {
+    @apply bg-purple-500;
+  }
+}
+
+.h-drop-zone__file-info {
+  @apply flex min-w-0 flex-1 flex-col gap-0.5;
+}
+
+.h-drop-zone__file-name {
+  @apply truncate text-sm font-medium text-foreground;
+}
+
+.h-drop-zone__file-meta {
+  @apply flex items-center gap-1 text-xs text-muted;
+}
+
+.h-drop-zone__file-progress {
+  @apply mt-1 w-full;
+}
+
+.h-drop-zone__file-retry-trigger {
+  @apply mt-0.5 w-fit bg-transparent p-0 text-xs font-medium text-danger outline-none no-highlight;
+  cursor: var(--cursor-interactive);
+
+  &:hover {
+    @media (hover: hover) {
+      @apply underline;
+    }
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+}
+
+.h-drop-zone__file-remove-trigger {
+  @apply flex shrink-0 items-center justify-center rounded-md p-1 text-muted outline-none no-highlight;
+  cursor: var(--cursor-interactive);
+
+  @apply transition-[color] duration-150 motion-reduce:transition-none;
+
+  &:hover {
+    @media (hover: hover) {
+      @apply text-foreground;
+    }
+  }
+
+  &:active {
+    @apply text-foreground;
+  }
+
+  &:disabled {
+    @apply status-disabled;
+  }
+}
+
+:where(.h-drop-zone__file-remove-trigger svg) {
+  @apply size-4;
+}

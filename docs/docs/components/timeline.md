@@ -138,6 +138,66 @@ The `select` event fires when an event is clicked, with the click and the item.
 
 <ComponentPreview name="timeline/select" />
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The Timeline component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/timeline/timeline.css)):
+
+#### Base Classes
+
+- `.h-timeline` - Base list of events
+
+#### Element Classes
+
+- `.h-timeline__item` - An event
+- `.h-timeline__container` - The marker and its connector
+- `.h-timeline__indicator` - The round marker
+- `.h-timeline__avatar` - The avatar that fills a marker
+- `.h-timeline__separator` - The connector to the next event
+- `.h-timeline__wrapper` - The text of an event
+- `.h-timeline__date` - The date
+- `.h-timeline__title` - The title
+- `.h-timeline__description` - The description
+
+#### Orientation Classes
+
+- `.h-timeline--vertical` - Events stacked in a column
+- `.h-timeline--horizontal` - Events side by side
+- `.h-timeline--center` - The rail in the middle, with the content on one side and the date on the other
+- `.h-timeline__wrapper--start` - The content before the rail
+- `.h-timeline__date--start` - The date after the rail
+
+#### Size Classes
+
+- `.h-timeline--sm` - 22px markers
+- `.h-timeline--lg` - 36px markers
+- `.h-timeline--compact` - Less space between events
+
+The default `md` size and `comfortable` density add no class.
+
+#### Variant Classes
+
+- `.h-timeline--success` - Success connectors
+- `.h-timeline--warning` - Warning connectors
+- `.h-timeline--danger` - Danger connectors
+
+The default `accent` color adds no class.
+
+#### State Classes
+
+- `.h-timeline__indicator--current` - The current event
+- `.h-timeline__indicator--success` - A success event
+- `.h-timeline__indicator--warning` - A warning event
+- `.h-timeline__indicator--danger` - A danger event
+- `.h-timeline__indicator--muted` - A muted event
+- `.h-timeline__indicator--avatar` - A marker that holds an avatar
+- `.h-timeline__separator--filled` - A connector in the timeline's color, up to the active event
+
+The default status adds no class.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### Props

@@ -59,6 +59,18 @@ app.use(
 )
 ```
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The Main component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/main/main.css)):
+
+#### Base Classes
+
+- `.h-main` - Fills the viewport height below `--header-height`
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### Main Props

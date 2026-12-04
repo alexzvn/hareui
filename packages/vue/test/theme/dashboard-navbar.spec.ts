@@ -34,44 +34,63 @@ const mountInDashboard = (render: () => VNode) => {
 }
 
 describe('DashboardSidebarToggle theme', () => {
-  it('is hidden from md', () => {
+  it('applies the BEM class over the Button classes', () => {
     const wrapper = mountInDashboard(() => h(DashboardSidebarToggle))
-    expect(wrapper.get('[data-slot=dashboard-sidebar-toggle]').classes()).toContain('md:hidden')
+    expect(wrapper.get('[data-slot=dashboard-sidebar-toggle]').classes()).toEqual(
+      expect.arrayContaining(['h-button', 'h-dashboard-sidebar-toggle']),
+    )
   })
 })
 
 describe('DashboardSidebarCollapse theme', () => {
-  it('is hidden below md and centres itself on a collapsed sidebar rail', () => {
+  it('applies the BEM class over the Button classes', () => {
     const wrapper = mountInDashboard(() => h(DashboardSidebarCollapse))
     expect(wrapper.get('[data-slot=dashboard-sidebar-collapse]').classes()).toEqual(
-      expect.arrayContaining(['hidden', 'md:flex', 'group-data-[collapsed=true]/sidebar:mx-auto']),
+      expect.arrayContaining(['h-button', 'h-dashboard-sidebar-collapse']),
     )
   })
 })
 
 describe('DashboardNavbar theme', () => {
-  it('forwards an object toggle class to the button, keeping the toggle classes', () => {
-    const custom = mountInDashboard(() =>
-      h(DashboardNavbar, { toggle: { variant: 'secondary', class: 'rounded-full' } }),
-    ).get('[data-slot=dashboard-navbar-toggle]')
+  it('applies the BEM classes, the toggle side as a modifier', () => {
+    const left = mountInDashboard(() => h(DashboardNavbar, { title: 'Inbox' }))
+    expect(left.get('[data-slot=dashboard-navbar]').classes()).toEqual(['h-dashboard-navbar'])
 
-    expect(custom.classes()).toContain('rounded-full')
-    expect(custom.classes()).toEqual(expect.arrayContaining(['md:hidden']))
+    expect(left.get('[data-slot=dashboard-navbar-left]').classes()).toEqual([
+      'h-dashboard-navbar__left',
+    ])
+
+    expect(left.get('[data-slot=dashboard-navbar-title]').classes()).toEqual([
+      'h-dashboard-navbar__title',
+    ])
+
+    expect(left.get('[data-slot=dashboard-navbar-right]').classes()).toEqual([
+      'h-dashboard-navbar__right',
+    ])
+
+    const leftToggle = left.get('[data-slot=dashboard-navbar-toggle]').classes()
+    expect(leftToggle).toContain('h-dashboard-navbar__toggle')
+    expect(leftToggle).not.toContain('h-dashboard-navbar__toggle--right')
+
+    const right = mountInDashboard(() => h(DashboardNavbar, { toggleSide: 'right' }))
+
+    expect(right.get('[data-slot=dashboard-navbar-toggle]').classes()).toEqual(
+      expect.arrayContaining(['h-dashboard-navbar__toggle', 'h-dashboard-navbar__toggle--right']),
+    )
   })
 
-  it('toggle.class overrides the toggle slot classes, such as the optical offset', () => {
-    const ghost = mountInDashboard(() => h(DashboardNavbar)).get(
-      '[data-slot=dashboard-navbar-toggle]',
-    )
-
-    expect(ghost.classes()).toEqual(expect.arrayContaining(['-ms-2.5', 'md:-ms-2']))
-
-    const filled = mountInDashboard(() =>
-      h(DashboardNavbar, { toggle: { variant: 'secondary', class: 'ms-0 md:ms-0' } }),
+  it('forwards an object toggle class to the button, keeping the toggle classes', () => {
+    const custom = mountInDashboard(() =>
+      h(DashboardNavbar, { toggle: { variant: 'secondary', class: 'rounded-full ms-0' } }),
     ).get('[data-slot=dashboard-navbar-toggle]')
 
-    expect(filled.classes()).toEqual(expect.arrayContaining(['ms-0', 'md:ms-0']))
-    expect(filled.classes()).not.toContain('-ms-2.5')
-    expect(filled.classes()).not.toContain('md:-ms-2')
+    expect(custom.classes()).toEqual(
+      expect.arrayContaining([
+        'h-dashboard-sidebar-toggle',
+        'h-dashboard-navbar__toggle',
+        'rounded-full',
+        'ms-0',
+      ]),
+    )
   })
 })

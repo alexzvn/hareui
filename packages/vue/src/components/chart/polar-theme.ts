@@ -1,23 +1,22 @@
-/** Theme slots of the polar parts; PieChart, RadarChart and RadialChart themes spread them next to `chartSlots`. */
+/** Theme slots of the polar parts (BEM classes of ./chart.css); PieChart, RadarChart and RadialChart themes spread them next to `chartSlots`. */
 export const polarSlots = {
   /** `ChartPolarGrid` polygons, circles and spokes. */
-  polarGrid: 'fill-none stroke-muted [stroke-opacity:0.2]',
+  polarGrid: 'h-chart__polar-grid',
   /** `ChartPolarAngleAxis` labels around the chart. */
-  angleTick: 'fill-muted text-[11px]',
+  angleTick: 'h-chart__angle-tick',
   /** `ChartPolarRadiusAxis` line. */
-  radiusAxisLine: 'fill-none stroke-muted/40',
+  radiusAxisLine: 'h-chart__radius-axis-line',
   /** `ChartPolarRadiusAxis` labels. */
-  radiusTick: 'fill-muted text-[10px]',
+  radiusTick: 'h-chart__radius-tick',
   /** Pie slices and radial bars. Unlike SVG, no stroke unless the series sets one. */
-  sector: 'outline-none',
+  sector: 'h-chart__sector',
   /** Track behind radial bars (`background` prop). */
-  radialBarBackground: 'fill-default',
+  radialBarBackground: 'h-chart__radial-bar-background',
   /** `ChartRadar` outline and fill. */
   radar: '',
 }
 
-/** `#center` content of PieChart and RadialChart: HTML centered on the chart center. */
+/** `#center` content of PieChart and RadialChart: HTML centered on the chart center (positioned in ChartPolarCenter). */
 export const polarCenterSlots = {
-  center:
-    'pointer-events-none absolute flex w-max -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center text-center',
+  center: 'h-chart__center',
 }

@@ -1,0 +1,3 @@
+.h-dashboard-sidebar-toggle {
+  @apply shrink-0 md:hidden;
+}

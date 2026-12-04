@@ -8,7 +8,7 @@
       :assistant="{ icon: 'icon-[gravity-ui--sparkles]', actions }"
     >
       <template #text="{ part }">
-        <Markdown :value="part.text" :streaming="part.state === 'streaming'" />
+        <Markdown :value="part.text" :heading-offset="2" :streaming="part.state === 'streaming'" />
       </template>
       <template #footer>
         <PromptInput

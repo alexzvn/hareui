@@ -13,7 +13,7 @@
       ...$attrs,
     }"
     :data-collapsed="props.collapsed"
-    :class="ui.root()"
+    :class="ui.root({ class: 'relative' })"
   >
     <slot name="list-leading" />
 
@@ -44,12 +44,29 @@
 
     <slot name="list-trailing" />
 
-    <div v-if="!isVertical" data-slot="viewportWrapper" :class="ui.viewportWrapper()">
-      <NavigationMenuIndicator v-if="props.arrow" data-slot="indicator" :class="ui.indicator()">
+    <div
+      v-if="!isVertical"
+      data-slot="viewportWrapper"
+      :class="ui.viewportWrapper({ class: 'absolute top-full start-0 flex w-full' })"
+    >
+      <NavigationMenuIndicator
+        v-if="props.arrow"
+        data-slot="indicator"
+        :class="
+          ui.indicator({
+            class:
+              'absolute bottom-0 left-0 w-(--reka-navigation-menu-indicator-size) translate-x-(--reka-navigation-menu-indicator-position)',
+          })
+        "
+      >
         <div data-slot="arrow" :class="ui.arrow()" />
       </NavigationMenuIndicator>
 
-      <NavigationMenuViewport v-bind="props.viewport" data-slot="viewport" :class="ui.viewport()" />
+      <NavigationMenuViewport
+        v-bind="props.viewport"
+        data-slot="viewport"
+        :class="ui.viewport({ class: viewportPosition })"
+      />
     </div>
   </NavigationMenuRoot>
 </template>
@@ -119,6 +136,12 @@ const ui = useComponentUI('navigationMenu', {
   props,
   classSlot: 'root',
 })
+
+const viewportPosition = computed(() => [
+  'relative h-(--reka-navigation-menu-viewport-height) w-full overflow-hidden',
+  props.contentOrientation === 'vertical' &&
+    'sm:left-[clamp(0px,var(--reka-navigation-menu-viewport-left),calc(100%-var(--reka-navigation-menu-viewport-width)))] sm:w-(--reka-navigation-menu-viewport-width) sm:rtl:right-[clamp(0px,calc(100%-var(--reka-navigation-menu-viewport-left)-var(--reka-navigation-menu-viewport-width)),calc(100%-var(--reka-navigation-menu-viewport-width)))] sm:rtl:left-auto',
+])
 
 const rootProps = computed(() => ({
   as: props.as,

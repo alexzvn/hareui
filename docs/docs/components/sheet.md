@@ -31,7 +31,8 @@ onto it directly. Everything else comes from props and named slots.
 </Sheet>
 ```
 
-- `title`: the heading. It also labels the sheet, so keep it when you replace `#header`.
+- `title`: the heading, which also names the sheet. Keep it when you replace `#header`, or put the `titleId` slot
+  prop of `#header` or `#content` on your own heading. Without either, set `aria-label`.
 - `handle`: the drag grip, shown by default on `top` and `bottom` sheets.
 - `closeButton`: adds a close button to the header.
 - `#body`, `#footer`, `#close` and `#content` receive a `close` function for your own buttons.
@@ -277,15 +278,19 @@ side panel.
 Implements the [WAI-ARIA Dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
 with focus management, keyboard handling and scroll lock:
 
-- **Accessible name**: `title` labels the dialog, shown in the header or visually hidden when you replace the header
+- **Accessible name**: `title` labels the dialog, shown in the header or visually hidden when you replace the header.
+  Without `title`, a heading carrying the `titleId` slot prop of `#header` or `#content` labels it. Without either,
+  `aria-label` does. A sheet with no name logs a warning in development
 - **Focus management**: opening moves focus into the sheet and keeps it there. Closing restores focus to the trigger,
   so closing a nested sheet returns focus to its parent
 - **Keyboard**: `Tab` and `Shift+Tab` move between controls. `Escape` closes the sheet unless `keyboardDismissible`
-  is `false`
+  is `false`. Scroll keys scroll the sheet's content but never move the sheet itself, so they can't dismiss it
 - **Close controls**: the close button and your own buttons calling `close` work from the keyboard, even when the
-  sheet isn't dismissible
+  sheet isn't dismissible. A dismissible sheet without `closeButton` adds a visually hidden "Dismiss" button as its
+  last element, which screen readers reach in browse mode and `Tab` skips
 - **Scroll lock**: page scrolling is locked while the sheet is open. The body scrolls once the sheet is fully
-  expanded, and a closing sheet no longer locks the page
+  expanded, and a closing sheet no longer locks the page. A text-only body that overflows becomes a focusable region
+  named by the title, so the keyboard can scroll it
 - **Drag handle**: hidden from assistive technology and not draggable from the keyboard, so keep a close control
   instead of relying on swipes alone
 

@@ -109,6 +109,46 @@ Restyle the icon box with `ui.icon` and fill it with the `#icon` slot. The actio
 - Controls in the `#action` slot are separate tab stops, never nested inside the link or button.
 - Give a control in the `#action` slot its own `aria-label`, as the switch and select examples do.
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The ItemCard component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/item-card/item-card.css)):
+
+#### Base & Element Classes
+
+- `.h-item-card` - Rounded row with 12px gaps
+- `.h-item-card__icon` - 36px icon box
+- `.h-item-card__content` - Column with the title and description
+- `.h-item-card__title` - Title, 14px, truncated
+- `.h-item-card__description` - Description, 12px muted, truncated
+- `.h-item-card__action` - Trailing action
+
+#### Variant Classes
+
+- `.h-item-card--default` - Raised surface
+- `.h-item-card--secondary` - Secondary surface
+- `.h-item-card--tertiary` - Tertiary surface
+- `.h-item-card__icon--secondary` - Translucent icon box on a secondary card
+- `.h-item-card__icon--tertiary` - Translucent icon box on a tertiary card
+- `.h-item-card--outline` - Bordered, transparent background
+- `.h-item-card--transparent` - No surface
+
+#### Group Classes
+
+- `.h-item-card--list` - In a list group: no surface of its own, and the first and last cards follow the group's corners
+- `.h-item-card--grid` - In a grid group: a raised surface whatever the variant
+
+#### State Classes
+
+- `.h-item-card--pressable` - A link or a card with a click listener: hover and press overlay
+- `.h-item-card__title--pressable` - The title as the press target
+- `.h-item-card--disabled` - Faded, ignores the pointer
+
+With `unstyled`, a pressable card still takes a press anywhere on it, and its action stays pressable on its own.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

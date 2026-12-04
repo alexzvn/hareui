@@ -8,7 +8,7 @@
     :aria-multiselectable="selection.isMultiple.value ? 'true' : undefined"
     :aria-rowcount="virtualizer ? items.length : undefined"
     :tabindex="isFocusedRowRendered ? -1 : 0"
-    :class="ui.base()"
+    :class="ui.base({ class: virtualizer ? 'overflow-y-auto' : undefined })"
     @focus="onRootFocus"
     @focusin="onFocusin"
     @keydown.capture="onKeydown"

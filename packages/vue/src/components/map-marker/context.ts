@@ -23,6 +23,7 @@ export type MapMarkerContext = {
   /** Whether the marker is hovered or has keyboard focus. */
   isActive: Readonly<Ref<boolean>>
   popup: ShallowRef<MarkerPopupHandle | undefined>
+  tooltipId: ShallowRef<string | undefined>
 }
 
 export const mapMarkerContextKey: InjectionKey<MapMarkerContext> = Symbol('hareui-map-marker')

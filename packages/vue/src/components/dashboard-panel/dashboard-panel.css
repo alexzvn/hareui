@@ -1,0 +1,24 @@
+.h-dashboard-panel {
+  @apply relative flex min-h-0 min-w-0 flex-1 flex-col bg-background text-foreground;
+
+  @variant md {
+    &:not(:last-child) {
+      @apply border-e border-separator;
+    }
+
+    &:not(:last-child):has(
+        + [data-slot='dashboard-sidebar'],
+        + [data-side='right'] + [data-slot='dashboard-sidebar']
+      ) {
+      @apply border-e-0;
+    }
+  }
+}
+
+.h-dashboard-panel--sized {
+  @apply w-full flex-none;
+}
+
+.h-dashboard-panel__body {
+  @apply flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6 sm:gap-6;
+}

@@ -1,0 +1,150 @@
+.h-chat-tool {
+  @apply w-full overflow-hidden rounded-xl border border-default;
+}
+
+.h-chat-tool__heading {
+  @apply w-full;
+}
+
+.h-chat-tool__trigger {
+  @apply flex min-h-9 w-full cursor-(--cursor-interactive) items-center justify-between gap-2 px-3 py-2 text-start text-xs font-normal text-foreground no-highlight;
+  @apply hover:bg-default active:bg-default;
+  @apply outline-none focus-visible:rounded-xl;
+  @apply data-[expandable=false]:cursor-default data-[expandable=false]:hover:bg-transparent data-[expandable=false]:active:bg-transparent;
+}
+
+.h-chat-tool__label {
+  @apply flex min-w-0 items-center gap-2;
+}
+
+.h-chat-tool__shimmer {
+  @apply inline-flex min-w-0 items-center gap-2;
+}
+
+.h-chat-tool__status {
+  @apply inline-flex size-3.5 shrink-0 items-center justify-center text-muted;
+}
+
+.h-chat-tool__status-icon {
+  @apply size-3.5 shrink-0 text-success;
+}
+
+.h-chat-tool__text {
+  @apply flex min-w-0 items-center gap-2;
+}
+
+.h-chat-tool__prefix {
+  @apply shrink-0 whitespace-nowrap;
+}
+
+.h-chat-tool__name {
+  @apply truncate font-medium;
+}
+
+.h-chat-tool__suffix {
+  @apply min-w-0 flex-1 basis-0 truncate text-muted;
+}
+
+.h-chat-tool__indicator {
+  @apply size-3.5 text-muted;
+}
+
+.h-chat-tool__body {
+  @apply flex flex-col gap-1 p-3;
+}
+
+.h-chat-tool__input,
+.h-chat-tool__output {
+  @apply text-xs;
+}
+
+.h-chat-tool__code {
+  @apply my-1 rounded-xl bg-surface-secondary text-surface-secondary-foreground;
+}
+
+.h-chat-tool__pre {
+  @apply m-0 px-2.5 py-1.5 font-mono text-[11px] leading-5 wrap-anywhere whitespace-pre-wrap;
+}
+
+.h-chat-tool__json-key {
+  @apply text-accent;
+}
+
+.h-chat-tool__json-string {
+  @apply text-[color-mix(in_oklab,var(--color-success),var(--color-foreground)_40%)];
+}
+
+.h-chat-tool__json-number {
+  @apply text-[color-mix(in_oklab,var(--color-warning),var(--color-foreground)_40%)];
+}
+
+.h-chat-tool__json-punctuation {
+  @apply text-muted;
+}
+
+.h-chat-tool__error {
+  @apply px-1 text-xs text-danger;
+}
+
+.h-chat-tool__approval {
+  @apply flex flex-col gap-2 pt-3;
+}
+
+.h-chat-tool__actions {
+  @apply flex items-center justify-end gap-2;
+}
+
+:is(.h-chat-tool--input-streaming, .h-chat-tool--input-available, .h-chat-tool--approval-responded)
+  .h-chat-tool__status-icon {
+  @apply text-inherit;
+}
+
+.h-chat-tool--approval-requested {
+  @apply border-warning/40;
+
+  .h-chat-tool__status-icon {
+    @apply text-warning;
+  }
+}
+
+.h-chat-tool--output-error {
+  @apply border-danger/30;
+
+  .h-chat-tool__status-icon {
+    @apply text-danger;
+  }
+}
+
+.h-chat-tool--output-denied .h-chat-tool__status-icon {
+  @apply text-muted;
+}
+
+.h-chat-tool-group {
+  @apply w-full overflow-hidden rounded-xl border border-default;
+}
+
+.h-chat-tool-group__heading {
+  @apply w-full;
+}
+
+.h-chat-tool-group__trigger {
+  @apply flex min-h-9 w-full cursor-(--cursor-interactive) items-center justify-between gap-2 px-3 py-2 text-start text-sm font-normal text-foreground no-highlight;
+  @apply hover:bg-default active:bg-default;
+  @apply outline-none focus-visible:rounded-xl;
+}
+
+.h-chat-tool-group__label {
+  @apply flex min-w-0 items-center gap-2;
+}
+
+.h-chat-tool-group__indicator {
+  @apply size-3.5 text-muted;
+}
+
+.h-chat-tool-group__body {
+  @apply p-2;
+}
+
+.h-chat-tool-group__body-inner {
+  @apply flex flex-col gap-2;
+}

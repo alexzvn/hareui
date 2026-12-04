@@ -1,0 +1,15 @@
+.h-chat-list-view__text {
+  @apply flex min-w-0 flex-1 flex-col;
+}
+
+.h-chat-list-view__title {
+  @apply truncate text-sm font-medium text-foreground;
+}
+
+.h-chat-list-view__preview {
+  @apply mt-0.5 truncate text-xs text-muted;
+}
+
+.h-chat-list-view__meta {
+  @apply ms-auto shrink-0 ps-2 text-[11px] text-muted;
+}

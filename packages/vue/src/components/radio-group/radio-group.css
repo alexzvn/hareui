@@ -1,10 +1,7 @@
-/* RadioGroup: ported from @heroui/styles components/radio-group.css (group) and components/radio.css (`.h-radio`
- * items). Each item mirrors HeroUI's state attributes (`data-selected`, `data-disabled`, `data-invalid` = "true"). */
 .h-radio-group {
   @apply flex flex-col;
 }
 
-/* `:where()` mirrors HeroUI's rule: any user utility (e.g. `**:data-[slot=radio]:mt-0`) wins */
 :where(.h-radio-group--vertical) [data-slot='radio'] {
   @apply mt-4;
 }
@@ -66,7 +63,6 @@
 
   cursor: var(--cursor-interactive);
 
-  /* HeroUI keys radio hover on RAC's `data-hovered` only, which a read-only group never sets */
   .h-radio-group:not([data-readonly='true']) .h-radio__content:hover & {
     @apply border-field-border-hover;
   }
@@ -100,8 +96,9 @@
     transition:
       scale 200ms var(--ease-out),
       background-color 200ms var(--ease-out);
-    @apply motion-reduce:transition-none;
   }
+
+  @apply motion-reduce:transition-none;
 
   .h-radio-group:not([data-readonly='true'])
     .h-radio:not([data-selected='true'])

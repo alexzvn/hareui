@@ -196,6 +196,18 @@ describe('Disclosure accessibility', () => {
     wrapper.unmount()
   })
 
+  it('sets the heading level, or drops the heading with headingLevel false', async () => {
+    const wrapper = mount(Disclosure, { props: { title: 'Details', headingLevel: 2 } })
+    const heading = () => wrapper.get('[data-slot=disclosure-heading]').element.tagName
+
+    expect(heading()).toBe('H2')
+
+    await wrapper.setProps({ headingLevel: false })
+
+    expect(heading()).toBe('DIV')
+    expect(wrapper.find('h1, h2, h3, h4, h5, h6').exists()).toBe(false)
+  })
+
   it('a custom #trigger receives the id, aria-controls and disabled state', () => {
     const wrapper = mount(Disclosure, {
       props: { disabled: true },

@@ -4,7 +4,7 @@
     <ChatMessage role="assistant" icon="icon-[gravity-ui--sparkles]">
       <template #content>
         <ChatLoader v-if="!value" label="The assistant is thinking" />
-        <Markdown v-else :value="value" :streaming="isStreaming" />
+        <Markdown v-else :value="value" :heading-offset="2" :streaming="isStreaming" />
       </template>
     </ChatMessage>
     <Button

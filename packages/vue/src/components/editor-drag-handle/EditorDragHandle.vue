@@ -29,9 +29,11 @@
 <script setup lang="ts">
 import DragHandle from '@tiptap/extension-drag-handle-vue-3'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { onBeforeUnmount, onMounted } from 'vue'
 
 import Button from '@/components/button/Button.vue'
 import { floatingMiddleware } from '@/components/editor-suggestion-menu/floating'
+import { getCaretBlock } from '@/components/editor/handlers'
 import { useComponentUI } from '@/composables/useComponentUI'
 import { useLocale } from '@/composables/useLocale'
 import { GripIcon } from '@/utils/gripIcon'
@@ -93,16 +95,29 @@ const onNodeChange = ({ node, pos }: { node: ProseMirrorNode | null; pos: number
   if (node) emit('hover', { node: node.toJSON(), pos })
 }
 
-const select = (): EditorDragHandleBlock | undefined => {
-  const node = hoveredPos < 0 ? null : props.editor.state.doc.nodeAt(hoveredPos)
+const select = (event?: Event): EditorDragHandleBlock | undefined => {
+  const isFromKeyboard = event instanceof MouseEvent && event.detail === 0
+  const hovered = hoveredPos < 0 ? undefined : props.editor.state.doc.nodeAt(hoveredPos)
+  const target =
+    isFromKeyboard || !hovered ? getCaretBlock(props.editor) : { node: hovered, pos: hoveredPos }
 
-  if (!node) return undefined
+  if (!target) return undefined
 
-  const block = { node: node.toJSON(), pos: hoveredPos }
+  const block = { node: target.node.toJSON(), pos: target.pos }
 
-  props.editor.chain().setNodeSelection(hoveredPos).focus().run()
+  props.editor.chain().setNodeSelection(target.pos).focus().run()
   emit('select', block)
 
   return block
 }
+
+onMounted(() => {
+  const storage = props.editor.storage.blockKeymap
+  if (storage) storage.handles += 1
+})
+
+onBeforeUnmount(() => {
+  const storage = props.editor.storage.blockKeymap
+  if (storage) storage.handles -= 1
+})
 </script>

@@ -4,7 +4,7 @@
     data-slot="drop-zone-file-list"
     move-class="transition-transform! duration-250! ease-out! motion-reduce:transition-none!"
     :css="false"
-    :class="ui.fileList({ class: context?.ui.value?.fileList })"
+    :class="ui.fileList({ class: ['relative', context?.ui.value?.fileList] })"
     @enter="onEnter"
     @leave="onLeave"
   >
@@ -64,7 +64,6 @@ const onEnter = (el: Element, done: () => void) => {
   })
 }
 
-// Leaving items are taken out of the flow at their current spot, so the remaining items slide into place right away
 const onLeave = (el: Element, done: () => void) => {
   const item = el as HTMLElement
   const { offsetTop, offsetLeft, offsetWidth } = item

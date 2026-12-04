@@ -1,0 +1,215 @@
+.h-toc,
+.h-toc__panel {
+  --toc-color: var(--accent);
+}
+
+.h-toc--default,
+.h-toc__panel--default {
+  --toc-color: var(--foreground);
+}
+
+.h-toc--success,
+.h-toc__panel--success {
+  --toc-color: var(--success);
+}
+
+.h-toc--warning,
+.h-toc__panel--warning {
+  --toc-color: var(--warning);
+}
+
+.h-toc--danger,
+.h-toc__panel--danger {
+  --toc-color: var(--danger);
+}
+
+.h-toc--list {
+  @apply sticky top-(--header-height,0px) z-10 flex max-h-[calc(100vh-var(--header-height,0px))] flex-col overflow-y-auto;
+  @apply h-fit;
+  @apply -mx-1 px-1;
+  @apply bg-background/75 backdrop-blur-sm lg:bg-transparent lg:backdrop-blur-none;
+}
+
+.h-toc__container {
+  @apply flex flex-col border-b border-dashed border-separator pt-4 pb-2.5 sm:pt-6 sm:pb-4.5;
+  @apply lg:min-h-0 lg:border-0 lg:py-8;
+
+  & > .h-toc__top {
+    @apply lg:shrink-0;
+  }
+
+  & > .h-toc__bottom {
+    @apply hidden gap-6 lg:flex lg:shrink-0 lg:flex-col;
+  }
+
+  & > .h-toc__bottom--body {
+    @apply mt-6;
+  }
+}
+
+.h-toc__trigger {
+  @apply -mt-1.5 flex flex-1 items-center gap-1.5 rounded-sm py-1.5 text-sm font-semibold text-foreground outline-none;
+  @apply lg:shrink-0;
+}
+
+.h-toc__title {
+  @apply truncate;
+}
+
+.h-toc__trailing {
+  @apply ms-auto inline-flex items-center gap-1.5;
+}
+
+.h-toc__content {
+  @apply relative focus:outline-none;
+  @apply data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up data-[state=closed]:overflow-hidden motion-reduce:animate-none;
+  @apply lg:-m-1 lg:min-h-[min(calc(var(--list-height,8rem)+0.5rem),16rem)] lg:p-1;
+}
+
+.h-toc__list,
+.h-toc__item {
+  @apply min-w-0;
+}
+
+.h-toc__sublist {
+  @apply ms-3;
+}
+
+.h-toc__link {
+  @apply relative flex items-center rounded-sm py-1 text-sm outline-none;
+}
+
+.h-toc__link:not(.h-toc__link--active) {
+  @apply text-muted transition-colors duration-150 hover:text-foreground motion-reduce:transition-none;
+}
+
+.h-toc__link--active {
+  @apply text-(--toc-color);
+}
+
+.h-toc__link-text {
+  @apply truncate;
+}
+
+.h-toc__indicator-active {
+  @apply bg-accent;
+}
+
+.h-toc__indicator-active--default {
+  @apply bg-foreground;
+}
+
+.h-toc__indicator-active--success {
+  @apply bg-success;
+}
+
+.h-toc__indicator-active--warning {
+  @apply bg-warning;
+}
+
+.h-toc__indicator-active--danger {
+  @apply bg-danger;
+}
+
+.h-toc--highlight-straight {
+  .h-toc__list {
+    @apply ms-2.5 border-s border-border ps-4;
+  }
+
+  .h-toc__item,
+  .h-toc__item-with-children {
+    @apply -ms-px;
+  }
+
+  .h-toc__indicator {
+    @apply absolute ms-2.5 h-(--indicator-size) w-px translate-y-(--indicator-position) rounded-full;
+    @apply transition-[translate,height] duration-200 ease-out motion-reduce:transition-none;
+  }
+
+  .h-toc__indicator-line {
+    @apply hidden;
+  }
+
+  .h-toc__indicator-active {
+    @apply size-full;
+  }
+}
+
+.h-toc--highlight-circuit {
+  .h-toc__list {
+    @apply ps-6.5;
+  }
+
+  .h-toc__item,
+  .h-toc__item-with-children {
+    @apply -ms-px;
+  }
+
+  .h-toc__indicator {
+    @apply absolute ms-2.5 rtl:-scale-x-100;
+  }
+
+  .h-toc__indicator-line {
+    @apply absolute inset-0 bg-border;
+  }
+
+  .h-toc__indicator-active {
+    @apply absolute h-(--indicator-size) w-full translate-y-(--indicator-position);
+    @apply transition-[translate,height] duration-200 ease-out motion-reduce:transition-none;
+  }
+}
+
+.h-toc--floating {
+  @apply inline-flex;
+}
+
+.h-toc__marks {
+  @apply inline-flex flex-col items-end gap-3 rounded-sm p-1 outline-none no-highlight cursor-(--cursor-interactive);
+}
+
+.h-toc__mark {
+  @apply flex h-0.5 w-6 items-center justify-end;
+  @apply after:transition-all after:duration-150 motion-reduce:after:transition-none;
+
+  &::after {
+    @apply block h-0.5 w-[calc(16px-var(--toc-level,0)*3px)] rounded-sm bg-border content-[''];
+  }
+}
+
+.h-toc__mark--active::after {
+  @apply w-[calc(24px-var(--toc-level,0)*3px)] bg-(--toc-color);
+}
+
+.h-toc__marks--left {
+  @apply items-start;
+
+  & > .h-toc__mark {
+    @apply justify-start;
+  }
+}
+
+.h-toc__panel {
+  @apply z-(--z-index-overlay) max-h-[min(60vh,400px)] overflow-y-auto overscroll-contain rounded-2xl bg-overlay text-overlay-foreground p-1.5 shadow-overlay outline-none;
+  @apply origin-(--reka-popover-content-transform-origin);
+  @apply [&:where([data-state=open])]:animate-in [&:where([data-state=open])]:[--tw-animation-duration:150ms] [&:where([data-state=open])]:ease-out [&:where([data-state=open])]:fade-in-0 [&:where([data-state=open])]:zoom-in-97;
+  @apply [&:where([data-state=open])]:[&:where([data-side=left])]:slide-in-from-right-1 [&:where([data-state=open])]:[&:where([data-side=right])]:slide-in-from-left-1;
+  @apply [&:where([data-state=closed])]:animate-out [&:where([data-state=closed])]:[--tw-animation-duration:100ms] [&:where([data-state=closed])]:ease-out [&:where([data-state=closed])]:fade-out-0 [&:where([data-state=closed])]:zoom-out-97 [&:where([data-state=closed])]:pointer-events-none;
+
+  & > .h-toc__top {
+    @apply mb-1;
+  }
+
+  & > .h-toc__bottom {
+    @apply mt-1;
+  }
+}
+
+.h-toc__panel-link {
+  @apply relative flex w-full items-center rounded-lg py-1.5 pe-3 ps-[calc(0.75rem+var(--toc-level,0)*0.75rem)];
+  @apply text-start text-sm whitespace-nowrap text-muted outline-none select-none no-highlight cursor-(--cursor-interactive);
+  @apply hover:bg-default active:bg-default-hover focus-visible:bg-default;
+}
+
+.h-toc__panel-link--active {
+  @apply text-(--toc-color);
+}

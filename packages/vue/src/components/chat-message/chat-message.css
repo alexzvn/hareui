@@ -1,0 +1,163 @@
+.h-chat-message {
+  @apply flex w-full items-start gap-3;
+}
+
+.h-chat-message__leading {
+  @apply shrink-0 self-start;
+}
+
+.h-chat-message__icon {
+  @apply size-4 text-[length:--spacing(4)];
+}
+
+.h-chat-message__body {
+  @apply flex min-w-0 flex-1 flex-col items-start gap-2;
+}
+
+.h-chat-message__content {
+  --chat-message-bg: transparent;
+  --chat-message-fg: var(--default-foreground);
+  @apply flex min-w-0 max-w-full flex-col gap-2 text-sm leading-relaxed;
+  @apply bg-(--chat-message-bg) text-(--chat-message-fg);
+}
+
+.h-chat-message__text {
+  @apply whitespace-pre-wrap wrap-break-word;
+}
+
+.h-chat-message__sources {
+  @apply flex flex-wrap gap-2;
+}
+
+.h-chat-message__footer {
+  @apply flex opacity-50 transition-opacity focus-within:opacity-100 motion-reduce:transition-none;
+}
+
+@media (hover: hover) {
+  .h-chat-message:hover .h-chat-message__footer {
+    @apply opacity-100;
+  }
+}
+
+.h-chat-message:where(
+  :not(
+    .h-chat-message--primary,
+    .h-chat-message--secondary,
+    .h-chat-message--soft,
+    .h-chat-message--outline
+  )
+) {
+  @apply py-2;
+
+  .h-chat-message__content {
+    @apply w-full;
+  }
+}
+
+:is(
+    .h-chat-message--primary,
+    .h-chat-message--secondary,
+    .h-chat-message--soft,
+    .h-chat-message--outline
+  )
+  .h-chat-message__content {
+  @apply rounded-[calc(var(--radius)*2)] px-4 py-2;
+}
+
+.h-chat-message--primary .h-chat-message__content {
+  --chat-message-bg: var(--foreground);
+  --chat-message-fg: var(--background);
+}
+
+.h-chat-message--secondary .h-chat-message__content {
+  --chat-message-bg: var(--default);
+}
+
+.h-chat-message--soft .h-chat-message__content {
+  --chat-message-bg: var(--default-soft);
+}
+
+.h-chat-message--outline .h-chat-message__content {
+  @apply border border-border;
+}
+
+.h-chat-message--accent .h-chat-message__content {
+  --chat-message-fg: var(--accent-soft-foreground);
+}
+
+.h-chat-message--success .h-chat-message__content {
+  --chat-message-fg: var(--success-soft-foreground);
+}
+
+.h-chat-message--warning .h-chat-message__content {
+  --chat-message-fg: var(--warning-soft-foreground);
+}
+
+.h-chat-message--danger .h-chat-message__content {
+  --chat-message-fg: var(--danger-soft-foreground);
+}
+
+.h-chat-message--primary.h-chat-message--accent .h-chat-message__content {
+  --chat-message-bg: var(--accent);
+  --chat-message-fg: var(--accent-foreground);
+}
+
+.h-chat-message--primary.h-chat-message--success .h-chat-message__content {
+  --chat-message-bg: var(--success);
+  --chat-message-fg: var(--success-foreground);
+}
+
+.h-chat-message--primary.h-chat-message--warning .h-chat-message__content {
+  --chat-message-bg: var(--warning);
+  --chat-message-fg: var(--warning-foreground);
+}
+
+.h-chat-message--primary.h-chat-message--danger .h-chat-message__content {
+  --chat-message-bg: var(--danger);
+  --chat-message-fg: var(--danger-foreground);
+}
+
+.h-chat-message--soft.h-chat-message--accent .h-chat-message__content {
+  --chat-message-bg: var(--accent-soft);
+}
+
+.h-chat-message--soft.h-chat-message--success .h-chat-message__content {
+  --chat-message-bg: var(--success-soft);
+}
+
+.h-chat-message--soft.h-chat-message--warning .h-chat-message__content {
+  --chat-message-bg: var(--warning-soft);
+}
+
+.h-chat-message--soft.h-chat-message--danger .h-chat-message__content {
+  --chat-message-bg: var(--danger-soft);
+}
+
+.h-chat-message--end {
+  @apply flex-row-reverse;
+
+  .h-chat-message__body {
+    @apply items-end;
+  }
+
+  .h-chat-message__content {
+    @apply max-w-[80%];
+  }
+}
+
+.h-chat-message:where(:not(.h-chat-message--end, .h-chat-message--compact)) .h-chat-message__body {
+  @apply sm:pe-12;
+}
+
+.h-chat-message--compact {
+  @apply gap-2;
+
+  .h-chat-message__avatar {
+    --avatar-size: 1.5rem;
+    @apply size-6 rounded-xl;
+  }
+
+  .h-chat-message__body {
+    @apply gap-1;
+  }
+}

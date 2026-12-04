@@ -118,6 +118,20 @@ The slots are merged over the [Slider](/docs/components/slider) theme, so `ui.sl
 
 The row background reads `--cell-bg-current`, so a plain `bg-*` class in `ui.track` wins on hover too. The variants set `--cell-bg` and `--cell-bg-hover`.
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The CellSlider component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/cell-slider/cell-slider.css)):
+
+- `.h-cell-slider` - Root grid
+- `.h-cell-slider__track` - The row with field styling
+- `.h-cell-slider__fill` - Value tint
+- `.h-cell-slider__thumb` - Transparent hit area with the bar
+- `.h-cell-slider__label` - Label text, truncated
+- `.h-cell-slider__output` - Formatted value
+- `.h-cell-slider--secondary` - Secondary variant without shadow, for use on surfaces
+
+The default variant adds no class. Every part except the label also carries the [Slider classes](/docs/components/slider#css-classes). The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ### Interactive States
 
 - **Disabled**: `[data-disabled]` on the root, the track and the thumb

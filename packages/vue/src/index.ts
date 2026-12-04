@@ -8,6 +8,7 @@ export type {
   Direction,
   Locale,
   Messages,
+  PluralMessage,
 } from './locale/defineLocale'
 
 export * as themes from './components/themes'

@@ -1,0 +1,47 @@
+.h-list-view {
+  @apply relative min-h-0 w-full outline-none;
+}
+
+.h-list-view--primary {
+  @apply rounded-[calc(var(--radius)*2.5)] bg-surface-secondary p-1;
+}
+
+.h-list-view__item {
+  @apply relative flex w-full items-center gap-3 border-b border-separator-tertiary/50 px-4 py-3 text-start text-sm text-foreground outline-none select-none no-highlight cursor-(--cursor-interactive) aria-disabled:status-disabled data-[last=true]:border-b-0;
+}
+
+.h-list-view__item--primary {
+  @apply bg-surface hover:bg-surface/40 data-[first=true]:rounded-t-2xl data-[last=true]:rounded-b-2xl data-[selected=true]:bg-surface/10;
+}
+
+.h-list-view__item--secondary {
+  @apply bg-transparent hover:bg-default/50 data-[selected=true]:bg-accent-soft data-[selected=true]:hover:bg-accent-soft-hover;
+}
+
+.h-list-view__selection-cell {
+  @apply flex shrink-0 items-center;
+}
+
+.h-list-view__content {
+  @apply flex min-w-0 flex-1 items-center gap-3;
+}
+
+.h-list-view__text {
+  @apply flex min-w-0 flex-col;
+}
+
+.h-list-view__label {
+  @apply truncate text-sm font-medium text-foreground;
+}
+
+.h-list-view__description {
+  @apply mt-0.5 truncate text-xs text-muted;
+}
+
+.h-list-view__action {
+  @apply ms-auto shrink-0 ps-2;
+}
+
+.h-list-view__empty-state {
+  @apply flex items-center justify-center px-4 py-8 text-sm text-muted;
+}

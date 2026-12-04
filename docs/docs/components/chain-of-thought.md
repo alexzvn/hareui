@@ -58,9 +58,45 @@ Give a step an `icon` to replace its dot, and use `#step-content` for file lists
 
 ### Agent trace streaming
 
-Set a step's `status` while an agent works: `active` shimmers its label, `pending` mutes it, `done` (the default) shows it plainly. Here `auto.closeDelay` is `0`, so the trace stays open when the run ends.
+Set a step's `status` while an agent works: `active` shimmers its label, `pending` mutes it, and `done` (the default) shows it plainly. Here `auto.closeDelay` is `0`, so the trace stays open when the run ends.
 
 <ComponentPreview name="chain-of-thought/agent-trace-streaming" />
+
+## Accessibility
+
+- Screen readers hear each step's status before it: "In progress", "Pending" or "Done". The status is hidden on screen.
+
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The ChainOfThought component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/chain-of-thought/chain-of-thought.css)):
+
+#### Base Classes
+
+- `.h-chain-of-thought` - The collapsible block
+
+#### Element Classes
+
+- `.h-chain-of-thought__trigger` - The button with the label and the chevron
+- `.h-chain-of-thought__indicator` - The chevron
+- `.h-chain-of-thought__body` - The panel's padding
+- `.h-chain-of-thought__steps` - The timeline of steps
+- `.h-chain-of-thought__step` - One step
+- `.h-chain-of-thought__step-header` - The step's icon and label
+- `.h-chain-of-thought__step-indicator` - The dot of a step without an icon
+- `.h-chain-of-thought__step-icon` - The step's icon
+- `.h-chain-of-thought__step-label` - The step's label
+- `.h-chain-of-thought__step-content` - The step's text
+
+#### Modifier Classes
+
+- `.h-chain-of-thought--streaming` - While the model is thinking. The trigger turns `foreground`.
+- `.h-chain-of-thought__step--pending` - A step that hasn't started, at half opacity
+
+With `unstyled`, each step's status stays hidden on screen.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API
 

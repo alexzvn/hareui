@@ -1,0 +1,52 @@
+.h-carousel {
+  @apply relative focus-visible:outline-none;
+}
+
+.h-carousel__wrapper {
+  @apply relative;
+}
+
+.h-carousel__item {
+  @apply relative grow-0 basis-full;
+}
+
+.h-carousel__controls {
+  @apply mt-4 flex flex-col gap-4;
+}
+
+.h-carousel__dots {
+  @apply flex flex-wrap items-center justify-center gap-2;
+}
+
+.h-carousel__dot {
+  @apply size-2 cursor-(--cursor-interactive) rounded-full bg-default outline-none;
+  @apply transition-[background-color] duration-200 ease-[ease] motion-reduce:transition-none;
+  @apply data-[selected=true]:bg-accent;
+}
+
+.h-carousel__thumbnails {
+  @apply flex scroll-px-1 items-center justify-center-safe gap-3 p-1;
+}
+
+.h-carousel__thumbnail {
+  @apply relative size-16 shrink-0 cursor-(--cursor-interactive) overflow-hidden rounded-2xl outline-none;
+  @apply transition-[box-shadow,opacity,scale] duration-150 ease-[ease] motion-reduce:transition-none;
+  @apply [@media(hover:hover)]:hover:opacity-85 active:scale-95;
+  @apply data-[selected=true]:shadow-[0_0_0_2px_var(--accent)];
+
+  & > img {
+    @apply size-full object-cover select-none;
+  }
+}
+
+.h-carousel--modal > .h-carousel__controls {
+  @apply mt-8;
+}
+
+.h-carousel--miniatures > .h-carousel__controls {
+  @apply flex-row items-center justify-center gap-2;
+
+  & > .h-carousel__thumbnails {
+    @apply min-w-0;
+  }
+}

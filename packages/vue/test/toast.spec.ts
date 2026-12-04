@@ -1,9 +1,16 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Component } from 'vue'
 import { h, nextTick } from 'vue'
 
+import Drawer from '@/components/drawer/Drawer.vue'
+import Modal from '@/components/modal/Modal.vue'
+import Popover from '@/components/popover/Popover.vue'
+import Sheet from '@/components/sheet/Sheet.vue'
 import ToastProvider from '@/components/toast-provider/ToastProvider.vue'
 import { toast, toastQueue, useToast } from '@/components/toast-provider/useToast'
+import type { PortalTarget } from '@/config'
+import { createHareUI } from '@/config'
 
 import { expectAccessible } from './a11y'
 
@@ -529,5 +536,196 @@ describe('toast closeButton and action', () => {
     await action.trigger('click')
     expect(onClick).toHaveBeenCalledTimes(1)
     wrapper.unmount()
+  })
+})
+
+describe('toast region while a modal overlay is open', () => {
+  const cleanups: Array<() => void> = []
+  afterEach(() => {
+    cleanups.splice(0).forEach((fn) => fn())
+    toastQueue.destroy()
+    document.body.replaceChildren()
+  })
+
+  const overlays: Array<
+    [string, Component, Record<string, unknown>, Record<string, () => unknown>]
+  > = [
+    ['Modal', Modal, { open: true }, { default: () => 'Body' }],
+    ['Drawer', Drawer, { open: true, title: 'Details' }, { body: () => 'Body' }],
+    ['Sheet', Sheet, { open: true, title: 'Details' }, { body: () => 'Body' }],
+    [
+      'Popover',
+      Popover,
+      { open: true },
+      { trigger: () => h('button', 'Open'), default: () => 'Body' },
+    ],
+  ]
+
+  const ancestorsOf = (el: Element) => {
+    const path: Element[] = []
+    for (
+      let node: Element | null = el;
+      node;
+      node =
+        node.parentElement ?? (node.parentNode instanceof ShadowRoot ? node.parentNode.host : null)
+    )
+      path.push(node)
+
+    return path
+  }
+
+  const isInert = (el: Element) => ancestorsOf(el).some((node) => node.hasAttribute('inert'))
+
+  const isAriaHidden = (el: Element) =>
+    ancestorsOf(el).some((node) => node.getAttribute('aria-hidden') === 'true')
+
+  const settle = async () => {
+    for (let i = 0; i < 4; i++) await nextTick()
+    await delay(0)
+  }
+
+  const mountIn = (
+    component: Component,
+    options: {
+      parent: Element
+      portal: PortalTarget
+      props?: Record<string, unknown>
+      slots?: Record<string, () => unknown>
+    },
+  ) => {
+    const wrapper = mount(component, {
+      props: options.props,
+      slots: options.slots,
+      attachTo: options.parent,
+      global: { plugins: [createHareUI({ portal: options.portal })] },
+    })
+
+    cleanups.push(() => wrapper.unmount())
+  }
+
+  const appendDiv = (parent: ParentNode) => parent.appendChild(document.createElement('div'))
+
+  const scenes: Array<[string, () => { root: ParentNode; app: Element; portal: PortalTarget }]> = [
+    ['light DOM', () => ({ root: document, app: appendDiv(document.body), portal: true })],
+    [
+      'a shadow root',
+      () => {
+        const shadow = appendDiv(document.body).attachShadow({ mode: 'open' })
+
+        // oxlint-disable-next-line eslint/no-console -- keeps the real console.warn so every other warning still reaches the test output
+        const warn = console.warn
+        const spy = vi.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => {
+          if (!String(args[0]).includes('requires a `DialogTitle`')) warn(...args)
+        })
+
+        cleanups.push(() => spy.mockRestore())
+
+        return { root: shadow, app: appendDiv(shadow), portal: appendDiv(shadow) }
+      },
+    ],
+  ]
+
+  describe.each(overlays)('%s', (_name, component, props, slots) => {
+    describe.each(scenes)('in %s', (_scene, createScene) => {
+      const openOverlay = async (scene: { app: Element; portal: PortalTarget }) => {
+        mountIn(component, { parent: scene.app, portal: scene.portal, props, slots })
+        await settle()
+      }
+
+      it('keeps a showing toast operable and announced, and a new toast too', async () => {
+        const scene = createScene()
+        mountIn(ToastProvider, { parent: scene.app, portal: scene.portal })
+        toast('Saved', { timeout: 0 })
+        await nextTick()
+        await openOverlay(scene)
+
+        const region = scene.root.querySelector('[data-slot=toast-region]')!
+        const close = region.querySelector('[data-slot=toast-close]')!
+        expect(isInert(region)).toBe(false)
+        expect(isAriaHidden(region)).toBe(false)
+        expect(isInert(close)).toBe(false)
+
+        toast('Uploaded', { timeout: 0 })
+        await nextTick()
+
+        const added = [...region.querySelectorAll('[data-slot=toast]')].find((el) =>
+          el.textContent?.includes('Uploaded'),
+        )!
+
+        expect(isInert(added)).toBe(false)
+        expect(isAriaHidden(added)).toBe(false)
+      })
+
+      it('keeps the first toast shown after the overlay opened outside inert', async () => {
+        const scene = createScene()
+        mountIn(ToastProvider, { parent: scene.app, portal: scene.portal })
+        await openOverlay(scene)
+        toast('Saved', { timeout: 0 })
+        await nextTick()
+
+        const region = scene.root.querySelector('[data-slot=toast-region]')!
+        expect(isInert(region)).toBe(false)
+        expect(isAriaHidden(region)).toBe(false)
+      })
+
+      it('keeps the overlay open on toast presses, and still closes it on outside presses', async () => {
+        const scene = createScene()
+        mountIn(ToastProvider, { parent: scene.app, portal: scene.portal })
+        const onAction = vi.fn<(event: MouseEvent) => void>()
+        toast('Archived', { timeout: 0, action: { label: 'Undo', onClick: onAction } })
+        toast('Saved', { timeout: 0 })
+        await nextTick()
+        const onOpenChange = vi.fn<(open: boolean) => void>()
+        mountIn(component, {
+          parent: scene.app,
+          portal: scene.portal,
+          props: { ...props, 'onUpdate:open': onOpenChange },
+          slots,
+        })
+
+        await settle()
+
+        const press = async (el: Element) => {
+          const init = { bubbles: true, cancelable: true, composed: true, button: 0 }
+          el.dispatchEvent(new PointerEvent('pointerdown', { ...init, pointerType: 'mouse' }))
+          ;(el as HTMLElement).focus()
+          el.dispatchEvent(new PointerEvent('pointerup', { ...init, pointerType: 'mouse' }))
+          ;(el as HTMLElement).click()
+          await settle()
+        }
+
+        const region = () => scene.root.querySelector('[data-slot=toast-region]')!
+        await press(region().querySelector('[data-slot=toast-action-button]')!)
+        expect(onAction).toHaveBeenCalledOnce()
+
+        const saved = () =>
+          [...region().querySelectorAll('[data-slot=toast]')].find((el) =>
+            el.textContent?.includes('Saved'),
+          )
+
+        await press(saved()!.querySelector('[data-slot=toast-close]')!)
+        await delay(500)
+        expect(saved()).toBeUndefined()
+        expect(onOpenChange).not.toHaveBeenCalled()
+
+        const outside = (scene.root === document ? document.body : scene.root).appendChild(
+          document.createElement('button'),
+        )
+
+        await press(outside)
+        expect(onOpenChange).toHaveBeenCalledWith(false)
+      })
+    })
+
+    it('keeps toasts inside another shadow root outside inert', async () => {
+      const shadow = appendDiv(document.body).attachShadow({ mode: 'open' })
+      mountIn(ToastProvider, { parent: appendDiv(shadow), portal: false })
+      toast('Saved', { timeout: 0 })
+      await nextTick()
+      mountIn(component, { parent: appendDiv(document.body), portal: true, props, slots })
+      await settle()
+
+      expect(isInert(shadow.querySelector('[data-slot=toast-close]')!)).toBe(false)
+    })
   })
 })

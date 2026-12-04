@@ -1,0 +1,57 @@
+.h-editor-suggestion-menu {
+  @apply z-(--z-index-overlay) flex w-80 max-w-[calc(100vw-16px)] flex-col overflow-hidden rounded-3xl bg-overlay p-1;
+  @apply text-sm text-foreground shadow-overlay outline-none;
+}
+
+.h-editor-suggestion-menu__viewport {
+  @apply flex max-h-80 min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain;
+}
+
+.h-editor-suggestion-menu__group {
+  @apply flex flex-col gap-1;
+}
+
+.h-editor-suggestion-menu__label {
+  @apply px-2 pt-2 pb-1 text-xs font-medium text-muted;
+}
+
+.h-editor-suggestion-menu__separator {
+  @apply mx-2 my-1 h-px shrink-0 bg-separator;
+}
+
+.h-editor-suggestion-menu__item {
+  @apply relative flex min-h-12 w-full items-center gap-3 rounded-[calc(var(--radius)*3)] p-2 text-start text-foreground outline-none select-none;
+  @apply cursor-(--cursor-interactive) active:scale-[0.98] data-[highlighted=true]:bg-default;
+  transition:
+    transform 250ms var(--ease-out-quart),
+    background-color 150ms var(--ease-smooth);
+  @apply motion-reduce:transition-none aria-disabled:status-disabled;
+}
+
+.h-editor-suggestion-menu__item-icon {
+  @apply flex size-9 shrink-0 items-center justify-center rounded-full bg-default text-muted;
+
+  .h-editor-suggestion-menu__item[data-highlighted='true'] & {
+    @apply bg-overlay text-foreground shadow-sm;
+  }
+}
+
+.h-editor-suggestion-menu__item-wrapper {
+  @apply flex min-w-0 flex-1 flex-col gap-0.5;
+}
+
+.h-editor-suggestion-menu__item-label {
+  @apply truncate text-sm/5 font-medium;
+}
+
+.h-editor-suggestion-menu__item-description {
+  @apply block truncate text-xs/4 text-muted;
+}
+
+.h-editor-suggestion-menu__empty {
+  @apply flex items-center px-3 py-2 text-sm text-muted;
+}
+
+.h-editor-suggestion-menu__trigger {
+  @apply rounded-[calc(var(--radius)*0.5)] bg-accent-soft text-accent;
+}

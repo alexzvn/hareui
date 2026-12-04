@@ -157,6 +157,28 @@ app.use(
 
 The width transition is disabled while `data-dragging="true"` and when the user prefers reduced motion.
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The DashboardSidebar component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/dashboard-sidebar/dashboard-sidebar.css)):
+
+#### Base Classes
+
+- `.h-dashboard-sidebar` - The desktop sidebar, with its inner edge on the end side
+
+#### Modifier Classes
+
+- `.h-dashboard-sidebar--right` - Moves the inner edge to the start side
+- `.h-dashboard-sidebar__toggle--left` - Keeps the menu close button at the start of the header when `toggleSide` is `left`
+
+#### Element Classes
+
+- `.h-dashboard-sidebar__header` - Top section
+- `.h-dashboard-sidebar__body` - Scrollable middle section
+- `.h-dashboard-sidebar__footer` - Bottom section
+- `.h-dashboard-sidebar__toggle` - Close button of the mobile menu header
+
+With `unstyled`, the sidebar keeps its width, so a drag still resizes it. The mobile menu's `content` and `overlay` keys win over the sheet's own classes. The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

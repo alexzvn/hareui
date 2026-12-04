@@ -13,7 +13,7 @@ import { Markdown } from '@hareui/vue/markdown'
 // Each key styles one tag. `base` is the root, so its text size reaches every block.
 const ui = {
   base: 'text-xs',
-  h2: 'mt-3 mb-1.5 text-sm',
+  h2: 'mt-3 mb-1.5 text-sm first:mt-0',
   p: 'mb-2',
   ul: 'mb-2',
   table: 'text-xs',

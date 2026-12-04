@@ -22,8 +22,6 @@
   @apply status-focused;
 }
 
-/* HeroUI: `:focus-visible:not([data-focused])` (RAC's own flag) or `[data-focus-visible]`. Reka sets `data-focused` on
- * the focused date with no visibility flag, so the browser's `:focus-visible` alone carries it. */
 .h-calendar__cell:where(:focus-visible) {
   @apply status-focused;
 }
@@ -60,7 +58,8 @@
 .h-input:where(:focus),
 .h-text-area:where(:focus),
 .h-number-field__group:where(:focus-within),
-.h-search-field__group:where(:focus-within) {
+.h-search-field__group:where(:focus-within),
+.h-native-select__select:where(:focus-visible) {
   @apply status-focused-field;
 }
 
@@ -72,7 +71,10 @@
 .h-text-area:where([data-invalid='true']),
 .h-number-field__group:where([data-invalid='true']),
 .h-search-field__group:where([data-invalid='true']),
-:where([data-slot='select'][data-invalid='true']) .h-select__trigger {
+:where([data-slot='select'][data-invalid='true']) .h-select__trigger,
+:where([data-slot='native-select'][data-invalid='true']) .h-native-select__select,
+:where([data-slot='inline-select'][data-invalid='true']) .h-select__trigger,
+:where([data-slot='cell-select'][data-invalid='true']) .h-select__trigger {
   @apply status-invalid-field;
 }
 
@@ -129,11 +131,19 @@
   @apply outline-2 -outline-offset-2 outline-focus;
 }
 
-/* A pinned header's edge line wins over its focus ring, as the tv `data-[edge]` utility did */
 .h-table__column:where(:focus-visible),
 .h-table__cell:where(:focus-visible),
-.h-rich-table__th:where(:focus-visible:not([data-edge='left'], [data-edge='right'])) {
+.h-rich-table__th:where(:focus-visible),
+.h-list-view__item:where(:focus-visible) {
   @apply shadow-[inset_0_0_0_2px_var(--focus)];
+}
+
+.h-rich-table__th:where([data-edge='left']:focus-visible) {
+  @apply shadow-[inset_-1px_0_0_0_var(--separator),inset_0_0_0_2px_var(--focus)];
+}
+
+.h-rich-table__th:where([data-edge='right']:focus-visible) {
+  @apply shadow-[inset_1px_0_0_0_var(--separator),inset_0_0_0_2px_var(--focus)];
 }
 
 /* Row focus: one continuous inset ring split across the cells. `:nth-child(n)` matches every cell with one class of
@@ -201,6 +211,21 @@
   @apply status-focused;
 }
 
+.h-rating__step:where(:focus-visible),
+.h-drop-zone__area:where([data-focus-visible='true']),
+.h-drop-zone__file-retry-trigger:where(:focus-visible),
+.h-drop-zone__file-remove-trigger:where(:focus-visible),
+.h-cell-switch__trigger:where(:focus-visible),
+.h-cell-slider__thumb:where([data-focus-visible='true'])::after,
+.h-splitter__handle:where(:focus-visible)::after {
+  @apply status-focused;
+}
+
+:where(.h-switch:has(:focus-visible)) .h-cell-switch__control,
+.h-cell-slider__thumb:where([data-focus-visible='true']) {
+  box-shadow: none;
+}
+
 /* Reka focuses the thumb itself, so reset the UA `:focus-visible` outline width/colour as RAC's inner input does */
 .h-color-slider__thumb:where(:focus-visible) {
   @apply status-focused;
@@ -246,4 +271,52 @@
 
 :where([data-slot='autocomplete'][data-invalid='true']) .h-autocomplete__trigger {
   @apply status-invalid-field;
+}
+
+.h-item-card--pressable:where(:has([data-slot='item-card-title']:focus-visible)),
+.h-chart__surface:where(:focus-visible),
+.h-chart-legend__trigger:where(:focus-visible),
+.h-navigation-menu__link:where(:focus-visible),
+.h-navigation-menu__link-action:where(:focus-visible),
+.h-navigation-menu__child-link:where(:focus-visible) {
+  @apply status-focused;
+}
+
+.h-stepper__trigger:where(:focus-visible),
+.h-carousel__dot:where(:focus-visible),
+.h-carousel__thumbnail:where(:focus-visible),
+.h-toc__trigger:where(:focus-visible),
+.h-toc__link:where(:focus-visible),
+.h-toc__marks:where(:focus-visible),
+.h-toc__panel-link:where(:focus-visible),
+.h-scroll-area:where(:focus-visible),
+.h-pressable-feedback:where(:focus-visible),
+.h-chat-conversation:where(:focus-visible),
+.h-chat-source__trigger:where(:focus-visible),
+.h-chat-source__preview-link:where(:focus-visible),
+.h-chat-sources__trigger:where(:focus-visible),
+.h-chat-attachment__remove:where(:focus-visible),
+.h-chain-of-thought__trigger:where(:focus-visible),
+:where(.h-prompt-suggestion--card) .h-prompt-suggestion__item:where(:focus-visible) {
+  @apply status-focused;
+}
+
+:where(.h-prompt-suggestion--pill) .h-prompt-suggestion__item:where(:focus-visible),
+.h-chat-tool__trigger:where(:focus-visible),
+.h-chat-tool-group__trigger:where(:focus-visible) {
+  @apply shadow-[inset_0_0_0_2px_var(--focus)];
+}
+
+.h-dashboard-resize-handle:where(:focus-visible)::after {
+  @apply w-0.5 bg-focus;
+}
+
+.h-sidebar__container:where(:has([data-slot='sidebar-rail']:focus-visible)) {
+  @apply [--sidebar-edge-outline:var(--color-default-hover)];
+}
+
+.h-map:where(:has(.maplibregl-canvas:focus-visible)),
+.h-map-marker:where(:focus-visible),
+.h-map .maplibregl-ctrl-attrib-button:where(:focus-visible) {
+  @apply status-focused;
 }

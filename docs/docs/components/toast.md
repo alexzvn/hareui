@@ -135,7 +135,7 @@ HareUI follows the [BEM](https://getbem.com/) methodology to keep component vari
 - `.h-toast__title` - Toast title text
 - `.h-toast__description` - Toast description text
 - `.h-toast__action` - Action button
-- `.h-toast__close-button` - Close button, shown on hover
+- `.h-toast__close-button` - Close button, shown on hover and on keyboard focus
 
 #### Variant Classes
 
@@ -296,9 +296,13 @@ grouped inside a labeled landmark region:
 - **Landmark region**: Toasts render in a labeled landmark reachable with `F6`; `Alt` + `T` moves focus straight to it. The hotkey is configurable via the `hotkey` prop and can be disabled by passing an empty array, and the region label can be overridden with `ariaLabel`. By default the label states the toast count, such as "2 notifications."
 - **Keyboard**: `Tab` reaches the controls of visible toasts, `Escape` collapses the
   expanded stack, and dismissing a focused toast moves focus to the nearest remaining
-  toast (or back to where focus was before entering the region when none remains)
+  toast (or back to where focus was before entering the region when none remains).
+  The close button appears while its toast has keyboard focus
 - **Screen readers**: each toast uses `role="alertdialog"` with its title and
   description linked; new toasts are announced automatically
+- **Open overlays**: the region stays outside the hidden, `inert` page while a Modal,
+  Sheet or Popover is open, so toasts keep announcing and their buttons stay usable.
+  This also holds when the app and its overlays render inside a shadow root
 - **Timers**: auto-dismiss pauses while the stack is hovered or focused, and while
   the page is in a background tab
 

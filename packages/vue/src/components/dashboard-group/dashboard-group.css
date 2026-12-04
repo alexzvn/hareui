@@ -1,0 +1,3 @@
+.h-dashboard-group {
+  @apply fixed inset-0 overflow-hidden bg-background text-foreground;
+}

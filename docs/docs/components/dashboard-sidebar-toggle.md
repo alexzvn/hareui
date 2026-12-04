@@ -78,6 +78,16 @@ Each rendered element carries a `data-slot` attribute, so you can target it with
 | -------- | -------------------------- | ---------------------------- |
 | `base`   | `dashboard-sidebar-toggle` | The button. Hidden from `md` |
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The DashboardSidebarToggle component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/dashboard-sidebar-toggle/dashboard-sidebar-toggle.css)):
+
+#### Base Classes
+
+- `.h-dashboard-sidebar-toggle` - Hidden from `md`
+
+The button also carries the Button classes. The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### DashboardSidebarToggle Props

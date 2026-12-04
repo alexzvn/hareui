@@ -1,0 +1,107 @@
+.h-metric {
+  @apply rounded-2xl;
+
+  & > [data-slot='card-content'] {
+    @apply gap-3;
+  }
+}
+
+.h-metric__list {
+  @apply contents;
+}
+
+.h-metric__header {
+  @apply mb-1 flex min-h-5 items-center gap-2;
+}
+
+.h-metric__icon {
+  @apply flex size-8 shrink-0 items-center justify-center rounded-lg bg-default text-foreground;
+
+  & > svg,
+  & > span {
+    @apply size-4;
+  }
+}
+
+.h-metric__icon--success {
+  @apply bg-success/10 text-success;
+}
+
+.h-metric__icon--warning {
+  @apply bg-warning/10 text-warning;
+}
+
+.h-metric__icon--danger {
+  @apply bg-danger/10 text-danger;
+}
+
+.h-metric__title {
+  @apply min-w-0 truncate text-sm leading-5 font-medium text-muted;
+}
+
+.h-metric__actions {
+  @apply absolute end-2.5 top-2.5;
+}
+
+.h-metric__actions-icon {
+  @apply size-4;
+}
+
+.h-metric__content {
+  @apply grid grid-cols-[1fr_auto] items-center gap-x-2;
+}
+
+.h-metric__content--inline {
+  @apply grid-cols-2 items-end gap-y-1;
+}
+
+.h-metric__value {
+  @apply text-2xl leading-8 font-semibold tracking-tight whitespace-nowrap text-foreground tabular-nums;
+}
+
+.h-metric__value--inline,
+.h-metric__trend--inline {
+  @apply col-start-1;
+}
+
+.h-metric__trend--inline {
+  @apply justify-self-start;
+}
+
+.h-metric__progress {
+  @apply col-span-full mt-1;
+}
+
+.h-metric__chart {
+  @apply overflow-hidden;
+
+  &:has([data-slot='chart-tooltip-wrapper']) {
+    @apply overflow-visible;
+  }
+
+  & [data-slot='chart-surface'] {
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      black var(--metric-chart-fade, 10%),
+      black calc(100% - var(--metric-chart-fade, 10%)),
+      transparent 100%
+    );
+  }
+}
+
+.h-metric__chart--bottom {
+  @apply -mx-4 mt-2 h-20 last:-mb-4 last:rounded-b-[inherit];
+}
+
+.h-metric__chart--inline {
+  @apply col-start-2 row-span-2 row-start-1 h-[70px] min-w-0;
+}
+
+.h-metric__separator {
+  @apply -mx-4 w-auto;
+}
+
+.h-metric__footer {
+  @apply -mb-1 flex min-h-6 items-center gap-2 text-sm;
+}

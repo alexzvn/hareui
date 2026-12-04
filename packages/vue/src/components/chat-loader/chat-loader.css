@@ -1,0 +1,68 @@
+.h-chat-loader {
+  @apply inline-flex min-h-[1lh] items-center gap-1;
+}
+
+.h-chat-loader--pulse,
+.h-chat-loader--spinner {
+  @apply [gap:normal];
+}
+
+.h-chat-loader--skeleton {
+  @apply flex min-h-auto w-full items-start gap-3;
+}
+
+.h-chat-loader__dot {
+  @apply size-1.5 shrink-0 animate-chat-loader-bounce rounded-full bg-muted nth-1:[animation-delay:-0.24s] nth-2:[animation-delay:-0.12s] motion-reduce:animate-none motion-reduce:opacity-70;
+}
+
+.h-chat-loader__pulse {
+  @apply size-2 shrink-0 animate-chat-loader-pulse rounded-full bg-accent motion-reduce:animate-none motion-reduce:opacity-70;
+}
+
+.h-chat-loader__avatar {
+  @apply size-8 shrink-0 rounded-full bg-default;
+}
+
+.h-chat-loader__bars {
+  @apply flex min-w-0 flex-1 flex-col gap-2;
+}
+
+.h-chat-loader__bar {
+  @apply h-3 w-full rounded-[calc(var(--radius)*0.75)] bg-default nth-2:w-[85%] last:w-[65%];
+}
+
+.h-chat-loader--sm {
+  .h-chat-loader__dot {
+    @apply size-1.25;
+  }
+
+  .h-chat-loader__pulse {
+    @apply size-1.5;
+  }
+
+  .h-chat-loader__avatar {
+    @apply size-6;
+  }
+
+  .h-chat-loader__bar {
+    @apply h-2.5;
+  }
+}
+
+.h-chat-loader--lg {
+  .h-chat-loader__dot {
+    @apply size-2;
+  }
+
+  .h-chat-loader__pulse {
+    @apply size-2.5;
+  }
+
+  .h-chat-loader__avatar {
+    @apply size-9;
+  }
+
+  .h-chat-loader__bar {
+    @apply h-3.5;
+  }
+}

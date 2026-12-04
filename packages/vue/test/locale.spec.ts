@@ -13,9 +13,10 @@ import { kbdKeysLabelMap } from '@/components/kbd/kbdKeys'
 import Modal from '@/components/modal/Modal.vue'
 import NumberField from '@/components/number-field/NumberField.vue'
 import Pagination from '@/components/pagination/Pagination.vue'
-import { useLocale } from '@/composables/useLocale'
-import { ar, defineLocale, en, vi as viCatalog } from '@/locale'
+import { isPluralMessage, useLocale } from '@/composables/useLocale'
+import { ar, defineLocale, en, ru, vi as viCatalog } from '@/locale'
 import type { Locale } from '@/locale'
+import type { MessageKey, PluralMessage } from '@/locale/defineLocale'
 
 const vi = defineLocale({
   name: 'Tiếng Việt',
@@ -63,16 +64,68 @@ const catalogs: CatalogEntry[] = Object.entries(
     Object.entries(exports).filter((entry): entry is CatalogEntry => isLocale(entry[1])),
   )
 
-const toEntries = (messages: object, prefix = ''): [key: string, message: string][] =>
-  Object.entries(messages).flatMap(([key, value]): [string, string][] =>
-    typeof value === 'string' ? [[`${prefix}${key}`, value]] : toEntries(value, `${prefix}${key}.`),
+type Message = string | PluralMessage
+
+const toEntries = (messages: object, prefix = ''): [key: string, message: Message][] =>
+  Object.entries(messages).flatMap(([key, value]): [string, Message][] =>
+    typeof value === 'string' || isPluralMessage(value)
+      ? [[`${prefix}${key}`, value]]
+      : toEntries(value, `${prefix}${key}.`),
   )
 
-const getPlaceholders = (message: string) =>
-  [...message.matchAll(/\{(\w+)\}/g)]
-    .map((match) => match[1])
+const toForms = (message: Message) =>
+  typeof message === 'string'
+    ? [message]
+    : Object.values(message).filter((form) => form !== undefined)
+
+const getPlaceholders = (message: Message) =>
+  [
+    ...new Set(
+      toForms(message).map((form) =>
+        [...form.matchAll(/\{(\w+)\}/g)]
+          .map((match) => match[1])
+          .sort()
+          .join(','),
+      ),
+    ),
+  ].join(' | ')
+
+const getPluralCategoryMismatches = ([name, locale]: CatalogEntry) => {
+  if (Intl.PluralRules.supportedLocalesOf(locale.code).length === 0) return []
+
+  const categories = [...new Intl.PluralRules(locale.code).resolvedOptions().pluralCategories]
     .sort()
     .join(',')
+
+  return toEntries(locale.messages)
+    .filter(
+      ([, message]) =>
+        typeof message !== 'string' && Object.keys(message).sort().join(',') !== categories,
+    )
+    .map(([key]) => `${name}: ${key}`)
+}
+
+const fill = (form: string, count: number) => form.replace('{count}', String(count))
+
+const translateCounts = (
+  locale: Locale,
+  counts: number[],
+  key: MessageKey = 'dragAndDrop.items',
+) => {
+  const Probe = defineComponent({
+    setup() {
+      const { t } = useLocale()
+
+      return () => counts.map((count) => h('output', t(key, { count })))
+    },
+  })
+
+  const wrapper = mountInApp(locale, () => h(Probe))
+  const texts = wrapper.findAll('output').map((output) => output.text())
+  wrapper.unmount()
+
+  return texts
+}
 
 const englishPlaceholders = new Map(
   toEntries(en.messages).map(([key, message]) => [key, getPlaceholders(message)]),
@@ -259,6 +312,72 @@ describe('locale', () => {
     expect(kbdKeysLabelMap.ctrl).toBe('Control')
     expect(en.messages.kbd.ctrl).toBe('Control')
   })
+
+  it('picks the Russian plural form of the count', () => {
+    const { items } = ru.messages.dragAndDrop
+
+    expect(translateCounts(ru, [1, 3, 5, 21])).toEqual([
+      fill(items.one, 1),
+      fill(items.few, 3),
+      fill(items.many, 5),
+      fill(items.one, 21),
+    ])
+  })
+
+  it('picks the Arabic plural form of the count', () => {
+    const { items } = ar.messages.dragAndDrop
+
+    expect(translateCounts(ar, [0, 1, 2, 3, 11])).toEqual([
+      fill(items.zero, 0),
+      fill(items.one, 1),
+      fill(items.two, 2),
+      fill(items.few, 3),
+      fill(items.many, 11),
+    ])
+  })
+
+  it('picks the Russian plural form of the editor menu result count', () => {
+    const { results } = ru.messages.editorMenu
+
+    expect(translateCounts(ru, [1, 3, 5, 21], 'editorMenu.results')).toEqual([
+      fill(results.one, 1),
+      fill(results.few, 3),
+      fill(results.many, 5),
+      fill(results.one, 21),
+    ])
+  })
+
+  it('picks the Arabic plural form of the editor menu result count', () => {
+    const { results } = ar.messages.editorMenu
+
+    expect(translateCounts(ar, [0, 1, 2, 3, 11], 'editorMenu.results')).toEqual([
+      fill(results.zero, 0),
+      fill(results.one, 1),
+      fill(results.two, 2),
+      fill(results.few, 3),
+      fill(results.many, 11),
+    ])
+  })
+
+  it('picks the English plural form of the count', () => {
+    expect(translateCounts(en, [1, 2])).toEqual(['1 item', '2 items'])
+  })
+
+  it('falls back to the locale own other form for a plural category it lacks', () => {
+    const locale = defineLocale({
+      name: 'Русский',
+      code: 'ru',
+      messages: { dragAndDrop: { items: { one: '{count} элемент', other: '{count} элементов' } } },
+    })
+
+    expect(translateCounts(locale, [1, 3])).toEqual(['1 элемент', '3 элементов'])
+  })
+
+  it('falls back to English with the English plural rules for a plural key the locale lacks', () => {
+    const locale = defineLocale({ name: 'Русский', code: 'ru', messages: {} })
+
+    expect(translateCounts(locale, [1, 21])).toEqual(['1 item', '21 items'])
+  })
 })
 
 describe('locale catalogs', () => {
@@ -268,6 +387,10 @@ describe('locale catalogs', () => {
 
   it('keeps the English placeholders of every key', () => {
     expect(catalogs.flatMap(getPlaceholderMismatches)).toEqual([])
+  })
+
+  it('gives every plural message exactly the plural categories of its language', () => {
+    expect(catalogs.flatMap(getPluralCategoryMismatches)).toEqual([])
   })
 
   it('marks exactly the right-to-left languages rtl', () => {

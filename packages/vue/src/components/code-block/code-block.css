@@ -1,0 +1,87 @@
+.h-code-block {
+  @apply relative flex w-full min-w-0 flex-col overflow-clip rounded-2xl bg-surface-secondary text-surface-secondary-foreground;
+}
+
+.h-code-block__header {
+  @apply flex h-8 min-w-0 items-center gap-2 px-3 pt-2;
+}
+
+.h-code-block__header--copy {
+  @apply pe-11;
+}
+
+.h-code-block__label {
+  @apply flex min-w-0 items-center gap-1.5 text-xs text-muted uppercase;
+}
+
+.h-code-block__label--filename {
+  @apply text-surface-secondary-foreground normal-case;
+}
+
+.h-code-block__label-text {
+  @apply truncate;
+}
+
+.h-code-block__icon {
+  @apply size-3.5 shrink-0;
+}
+
+.h-code-block__actions {
+  @apply absolute end-3 top-2 flex items-center gap-1;
+}
+
+.h-code-block .h-code-block__copy {
+  --button-height: --spacing(6);
+  --button-fg: var(--muted);
+
+  @variant hover {
+    --button-fg: var(--foreground);
+  }
+}
+
+.h-code-block__copy-icons {
+  @apply grid size-3.5 place-items-center *:col-start-1 *:row-start-1;
+}
+
+.h-code-block .h-code-block__copy svg.h-code-block__copy-icon,
+.h-code-block .h-code-block__copy svg.h-code-block__check-icon {
+  @apply m-0 size-3.5 transition-[opacity,scale,filter] duration-250 ease-out motion-reduce:transition-none;
+}
+
+.h-code-block__copy-icon--hidden,
+.h-code-block__check-icon--hidden {
+  @apply scale-25 opacity-0 blur-[4px];
+}
+
+.h-code-block__code {
+  @apply w-full text-[13px] leading-relaxed;
+}
+
+.h-code-block__code--clear-copy {
+  @apply w-[calc(100%-2.75rem)];
+}
+
+.h-code-block__pre {
+  @apply m-0 py-2 font-mono whitespace-pre;
+}
+
+.h-code-block__content {
+  @apply block w-max min-w-full font-mono;
+}
+
+.h-code-block__line {
+  @apply block min-h-[1lh] px-3;
+
+  &[data-highlighted='true'] {
+    @apply bg-accent-soft shadow-[inset_2px_0_0_var(--accent)];
+  }
+}
+
+.h-code-block__line-number {
+  @apply me-4 inline-block w-(--code-block-gutter) text-end text-muted;
+}
+
+.h-code-block__token {
+  @apply text-(color:--shiki-light) [font-style:var(--shiki-light-font-style)] [font-weight:var(--shiki-light-font-weight)];
+  @apply dark:text-(color:--shiki-dark) dark:[font-style:var(--shiki-dark-font-style)] dark:[font-weight:var(--shiki-dark-font-weight)];
+}

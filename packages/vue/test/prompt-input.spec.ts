@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 
 import type {
@@ -273,9 +273,10 @@ describe('prompt-input', () => {
     expect(wrapper.find('textarea').attributes()).toMatchObject({
       'aria-label': 'Ask the assistant',
       maxlength: '200',
+      id: 'composer',
     })
 
-    expect(wrapper.attributes('id')).toBe('composer')
+    expect(wrapper.attributes('id')).toBeUndefined()
   })
 
   it('passes input attributes to the body slot as inputAttrs', () => {
@@ -322,5 +323,108 @@ describe('prompt-input', () => {
 
     await expectAccessible(wrapper)
     wrapper.unmount()
+  })
+
+  it('moves focus to the next remove button, else the previous, else the input, on remove', async () => {
+    const queue = [
+      { id: 'a', text: 'First' },
+      { id: 'b', text: 'Second' },
+    ]
+
+    const wrapper = mountInput({ status: 'streaming', queue }, document.body)
+    const removes = () => wrapper.findAll('[data-slot=prompt-input-queue-remove]')
+
+    const first = removes()[0]!.element as HTMLElement
+    first.focus()
+    await removes()[0]!.trigger('click')
+    await flushPromises()
+
+    expect(queueTexts(wrapper)).toEqual(['Second'])
+    expect(document.activeElement).toBe(removes()[0]!.element)
+
+    await removes()[0]!.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-slot=prompt-input-queue]').exists()).toBe(false)
+    expect(document.activeElement).toBe(wrapper.find('textarea').element)
+
+    wrapper.unmount()
+  })
+
+  it('focuses the previous remove button when the last row is removed', async () => {
+    const queue = [
+      { id: 'a', text: 'First' },
+      { id: 'b', text: 'Second' },
+    ]
+
+    const wrapper = mountInput({ status: 'streaming', queue }, document.body)
+    const removes = () => wrapper.findAll('[data-slot=prompt-input-queue-remove]')
+
+    await removes()[1]!.trigger('click')
+    await flushPromises()
+
+    expect(queueTexts(wrapper)).toEqual(['First'])
+    expect(document.activeElement).toBe(removes()[0]!.element)
+
+    wrapper.unmount()
+  })
+
+  it('leaves aria-describedby off the textarea unless given', () => {
+    expect(mountInput().find('textarea').attributes()).not.toHaveProperty('aria-describedby')
+
+    const wrapper = mount(PromptInput, { attrs: { 'aria-describedby': 'hint' } })
+    expect(wrapper.find('textarea').attributes('aria-describedby')).toBe('hint')
+  })
+
+  it('puts id on the textarea and drops the default name for a visible label', async () => {
+    const host = document.createElement('div')
+    host.innerHTML = '<label for="pi">Ask</label>'
+    document.body.append(host)
+
+    const wrapper = mount(PromptInput, { attrs: { id: 'pi' }, attachTo: host })
+    const textarea = wrapper.find('textarea')
+
+    expect(wrapper.attributes('id')).toBeUndefined()
+    expect(textarea.attributes('id')).toBe('pi')
+    expect(textarea.attributes('aria-label')).toBeUndefined()
+    await expectAccessible(host)
+
+    const labelled = mount(PromptInput, { attrs: { 'aria-labelledby': 'heading' } })
+    expect(labelled.find('textarea').attributes('aria-label')).toBeUndefined()
+    expect(mountInput().find('textarea').attributes('aria-label')).toBe('Message input')
+
+    wrapper.unmount()
+    host.remove()
+  })
+
+  it('announces a queued prompt', async () => {
+    const wrapper = mountInput({ modelValue: 'Next', status: 'streaming', queue: [] })
+    const live = () => wrapper.find('[aria-live=polite]').text()
+
+    expect(live()).toBe('')
+
+    await wrapper.find('[data-slot=prompt-input-send]').trigger('click')
+    expect(live()).toBe('Message queued')
+  })
+
+  it('announces a stopped response', async () => {
+    const wrapper = mountInput({ status: 'streaming' })
+    const live = () => wrapper.find('[aria-live=polite]').text()
+
+    expect(live()).toBe('')
+
+    await wrapper.find('[data-slot=prompt-input-send]').trigger('click')
+    expect(wrapper.emitted('stop')).toHaveLength(1)
+    expect(live()).toBe('Response stopped')
+  })
+
+  it('announces a failed response', async () => {
+    const wrapper = mountInput({ status: 'streaming' })
+    const live = () => wrapper.find('[aria-live=polite]').text()
+
+    expect(live()).toBe('')
+
+    await wrapper.setProps({ status: 'error' })
+    expect(live()).toBe('Response failed')
   })
 })

@@ -3,23 +3,32 @@
     :is="shadow ? ScrollShadow : Primitive"
     ref="root"
     v-bind="rootProps"
-    :class="ui.root()"
+    :role="isNamed ? 'region' : undefined"
+    :tabindex="hasTabStop ? 0 : undefined"
+    :class="ui.root({ class: rootOverflow })"
     data-slot="root"
     :data-orientation="orientation"
+    @focusin="onFocusin"
+    @focusout="onFocusout"
   >
-    <div
+    <component
+      :is="listAs"
       v-if="virtualizer"
+      ref="viewport"
       :class="ui.viewport()"
       data-slot="viewport"
       :style="virtualViewportStyle"
     >
-      <div
+      <component
+        :is="itemAs"
         v-for="virtualItem in virtualItems"
         :key="String(virtualItem.key)"
         :ref="measureElement"
         :class="ui.item()"
         :data-index="virtualItem.index"
         data-slot="item"
+        :aria-setsize="hasItemRole ? itemList.length : undefined"
+        :aria-posinset="hasItemRole ? virtualItem.index + 1 : undefined"
         :style="getVirtualItemStyle(virtualItem)"
       >
         <slot
@@ -27,11 +36,12 @@
           :item="itemList[virtualItem.index] as T"
           :virtual-item="virtualItem"
         />
-      </div>
-    </div>
-    <div v-else ref="viewport" :class="ui.viewport()" data-slot="viewport">
+      </component>
+    </component>
+    <component :is="listAs" v-else ref="viewport" :class="ui.viewport()" data-slot="viewport">
       <template v-if="props.items">
-        <div
+        <component
+          :is="itemAs"
           v-for="(item, index) in props.items"
           :key="String(getItemKey(index))"
           :class="ui.item()"
@@ -39,24 +49,34 @@
           data-slot="item"
         >
           <slot :index="index" :item="item" />
-        </div>
+        </component>
       </template>
       <slot v-else v-bind="emptySlotProps" />
-    </div>
+    </component>
   </component>
 </template>
 
 <script setup lang="ts" generic="T = unknown">
-import type { VirtualItem } from '@tanstack/vue-virtual'
-import { useVirtualizer } from '@tanstack/vue-virtual'
+import type { Range, VirtualItem } from '@tanstack/vue-virtual'
+import { defaultRangeExtractor, useVirtualizer } from '@tanstack/vue-virtual'
 import { defu } from 'defu'
 import { Primitive } from 'reka-ui'
 import type { ComponentPublicInstance, CSSProperties } from 'vue'
-import { computed, nextTick, onBeforeUnmount, useTemplateRef, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useAttrs,
+  useTemplateRef,
+  watch,
+} from 'vue'
 
 import { ScrollShadow } from '@/components/scroll-shadow'
 import { useComponentUI } from '@/composables/useComponentUI'
 import { useLocale } from '@/composables/useLocale'
+import { hasTabbableDescendant } from '@/utils/tabbable'
 
 import type {
   ScrollAreaEmits,
@@ -70,6 +90,8 @@ import theme from './theme'
 
 const props = withDefaults(defineProps<ScrollAreaProps<T>>(), {
   as: 'div',
+  listAs: 'div',
+  itemAs: 'div',
   orientation: 'vertical',
   items: undefined,
   virtualize: false,
@@ -78,6 +100,12 @@ const props = withDefaults(defineProps<ScrollAreaProps<T>>(), {
 
 const emit = defineEmits<ScrollAreaEmits>()
 defineSlots<ScrollAreaSlots<T>>()
+
+const attrs = useAttrs()
+
+const isNamed = computed(() => !!(attrs['aria-label'] || attrs['aria-labelledby']))
+
+const hasItemRole = computed(() => props.itemAs !== 'div')
 
 const DEFAULT_SHADOW_SIZE = 40
 
@@ -104,10 +132,7 @@ const isExternalScroll = computed(() => !!virtualizeOptions.value.getScrollEleme
 
 const ui = useComponentUI('scrollArea', {
   theme,
-  variantProps: () => ({
-    orientation: props.orientation,
-    externalScroll: isExternalScroll.value,
-  }),
+  variantProps: () => ({ orientation: props.orientation }),
   props,
   classSlot: 'root',
 })
@@ -125,6 +150,15 @@ const root = useTemplateRef<ComponentPublicInstance>('root')
 const getRootElement = () => root.value?.$el as HTMLElement | undefined
 
 const isHorizontal = computed(() => props.orientation === 'horizontal')
+
+const rootOverflow = computed(() => {
+  if (isExternalScroll.value) return 'overflow-visible'
+
+  return isHorizontal.value
+    ? 'overflow-x-auto overflow-y-hidden'
+    : 'overflow-x-hidden overflow-y-auto'
+})
+
 const itemList = computed(() => props.items ?? [])
 
 // Without items the slot is the content, rendered once; an empty item keeps the slot props in one shape
@@ -149,21 +183,51 @@ const getItemKey = (index: number) => {
 const lanes = computed(() => virtualizeOptions.value.lanes)
 const hasLanes = computed(() => lanes.value !== undefined && lanes.value > 1)
 
+const viewport = useTemplateRef<HTMLElement>('viewport')
+
+const focusedIndex = ref<number>()
+
+const getItemIndex = (target: EventTarget | null) => {
+  if (!(target instanceof Element)) return undefined
+
+  const item = target.closest('[data-slot="item"]')
+  if (!item || item.parentElement !== viewport.value) return undefined
+
+  return Number(item.getAttribute('data-index'))
+}
+
+const onFocusin = (event: FocusEvent) => {
+  focusedIndex.value = getItemIndex(event.target)
+}
+
+const onFocusout = (event: FocusEvent) => {
+  if (getItemIndex(event.relatedTarget) === undefined) focusedIndex.value = undefined
+}
+
 const virtualizer = props.virtualize
   ? useVirtualizer<Element, Element>(
       computed(() => {
-        const { estimateSize } = virtualizeOptions.value
+        const { estimateSize, rangeExtractor = defaultRangeExtractor } = virtualizeOptions.value
+        const focused = focusedIndex.value
+        const count = itemList.value.length
 
         // `getScrollElement` and `estimateSize` are wrapped below; `skipMeasurement` is ours, ignored by TanStack
         return {
           ...virtualizeOptions.value,
-          count: itemList.value.length,
+          count,
           horizontal: isHorizontal.value,
           isRtl: dir.value === 'rtl',
           getScrollElement,
           getItemKey,
           estimateSize: (index: number) =>
             typeof estimateSize === 'function' ? estimateSize(index) : estimateSize,
+          rangeExtractor: (range: Range) => {
+            const indexes = rangeExtractor(range)
+            if (focused === undefined || focused >= count || indexes.includes(focused))
+              return indexes
+
+            return [...indexes, focused].sort((a, b) => a - b)
+          },
         }
       }),
     )
@@ -253,6 +317,50 @@ onBeforeUnmount(() => {
   resizeObserver?.disconnect()
 })
 
+const hasTabStop = ref(false)
+
+const updateTabStop = () => {
+  const rootElement = getRootElement()
+  if (!rootElement || isExternalScroll.value) {
+    hasTabStop.value = false
+    return
+  }
+
+  const isOverflowing = isHorizontal.value
+    ? rootElement.scrollWidth > rootElement.clientWidth
+    : rootElement.scrollHeight > rootElement.clientHeight
+
+  hasTabStop.value = isOverflowing && !(viewport.value && hasTabbableDescendant(viewport.value))
+}
+
+let tabStopResizeObserver: ResizeObserver | undefined
+let tabStopMutationObserver: MutationObserver | undefined
+
+onMounted(() => {
+  const rootElement = getRootElement()
+  if (!rootElement || !viewport.value) return
+
+  updateTabStop()
+
+  tabStopResizeObserver = new ResizeObserver(updateTabStop)
+  tabStopResizeObserver.observe(rootElement)
+  tabStopResizeObserver.observe(viewport.value)
+
+  tabStopMutationObserver = new MutationObserver(updateTabStop)
+
+  tabStopMutationObserver.observe(viewport.value, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['disabled', 'tabindex', 'href', 'contenteditable', 'hidden', 'inert'],
+  })
+})
+
+onBeforeUnmount(() => {
+  tabStopResizeObserver?.disconnect()
+  tabStopMutationObserver?.disconnect()
+})
+
 watch(
   () => virtualizer?.value.isScrolling ?? false,
   (isScrolling) => emit('scroll', isScrolling),
@@ -276,8 +384,6 @@ const ALIGN_DELTAS = {
     return Math.min(item.end - view.end, item.start - view.start)
   },
 } satisfies Record<ScrollAlign, (item: Span, view: Span) => number>
-
-const viewport = useTemplateRef<HTMLElement>('viewport')
 
 // Right to left, a horizontal list grows leftwards: x is flipped so `start` still comes first
 const isFlipped = computed(() => isHorizontal.value && dir.value === 'rtl')

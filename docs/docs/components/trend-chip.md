@@ -63,14 +63,36 @@ reader users.
 
 ## Styling Reference
 
-| `ui` key    | `data-slot`            | Description                               |
-| ----------- | ---------------------- | ----------------------------------------- |
-| `base`      | `chip`                 | Root, with `data-trend`                   |
-| `label`     | `chip-label`           | Wrapper around prefix, value and suffix   |
-| `indicator` | `trend-chip-indicator` | Default arrow (12 / 14 / 16 px by size)   |
-| `prefix`    | `trend-chip-prefix`    | Text before the value                     |
-| `value`     | `trend-chip-value`     | The value, in tabular numerals            |
-| `suffix`    | `trend-chip-suffix`    | Text after the value, in the muted colour |
+| `ui` key    | `data-slot`            | Description                                |
+| ----------- | ---------------------- | ------------------------------------------ |
+| `base`      | `chip`                 | Root, with `data-trend`                    |
+| `label`     | `chip-label`           | Wrapper around prefix, value and suffix    |
+| `indicator` | `trend-chip-indicator` | Default arrow (12px, 14px or 16px by size) |
+| `prefix`    | `trend-chip-prefix`    | Text before the value                      |
+| `value`     | `trend-chip-value`     | The value, in tabular numerals             |
+| `suffix`    | `trend-chip-suffix`    | Text after the value, in the muted colour  |
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The TrendChip component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/trend-chip/trend-chip.css)):
+
+#### Element Classes
+
+- `.h-trend-chip__label` - The chip label, kept on one line
+- `.h-trend-chip__indicator` - The arrow, 12px
+- `.h-trend-chip__value` - The value, in tabular numerals
+- `.h-trend-chip__suffix` - The suffix, muted
+
+#### Size Classes
+
+- `.h-trend-chip__indicator--md` - 14px arrow
+- `.h-trend-chip__indicator--lg` - 16px arrow
+
+The default `sm` size adds no class.
+
+The root is a Chip, so it carries the `.h-chip` classes. With `unstyled`, the arrow still points down for a down trend.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API Reference
 

@@ -2,7 +2,7 @@
   <Primitive
     :as="as"
     data-slot="text-shimmer"
-    :class="ui.base()"
+    :class="ui.base({ class: 'relative' })"
     :style="{
       '--text-shimmer-duration': `${duration}s`,
       '--text-shimmer-spread': `${spread}ch`,
@@ -14,7 +14,7 @@
     <span
       aria-hidden="true"
       data-slot="text-shimmer-highlight"
-      :class="ui.highlight()"
+      :class="ui.highlight({ class: 'pointer-events-none absolute inset-0 select-none' })"
       :style="{ '--text-shimmer-mask': `-moz-element(#${textId})` }"
     >
       <slot>{{ text }}</slot>

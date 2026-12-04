@@ -5,15 +5,15 @@
       role="dialog"
       tabindex="-1"
       data-slot="map-popup"
-      :aria-label="label"
-      :class="ui.base()"
+      :aria-label="label ?? t('map.popup')"
+      :class="ui.base({ class: 'relative' })"
     >
       <ResolvedCloseButton
         v-if="closeButton"
         data-slot="map-popup-close"
         :close-button="closeButton"
         label-key="map.closePopup"
-        :class="ui.close()"
+        :class="ui.close({ class: 'absolute end-2 top-2 z-10' })"
         @click="close"
       />
       <slot :close="close" />
@@ -39,6 +39,7 @@ import type { MapOverlaySide } from '@/components/map-marker/MapMarker.types'
 import { injectMapContext } from '@/components/map/context'
 import { isSamePosition, toLngLat } from '@/components/map/position'
 import { useComponentUI } from '@/composables/useComponentUI'
+import { useLocale } from '@/composables/useLocale'
 
 import type { MapPopupEmits, MapPopupProps, MapPopupSlots } from './MapPopup.types'
 import theme from './theme'
@@ -61,6 +62,7 @@ const ANCHORS: Record<MapOverlaySide, PositionAnchor> = {
   right: 'left',
 }
 
+const { t } = useLocale()
 const context = injectMapContext('MapPopup')
 const cardRef = useTemplateRef<HTMLDivElement>('card')
 const target = shallowRef<HTMLElement>()
@@ -87,7 +89,10 @@ const onPointerDown = (event: PointerEvent) => {
 }
 
 const onKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'Escape') dismiss()
+  if (event.key !== 'Escape' || event.defaultPrevented) return
+
+  const focused = document.activeElement
+  if (cardRef.value?.contains(focused) || trigger?.value?.contains(focused)) dismiss()
 }
 
 let popup: Popup | undefined

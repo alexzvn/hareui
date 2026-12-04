@@ -7,10 +7,10 @@
       :aria-label="label"
       :aria-pressed="active === undefined ? undefined : active"
       :data-active="active || undefined"
-      :disabled="disabled"
+      :aria-disabled="disabled || pending ? 'true' : undefined"
       :pending="pending"
       :class="ui.button({ class: controls.ui()?.button })"
-      @click="emit('click', $event)"
+      @click="!disabled && emit('click', $event)"
     >
       <slot>
         <IconRenderer v-if="icon" :icon="icon" :class="ui.icon({ class: controls.ui()?.icon })" />

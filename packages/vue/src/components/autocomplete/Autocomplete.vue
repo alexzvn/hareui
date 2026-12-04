@@ -84,6 +84,7 @@
             data-slot="autocomplete-clear-button"
             :aria-hidden="isPlaceholder ? 'true' : undefined"
             :data-empty="isPlaceholder ? 'true' : undefined"
+            :inert="isPlaceholder || undefined"
             :disabled="disabled"
             :class="ui.clearButton({ class: isPlaceholder && 'pointer-events-none' })"
             @click="clear"
@@ -123,7 +124,6 @@
             :data-pressed="isOpen ? 'true' : undefined"
             @keydown="onButtonKeydown"
           >
-            <!-- HeroUI clones the custom indicator element itself (no wrapper) -->
             <Primitive
               v-if="slots.indicator"
               as-child

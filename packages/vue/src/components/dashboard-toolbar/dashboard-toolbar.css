@@ -1,0 +1,12 @@
+.h-dashboard-toolbar {
+  @apply flex min-h-[49px] shrink-0 items-center justify-between gap-2 overflow-x-auto overscroll-x-contain border-b border-border bg-background px-4 py-2 [scrollbar-width:none];
+}
+
+.h-dashboard-toolbar::-webkit-scrollbar {
+  @apply hidden;
+}
+
+.h-dashboard-toolbar__left,
+.h-dashboard-toolbar__right {
+  @apply flex shrink-0 items-center gap-2;
+}

@@ -1,38 +1,6 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 
-const NATIVE_FOCUSABLE =
-  'a[href], area[href], button, input, select, textarea, iframe, summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"])'
-
-const isVisible = (el: HTMLElement, container: HTMLElement) => {
-  for (
-    let node: HTMLElement | null = el;
-    node && node !== container.parentElement;
-    node = node.parentElement
-  ) {
-    if (node.hidden || node.hasAttribute('inert')) return false
-    const style = getComputedStyle(node)
-    if (style.display === 'none' || style.visibility === 'hidden') return false
-  }
-
-  return true
-}
-
-/**
- * Elements a Tab press may land on, in DOM order. Only elements that are tabbable by markup count: a native control
- * or an explicit `tabindex >= 0`. Chrome's keyboard-focusable scrollers (an overflowing `modal-body` / `drawer-body`)
- * are left out, as in React Aria's FocusScope tree walker.
- */
-const getTabbables = (container: HTMLElement): HTMLElement[] => {
-  return [...container.querySelectorAll<HTMLElement>(`${NATIVE_FOCUSABLE}, [tabindex]`)].filter(
-    (el) => {
-      if (el.tabIndex < 0 || (el as HTMLButtonElement).disabled) return false
-      if (el instanceof HTMLInputElement && el.type === 'hidden') return false
-      if (!el.hasAttribute('tabindex') && !el.matches(NATIVE_FOCUSABLE)) return false
-
-      return isVisible(el, container)
-    },
-  )
-}
+import { getTabbables } from '@/utils/tabbable'
 
 type TabMove = { active: HTMLElement; container: HTMLElement; isBackward: boolean }
 

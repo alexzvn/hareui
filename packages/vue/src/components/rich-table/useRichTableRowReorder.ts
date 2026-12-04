@@ -1,8 +1,8 @@
 import type { Row, Table } from '@tanstack/vue-table'
 import type { ComputedRef } from 'vue'
-import { computed, nextTick } from 'vue'
+import { computed } from 'vue'
 
-import type { DropTarget } from '@/composables/useDragAndDrop'
+import type { DropTarget } from '@/composables/dragAndDrop.types'
 import { useDragAndDrop } from '@/composables/useDragAndDrop'
 import { useLocale } from '@/composables/useLocale'
 
@@ -17,6 +17,8 @@ export const DRAG_COLUMN_WIDTH = 32
 
 // Holds the row id on each reorderable row; distinct from the column drag's attribute, as both share the table.
 const ROW_KEY_ATTRIBUTE = 'data-reorder-row'
+
+const FOCUS_FRAMES = 10
 
 type UseRichTableRowReorderOptions<T extends RichTableData> = {
   table: Table<T>
@@ -116,25 +118,37 @@ export const useRichTableRowReorder = <T extends RichTableData>(
     const movedRows = keys.flatMap((key) => rowsById.get(key) ?? [])
     const orderedRows = [...keptRows.slice(0, insertAt), ...movedRows, ...keptRows.slice(insertAt)]
 
-    // The new order moves the focused handle's row in the DOM, which drops the focus: put it back
-    const focused = document.activeElement
-    const root = options.getRootElement()
-    const focusedKey = root?.contains(focused)
-      ? focused?.closest(`[${ROW_KEY_ATTRIBUTE}]`)?.getAttribute(ROW_KEY_ATTRIBUTE)
-      : undefined
-
     options.onReorder({ keys, target, data: orderedRows.map((row) => row.original) })
-    if (!focusedKey) return
+  }
 
-    void nextTick(() => {
-      const rows = options.getRootElement()?.querySelectorAll(`[${ROW_KEY_ATTRIBUTE}]`) ?? []
-      const row = [...rows].find(
-        (element) => element.getAttribute(ROW_KEY_ATTRIBUTE) === focusedKey,
-      )
+  const findHandle = (key: string) => {
+    const rows = options.getRootElement()?.querySelectorAll(`[${ROW_KEY_ATTRIBUTE}]`) ?? []
+    const row = [...rows].find((element) => element.getAttribute(ROW_KEY_ATTRIBUTE) === key)
 
-      const handle = row?.querySelector<HTMLElement>('[data-slot=rich-table-drag-handle]')
-      if (handle && document.activeElement !== handle) handle.focus()
-    })
+    return row?.querySelector<HTMLElement>('[data-slot=rich-table-drag-handle]')
+  }
+
+  const revealRow = (key: string) => {
+    if (options.scrollToRow) return options.scrollToRow(key)
+
+    findHandle(key)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }
+
+  const focusItem = (key: string) => {
+    revealRow(key)
+
+    let framesLeft = FOCUS_FRAMES
+    const attempt = () => {
+      const handle = findHandle(key)
+      if (handle) {
+        if (document.activeElement !== handle) handle.focus()
+        return
+      }
+
+      if (framesLeft-- > 0) requestAnimationFrame(attempt)
+    }
+
+    attempt()
   }
 
   const drag = useDragAndDrop({
@@ -145,6 +159,7 @@ export const useRichTableRowReorder = <T extends RichTableData>(
     getLabel,
     scrollTo: options.scrollToRow,
     onDrop,
+    focusItem,
   })
 
   /** The drag attributes of a body row: its key, and whether it is dragged or the drop target. */
@@ -160,6 +175,9 @@ export const useRichTableRowReorder = <T extends RichTableData>(
 
   return {
     isLocked,
+    handleDescription: computed(() =>
+      t(isLocked.value ? 'richTable.reorderLocked' : 'dragAndDrop.instructions'),
+    ),
     getRowLabel,
     getRowAttributes,
     onHandlePointerDown: drag.onPointerDown,

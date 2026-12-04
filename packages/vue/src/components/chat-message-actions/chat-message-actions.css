@@ -1,0 +1,11 @@
+.h-chat-message-actions {
+  @apply flex items-start;
+
+  .h-chat-message-actions__action {
+    @apply text-muted aria-pressed:text-foreground;
+  }
+}
+
+.h-chat-message-actions__icon {
+  @apply size-4 text-[length:--spacing(4)];
+}

@@ -1,0 +1,438 @@
+.h-navigation-menu {
+  @apply flex;
+
+  & > div {
+    @apply min-w-0;
+  }
+}
+
+.h-navigation-menu--horizontal {
+  @apply items-center justify-between gap-1.5;
+}
+
+.h-navigation-menu--vertical {
+  @apply flex-col;
+}
+
+.h-navigation-menu__list {
+  @apply isolate min-w-0;
+}
+
+:where(.h-navigation-menu--horizontal) .h-navigation-menu__list {
+  @apply flex items-center gap-1;
+}
+
+:where(.h-navigation-menu--vertical) .h-navigation-menu__list {
+  @apply flex flex-col gap-0.5;
+}
+
+.h-navigation-menu__label {
+  @apply flex w-full items-center gap-1.5 px-2 py-1.5 text-xs font-medium text-muted select-none;
+}
+
+:where(.h-navigation-menu--vertical) .h-navigation-menu__label {
+  @apply mb-0.5;
+}
+
+.h-navigation-menu__item {
+  @apply min-w-0;
+}
+
+.h-navigation-menu__link {
+  @apply relative flex w-full min-w-0 items-center text-start text-sm text-muted no-highlight outline-none cursor-(--cursor-interactive);
+}
+
+:where(.h-navigation-menu--horizontal) .h-navigation-menu__link {
+  @apply gap-2 rounded-lg px-3 py-1.5;
+}
+
+:where(.h-navigation-menu--vertical) .h-navigation-menu__link {
+  @apply min-h-9 gap-3 rounded-2xl px-2 py-1.5;
+}
+
+:where(.h-navigation-menu--vertical:not(.h-navigation-menu--link)) .h-navigation-menu__link {
+  @apply text-foreground;
+}
+
+.h-navigation-menu__link:not(.h-navigation-menu__link--active, .h-navigation-menu__link--disabled) {
+  @apply [@media(hover:hover)]:hover:text-foreground;
+}
+
+:where(.h-navigation-menu--horizontal)
+  .h-navigation-menu__link:not(
+    .h-navigation-menu__link--active,
+    .h-navigation-menu__link--disabled
+  ) {
+  @apply data-[state=open]:text-foreground;
+}
+
+:where(.h-navigation-menu:not(.h-navigation-menu--link))
+  .h-navigation-menu__link:not(
+    .h-navigation-menu__link--active,
+    .h-navigation-menu__link--disabled
+  ) {
+  @apply [@media(hover:hover)]:hover:bg-default;
+}
+
+:where(.h-navigation-menu--horizontal:not(.h-navigation-menu--link))
+  .h-navigation-menu__link:not(.h-navigation-menu__link--disabled) {
+  @apply data-[state=open]:bg-default;
+}
+
+@media (hover: hover) {
+  :where(.h-navigation-menu__link-row:hover)
+    .h-navigation-menu__link:not(
+      .h-navigation-menu__link--active,
+      .h-navigation-menu__link--disabled
+    ) {
+    @apply text-foreground;
+  }
+
+  :where(.h-navigation-menu:not(.h-navigation-menu--link) .h-navigation-menu__link-row:hover)
+    .h-navigation-menu__link:not(
+      .h-navigation-menu__link--active,
+      .h-navigation-menu__link--disabled
+    ) {
+    @apply bg-default;
+  }
+}
+
+:where(.h-navigation-menu__link-row:has(> .h-navigation-menu__link-actions [aria-expanded='true']))
+  .h-navigation-menu__link:not(
+    .h-navigation-menu__link--active,
+    .h-navigation-menu__link--disabled
+  ) {
+  @apply text-foreground;
+}
+
+:where(
+    .h-navigation-menu:not(.h-navigation-menu--link)
+      .h-navigation-menu__link-row:has(> .h-navigation-menu__link-actions [aria-expanded='true'])
+  )
+  .h-navigation-menu__link:not(
+    .h-navigation-menu__link--active,
+    .h-navigation-menu__link--disabled
+  ) {
+  @apply bg-default;
+}
+
+:where(.h-navigation-menu__link-row:has(> .h-navigation-menu__link-actions:not(:empty)))
+  .h-navigation-menu__link {
+  @apply pe-[var(--navigation-menu-actions-inset,2.75rem)];
+}
+
+.h-navigation-menu__link--active {
+  @apply text-foreground;
+}
+
+:where(.h-navigation-menu--vertical) .h-navigation-menu__link--active {
+  @apply font-medium;
+}
+
+:where(.h-navigation-menu:not(.h-navigation-menu--link)) .h-navigation-menu__link--active {
+  @apply bg-default;
+}
+
+:where(.h-navigation-menu--accent) .h-navigation-menu__link--active {
+  @apply text-accent;
+}
+
+:where(.h-navigation-menu--success) .h-navigation-menu__link--active {
+  @apply text-success;
+}
+
+:where(.h-navigation-menu--warning) .h-navigation-menu__link--active {
+  @apply text-warning;
+}
+
+:where(.h-navigation-menu--danger) .h-navigation-menu__link--active {
+  @apply text-danger;
+}
+
+.h-navigation-menu__link--disabled {
+  @apply status-disabled;
+}
+
+:where(.h-navigation-menu--horizontal.h-navigation-menu--highlight) .h-navigation-menu__link {
+  @apply after:absolute after:inset-x-3 after:-bottom-1 after:block after:h-px after:rounded-full;
+}
+
+:where(.h-navigation-menu--vertical.h-navigation-menu--highlight .h-navigation-menu__child-list)
+  .h-navigation-menu__link {
+  @apply after:absolute after:inset-y-0 after:-start-2 after:block after:w-px after:rounded-full;
+}
+
+:where(.h-navigation-menu--highlight) .h-navigation-menu__link--active {
+  @apply after:bg-foreground;
+}
+
+:where(.h-navigation-menu--highlight.h-navigation-menu--highlight-accent)
+  .h-navigation-menu__link--active {
+  @apply after:bg-accent;
+}
+
+:where(.h-navigation-menu--highlight.h-navigation-menu--highlight-success)
+  .h-navigation-menu__link--active {
+  @apply after:bg-success;
+}
+
+:where(.h-navigation-menu--highlight.h-navigation-menu--highlight-warning)
+  .h-navigation-menu__link--active {
+  @apply after:bg-warning;
+}
+
+:where(.h-navigation-menu--highlight.h-navigation-menu--highlight-danger)
+  .h-navigation-menu__link--active {
+  @apply after:bg-danger;
+}
+
+.h-navigation-menu__link-leading-icon {
+  @apply size-4 shrink-0;
+}
+
+:where(.h-navigation-menu--horizontal) .h-navigation-menu__link-leading-icon {
+  @apply size-5;
+}
+
+:where(.h-navigation-menu--vertical) .h-navigation-menu__link-leading-icon {
+  @apply mx-0.5 text-muted;
+}
+
+.h-navigation-menu__link-leading-icon--active {
+  @apply text-foreground;
+}
+
+:where(.h-navigation-menu--accent) .h-navigation-menu__link-leading-icon--active {
+  @apply text-accent;
+}
+
+:where(.h-navigation-menu--success) .h-navigation-menu__link-leading-icon--active {
+  @apply text-success;
+}
+
+:where(.h-navigation-menu--warning) .h-navigation-menu__link-leading-icon--active {
+  @apply text-warning;
+}
+
+:where(.h-navigation-menu--danger) .h-navigation-menu__link-leading-icon--active {
+  @apply text-danger;
+}
+
+.h-navigation-menu .h-navigation-menu__link-leading-avatar {
+  @apply size-5 shrink-0 rounded-full;
+}
+
+.h-navigation-menu__link-label {
+  @apply min-w-0 flex-1 truncate text-start;
+}
+
+.h-navigation-menu__link-label-external-icon,
+.h-navigation-menu__child-link-label-external-icon {
+  @apply ms-1 inline-block size-3 align-top text-muted;
+}
+
+.h-navigation-menu__link-trailing {
+  @apply ms-auto inline-flex shrink-0 items-center gap-1.5;
+}
+
+.h-navigation-menu .h-navigation-menu__link-trailing-badge {
+  @apply shrink-0 text-muted tabular-nums;
+}
+
+.h-navigation-menu .h-navigation-menu__link-trailing-kbd {
+  @apply shrink-0;
+}
+
+.h-navigation-menu__link-trailing-icon {
+  @apply size-3.5 shrink-0 text-muted transition-[rotate] duration-150 ease-[ease] motion-reduce:transition-none;
+}
+
+:where(
+    .h-navigation-menu--horizontal
+      :is(.h-navigation-menu__link, .h-navigation-menu__link-trailing)[data-state='open']
+  )
+  .h-navigation-menu__link-trailing-icon {
+  @apply rotate-180;
+}
+
+:where(.h-navigation-menu--vertical) .h-navigation-menu__link-trailing-icon {
+  @apply mx-0.75;
+}
+
+:where(
+    .h-navigation-menu--vertical
+      :is(.h-navigation-menu__link, .h-navigation-menu__link-trailing)[data-state='open']
+  )
+  .h-navigation-menu__link-trailing-icon {
+  @apply rotate-90;
+}
+
+:where(.h-navigation-menu--collapsed) .h-navigation-menu__link {
+  @apply min-w-9;
+}
+
+:where(.h-navigation-menu--collapsed)
+  :is(
+    .h-navigation-menu__label,
+    .h-navigation-menu__link-label,
+    .h-navigation-menu__link-trailing
+  ) {
+  @apply hidden;
+}
+
+.h-navigation-menu__link-row {
+  @apply relative;
+}
+
+.h-navigation-menu__link-actions {
+  @apply absolute inset-y-0 end-2 z-1 flex items-center gap-1 opacity-0 transition-opacity duration-150 ease-out motion-reduce:transition-none;
+  @apply has-aria-expanded:opacity-100 [@media(hover:none)]:opacity-100 in-[[role=dialog]]:opacity-100;
+
+  :where(.h-navigation-menu__link-row:has(:focus-visible)) > &,
+  :where(.h-navigation-menu__link-row[data-active]) > & {
+    @apply opacity-100;
+  }
+
+  @media (hover: hover) {
+    :where(.h-navigation-menu__link-row:hover) > & {
+      @apply opacity-100;
+    }
+  }
+}
+
+.h-navigation-menu__link-action {
+  @apply relative flex size-6 shrink-0 items-center justify-center rounded-lg p-1 text-default-foreground outline-none no-highlight cursor-(--cursor-interactive);
+  @apply [transition:transform_250ms_var(--ease-smooth),background-color_100ms_var(--ease-out),box-shadow_100ms_var(--ease-out)] motion-reduce:transition-none;
+  @apply [@media(hover:hover)]:hover:bg-default-hover aria-expanded:bg-default-hover active:[transform:scale(0.98)];
+
+  & svg {
+    @apply pointer-events-none size-4 shrink-0;
+  }
+}
+
+.h-navigation-menu__link-actions-menu {
+  @apply w-44;
+}
+
+.h-navigation-menu__link-actions-item-icon {
+  @apply size-4 shrink-0 text-muted;
+}
+
+.h-navigation-menu__link-actions-item-icon--danger {
+  @apply text-danger;
+}
+
+.h-navigation-menu__child-list {
+  @apply isolate;
+}
+
+:where(.h-navigation-menu--horizontal) .h-navigation-menu__child-list {
+  @apply grid grid-cols-2 gap-1 p-1.5;
+}
+
+:where(.h-navigation-menu--horizontal.h-navigation-menu--content-vertical)
+  .h-navigation-menu__child-list {
+  @apply grid-cols-none gap-0.5;
+}
+
+:where(.h-navigation-menu--vertical:not(.h-navigation-menu--collapsed))
+  .h-navigation-menu__child-list {
+  @apply relative flex flex-col gap-0 ps-4 pt-0.5;
+  @apply before:pointer-events-none before:absolute before:top-px before:-bottom-px before:start-2 before:w-px before:bg-foreground/10 before:content-[""];
+}
+
+.h-navigation-menu__child-list--collapsed {
+  @apply flex flex-col gap-0.5 p-1.5;
+}
+
+.h-navigation-menu__child-label {
+  @apply px-2 py-1.5 text-xs font-medium text-muted;
+}
+
+.h-navigation-menu__child-link {
+  @apply relative flex size-full items-start gap-3 rounded-xl px-2.5 py-2 text-start text-sm text-foreground no-highlight outline-none cursor-(--cursor-interactive);
+  @apply [@media(hover:hover)]:hover:bg-default;
+}
+
+.h-navigation-menu__child-link--collapsed {
+  @apply min-h-9 items-center rounded-2xl px-2 py-1.5;
+}
+
+.h-navigation-menu__child-link--active {
+  @apply bg-default text-foreground;
+}
+
+.h-navigation-menu__child-link-wrapper {
+  @apply min-w-0;
+}
+
+.h-navigation-menu__child-link-icon {
+  @apply size-4 shrink-0 text-muted;
+}
+
+.h-navigation-menu__child-link-icon--collapsed {
+  @apply mx-0.5;
+}
+
+.h-navigation-menu__child-link-icon--active {
+  @apply text-foreground;
+}
+
+.h-navigation-menu__child-link-label {
+  @apply truncate;
+}
+
+:where(.h-navigation-menu--horizontal) .h-navigation-menu__child-link-label {
+  @apply font-medium;
+}
+
+.h-navigation-menu__child-link-description {
+  @apply text-xs text-muted;
+}
+
+.h-navigation-menu__separator {
+  @apply my-3 h-px shrink-0 bg-separator;
+}
+
+:where(.h-navigation-menu:not(.h-navigation-menu--content-vertical))
+  .h-navigation-menu__viewport-wrapper {
+  @apply justify-center;
+}
+
+.h-navigation-menu__viewport {
+  @apply z-1 mt-1.5 origin-[top_center] rounded-[min(32px,var(--radius-3xl))] bg-overlay text-overlay-foreground shadow-overlay;
+  @apply transition-[width,height,left,right] duration-200 ease-[ease] motion-reduce:transition-none;
+  @apply data-[state=open]:animate-in data-[state=open]:animation-duration-150 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90 data-[state=open]:slide-in-from-top-1;
+  @apply data-[state=closed]:animate-out data-[state=closed]:animation-duration-100 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95;
+}
+
+:where(.h-navigation-menu--horizontal) .h-navigation-menu__content {
+  @apply max-h-[70vh] w-full overflow-y-auto;
+}
+
+:where(.h-navigation-menu--horizontal:not(.h-navigation-menu--content-vertical))
+  .h-navigation-menu__content {
+  @apply duration-200 ease-[ease];
+  @apply data-[motion=from-start]:animate-in data-[motion=from-start]:fade-in-0 data-[motion=from-start]:slide-in-from-left-8;
+  @apply data-[motion=from-end]:animate-in data-[motion=from-end]:fade-in-0 data-[motion=from-end]:slide-in-from-right-8;
+  @apply data-[motion=to-start]:animate-out data-[motion=to-start]:fade-out-0 data-[motion=to-start]:slide-out-to-left-8;
+  @apply data-[motion=to-end]:animate-out data-[motion=to-end]:fade-out-0 data-[motion=to-end]:slide-out-to-right-8;
+}
+
+:where(.h-navigation-menu--horizontal.h-navigation-menu--content-vertical)
+  .h-navigation-menu__content {
+  @apply sm:w-60;
+}
+
+.h-navigation-menu__content--collapsed {
+  @apply min-w-44;
+}
+
+.h-navigation-menu__indicator {
+  @apply z-2 flex h-2.5 items-end justify-center overflow-hidden transition-[translate,width] duration-200 ease-[ease] motion-reduce:transition-none;
+  @apply data-[state=hidden]:animate-out data-[state=hidden]:fade-out-0 data-[state=hidden]:fill-mode-forwards data-[state=visible]:animate-in data-[state=visible]:fade-in-0;
+}
+
+.h-navigation-menu__arrow {
+  @apply relative top-[50%] z-1 size-2.5 rotate-45 rounded-xs bg-overlay;
+}

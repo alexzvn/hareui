@@ -1,0 +1,86 @@
+.h-map {
+  @apply bg-default;
+  --map-marker-color: var(--accent);
+  --map-marker-ring-color: var(--surface);
+  --map-route-color: var(--accent);
+  --map-route-width: 4;
+  --map-route-opacity: 0.9;
+  --map-arc-color: var(--accent);
+  --map-arc-width: 2;
+  --map-arc-opacity: 0.85;
+  --map-polygon-color: var(--accent);
+  --map-polygon-opacity: 0.18;
+  --map-polygon-width: 2;
+  --map-point-color: var(--accent);
+  --map-point-ring-color: var(--surface);
+  --map-cluster-small: var(--success);
+  --map-cluster-medium: var(--warning);
+  --map-cluster-large: var(--danger);
+  --map-cluster-text-color: var(--snow);
+  --map-heatmap-low: var(--accent);
+  --map-heatmap-medium: var(--warning);
+  --map-heatmap-high: var(--danger);
+}
+
+.h-map__canvas {
+  & .maplibregl-canvas {
+    @apply outline-none;
+  }
+
+  & .maplibregl-marker {
+    @apply transition-opacity duration-200;
+  }
+
+  & .maplibregl-ctrl-attrib {
+    @apply relative m-2 rounded-full bg-surface/85 px-2 text-[11px]/5 text-muted shadow-surface backdrop-blur-sm;
+  }
+
+  & .maplibregl-ctrl-attrib.maplibregl-compact {
+    @apply min-h-5 py-0 pr-5 pl-0;
+  }
+
+  & .maplibregl-ctrl-attrib.maplibregl-compact.maplibregl-compact-show {
+    @apply pr-6 pl-2;
+  }
+
+  & .maplibregl-ctrl-attrib a {
+    @apply text-foreground/80 no-underline;
+
+    &:hover {
+      @apply underline;
+    }
+  }
+
+  & .maplibregl-ctrl-attrib-button {
+    @apply absolute top-0 right-0 size-5 cursor-pointer list-none rounded-full outline-none;
+
+    &::-webkit-details-marker {
+      @apply hidden;
+    }
+
+    &::before {
+      @apply absolute inset-0.5 flex items-center justify-center rounded-full bg-default font-serif text-[11px] font-semibold text-default-foreground;
+      content: 'i';
+    }
+  }
+
+  & .maplibregl-boxzoom {
+    @apply border-2 border-dotted border-accent bg-accent/15;
+  }
+
+  & .maplibregl-cooperative-gesture-screen {
+    @apply flex items-center justify-center bg-black/40 p-4 text-center text-lg text-white transition-opacity delay-1000 duration-1000;
+  }
+
+  & .maplibregl-cooperative-gesture-screen.maplibregl-show {
+    @apply delay-0 duration-50;
+  }
+}
+
+.h-map__loader {
+  @apply bg-overlay/50 backdrop-blur-xs;
+}
+
+.h-map__loader .h-map__loader-spinner {
+  @apply text-muted;
+}

@@ -1,0 +1,16 @@
+.h-text-shimmer {
+  @apply inline-block w-fit;
+}
+
+.h-text-shimmer__text {
+  @apply [display:inherit] [gap:inherit] [align-items:inherit] text-current/45 motion-reduce:text-current;
+}
+
+.h-text-shimmer__highlight {
+  @apply overflow-clip [contain:strict] motion-reduce:hidden;
+  @apply [display:inherit] [gap:inherit] [align-items:inherit] [-webkit-text-fill-color:transparent];
+  @apply supports-[-webkit-mask-clip:text]:[mask-image:linear-gradient(#fff,#fff)] supports-[-webkit-mask-clip:text]:[-webkit-mask-clip:text] supports-[-webkit-mask-clip:text]:[mask-clip:text];
+  @apply supports-[mask-image:-moz-element(#a)]:[mask-image:var(--text-shimmer-mask)];
+  @apply after:pointer-events-none after:absolute after:inset-0 after:content-[''] after:will-change-transform after:animate-text-shimmer rtl:after:[animation-direction:reverse];
+  @apply after:[background-image:linear-gradient(90deg,transparent_calc(50%_-_var(--text-shimmer-spread)),currentColor_50%,transparent_calc(50%_+_var(--text-shimmer-spread)))];
+}

@@ -173,6 +173,51 @@ The `progress` field of an item fills part of the line after it, from `0` to `1`
 
 <ComponentPreview name="stepper/tracking" />
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The Stepper component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/stepper/stepper.css)):
+
+#### Base Classes
+
+- `.h-stepper` - The root, which sets the [CSS variables](#css-variables)
+
+#### Element Classes
+
+- `.h-stepper__header` - The list of steps
+- `.h-stepper__item` - One step
+- `.h-stepper__trigger` - The button of a step
+- `.h-stepper__indicator` - The step circle, styled by its `data-state`
+- `.h-stepper__check` - The check mark of a completed step
+- `.h-stepper__separator` - The line between two steps
+- `.h-stepper__separator-fill` - The completed part of that line
+- `.h-stepper__wrapper` - Holds the title and description
+- `.h-stepper__title` - The step title
+- `.h-stepper__description` - The step description
+- `.h-stepper__content` - The content of the current step
+
+#### Orientation Classes
+
+- `.h-stepper--horizontal` - Steps in a row, the content below
+- `.h-stepper--vertical` - Steps in a column, the content beside them
+
+#### Size Classes
+
+- `.h-stepper--sm` - 22px circles
+- `.h-stepper--lg` - 36px circles
+
+#### Color Classes
+
+- `.h-stepper--default` - Foreground
+- `.h-stepper--success` - Success
+- `.h-stepper--warning` - Warning
+- `.h-stepper--danger` - Danger
+
+The `md` size and the `accent` color add no class. The color classes only set the variables, so a variable you set through `class` wins over them.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### Props

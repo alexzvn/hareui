@@ -60,8 +60,6 @@ const ui = useComponentUI('cellSlider', {
   props,
 })
 
-// Always horizontal: the row is the track, so a press anywhere on it moves the value. The root's `data-slot`
-// replaces Slider's, so the theme repeats the Slider rule that keys off `[data-slot=slider]`.
 // No comment above `<Slider>` in the template: in dev it would make the root a fragment and stop attribute fallthrough.
 
 // Uncontrolled state lives here; Slider sees a controlled value (`undefined` until there is one, so it falls back to `min`)

@@ -63,7 +63,7 @@ the loop shows no gap.
 
 ### Speed and Spacing
 
-One loop takes 20 s and items sit 64 px apart. Change them with these CSS variables on the root, through `class` or
+One loop takes 20 s and items sit 64px apart. Change them with these CSS variables on the root, through `class` or
 `ui.root`:
 
 - `--marquee-duration`: the time of one loop
@@ -77,6 +77,33 @@ One loop takes 20 s and items sit 64 px apart. Change them with these CSS variab
 - Links and buttons in those copies are skipped by the Tab key, so keyboard users reach each one once.
 - When reduced motion is requested, by the system setting or a `data-reduce-motion="true"` ancestor, the content
   holds still.
+
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The Marquee component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/marquee/marquee.css)):
+
+#### Base Classes
+
+- `.h-marquee` - Flex row of copies with the `--marquee-gap` and `--marquee-duration` variables
+
+#### Element Classes
+
+- `.h-marquee__content` - One copy of the default slot
+
+#### Orientation Classes
+
+- `.h-marquee--horizontal` - Slides along the inline axis
+- `.h-marquee--vertical` - Slides along the block axis
+
+#### Modifier Classes
+
+- `.h-marquee--pause-on-hover` - Holds the copies still while hovered
+- `.h-marquee--reverse` - Slides the other way
+- `.h-marquee--overlay` - Fades both ends into the background
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API Reference
 

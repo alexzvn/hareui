@@ -7,11 +7,13 @@ import CodeBlock from '@/components/code-block/CodeBlock.vue'
 import type { MarkdownComponents, MarkdownTag } from './Markdown.types'
 import { decodeEntities, toSafeUrl } from './sanitize'
 
-/** What every block renders with: the resolved classes of each tag and the components that replace tags. */
 export type RenderContext = {
   classes: Partial<Record<MarkdownTag | 'tableWrapper', string>>
   components: MarkdownComponents
+  headingOffset: number
 }
+
+type BlockContext = RenderContext & { nextId: () => string }
 
 const isSameRecord = (record: Record<string, unknown>, other: Record<string, unknown>) => {
   const keys = Object.keys(record)
@@ -21,23 +23,23 @@ const isSameRecord = (record: Record<string, unknown>, other: Record<string, unk
   )
 }
 
-/** Whether two contexts render alike: the same class for every tag and the same override components. */
 export const isSameContext = (context: RenderContext, other: RenderContext) =>
-  isSameRecord(context.classes, other.classes) && isSameRecord(context.components, other.components)
+  context.headingOffset === other.headingOffset &&
+  isSameRecord(context.classes, other.classes) &&
+  isSameRecord(context.components, other.components)
 
 type Children = () => VNodeArrayChildren
 
 type ElementOptions = {
   tag: MarkdownTag
+  element?: string
   attrs?: Record<string, unknown>
   children?: Children
 }
 
-type Renderer<T extends Token = Token> = (context: RenderContext, token: T) => VNodeChild
+type Renderer<T extends Token = Token> = (context: BlockContext, token: T) => VNodeChild
 
 type Renderers = { [Type in MarkedToken['type']]: Renderer<Extract<MarkedToken, { type: Type }>> }
-
-const HEADINGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const
 
 // A fence's info string: the language, then the rest (`ts title="app.ts"` → `ts`, `title="app.ts"`).
 const INFO_STRING = /^(\S*)\s*([\s\S]*)$/
@@ -45,20 +47,69 @@ const INFO_STRING = /^(\S*)\s*([\s\S]*)$/
 const FINAL_NEWLINE = /\n$/
 
 // An override gets the attributes as props and the content as its default slot, without the theme classes.
-const createElement = (context: RenderContext, { tag, attrs = {}, children }: ElementOptions) => {
+const createElement = (
+  context: BlockContext,
+  { tag, element = tag, attrs = {}, children }: ElementOptions,
+) => {
   const override = context.components[tag]
   if (override) return h(override, attrs, children && { default: children })
 
-  return h(tag, { ...attrs, class: context.classes[tag] || undefined }, children?.())
+  return h(element, { ...attrs, class: context.classes[tag] || undefined }, children?.())
 }
 
-const renderTokens = (context: RenderContext, tokens: Token[]): VNodeArrayChildren =>
+const renderTokens = (context: BlockContext, tokens: Token[]): VNodeArrayChildren =>
   tokens.map((token) => renderToken(context, token))
 
 const childrenOf =
-  (context: RenderContext, tokens: Token[]): Children =>
+  (context: BlockContext, tokens: Token[]): Children =>
   () =>
     renderTokens(context, tokens)
+
+const renderCheckbox = (
+  context: BlockContext,
+  { token, labelledBy }: { token: Tokens.Checkbox; labelledBy?: string },
+) =>
+  createElement(context, {
+    tag: 'input',
+    attrs: {
+      type: 'checkbox',
+      checked: token.checked,
+      disabled: true,
+      'aria-labelledby': labelledBy,
+    },
+  })
+
+const renderInline = (context: BlockContext, tokens: Token[]): VNodeArrayChildren => {
+  const [first, ...rest] = tokens
+  if (first?.type !== 'checkbox') return renderTokens(context, tokens)
+
+  const id = context.nextId()
+
+  return [
+    renderCheckbox(context, { token: first as Tokens.Checkbox, labelledBy: id }),
+    h('span', { id }, renderTokens(context, rest)),
+  ]
+}
+
+const renderItem = (context: BlockContext, tokens: Token[]): VNodeArrayChildren => {
+  const [first, next, ...rest] = tokens
+  if (first?.type !== 'checkbox' || !next || !('tokens' in next) || !next.tokens) {
+    return renderTokens(context, tokens)
+  }
+
+  const id = context.nextId()
+  const label = h('span', { id }, renderTokens(context, next.tokens))
+  const labelled =
+    next.type === 'paragraph'
+      ? createElement(context, { tag: 'p', children: () => [label] })
+      : label
+
+  return [
+    renderCheckbox(context, { token: first as Tokens.Checkbox, labelledBy: id }),
+    labelled,
+    ...renderTokens(context, rest),
+  ]
+}
 
 // An image's alt text: its description with the markup taken out.
 const toPlainText = (tokens: Token[]): string =>
@@ -74,7 +125,7 @@ const toPlainText = (tokens: Token[]): string =>
 const toTitle = (title?: string | null) => (title ? decodeEntities(title) : undefined)
 
 const renderRow = (
-  context: RenderContext,
+  context: BlockContext,
   { cells, tag }: { cells: Tokens.TableCell[]; tag: 'th' | 'td' },
 ) =>
   createElement(context, {
@@ -103,16 +154,21 @@ const renderCode: Renderer<Tokens.Code> = (context, token) => {
 const RENDERERS = {
   space: () => null,
   def: () => null,
-  heading: (context, token) =>
-    createElement(context, {
-      tag: HEADINGS[token.depth - 1] ?? 'h6',
+  heading: (context, token) => {
+    const level = Math.min(Math.max(token.depth + context.headingOffset, 1), 6)
+
+    return createElement(context, {
+      tag: `h${Math.min(token.depth, 6)}` as MarkdownTag,
+      element: `h${level}`,
+      attrs: { 'data-level': token.depth },
       children: childrenOf(context, token.tokens),
-    }),
+    })
+  },
   paragraph: (context, token) =>
-    createElement(context, { tag: 'p', children: childrenOf(context, token.tokens) }),
+    createElement(context, { tag: 'p', children: () => renderInline(context, token.tokens) }),
   // Tight list items hold their inline content in a block-level text token.
   text: (context, token) => {
-    if (token.tokens) return renderTokens(context, token.tokens)
+    if (token.tokens) return renderInline(context, token.tokens)
 
     return token.escaped ? token.text : decodeEntities(token.text)
   },
@@ -131,31 +187,31 @@ const RENDERERS = {
       children: () => token.items.map((item) => renderToken(context, item)),
     }),
   list_item: (context, token) =>
-    createElement(context, { tag: 'li', children: childrenOf(context, token.tokens) }),
-  checkbox: (context, token) =>
-    createElement(context, {
-      tag: 'input',
-      attrs: { type: 'checkbox', checked: token.checked, disabled: true },
-    }),
-  // The wrapper scrolls a table wider than the message; it is a plain element, not a tag `components` can replace.
+    createElement(context, { tag: 'li', children: () => renderItem(context, token.tokens) }),
+  checkbox: (context, token) => renderCheckbox(context, { token }),
   table: (context, token) =>
-    h('div', { 'data-slot': 'markdown-table', class: context.classes.tableWrapper || undefined }, [
-      createElement(context, {
-        tag: 'table',
-        children: () => [
-          createElement(context, {
-            tag: 'thead',
-            children: () => [renderRow(context, { cells: token.header, tag: 'th' })],
-          }),
-          token.rows.length > 0
-            ? createElement(context, {
-                tag: 'tbody',
-                children: () => token.rows.map((cells) => renderRow(context, { cells, tag: 'td' })),
-              })
-            : null,
-        ],
-      }),
-    ]),
+    h(
+      'div',
+      { 'data-slot': 'markdown-table', class: ['overflow-x-auto', context.classes.tableWrapper] },
+      [
+        createElement(context, {
+          tag: 'table',
+          children: () => [
+            createElement(context, {
+              tag: 'thead',
+              children: () => [renderRow(context, { cells: token.header, tag: 'th' })],
+            }),
+            token.rows.length > 0
+              ? createElement(context, {
+                  tag: 'tbody',
+                  children: () =>
+                    token.rows.map((cells) => renderRow(context, { cells, tag: 'td' })),
+                })
+              : null,
+          ],
+        }),
+      ],
+    ),
   hr: (context) => createElement(context, { tag: 'hr' }),
   code: renderCode,
   codespan: (context, token) =>
@@ -202,8 +258,14 @@ export const MarkdownBlock = defineComponent({
     token: { type: Object as PropType<Token>, required: true },
     /** The classes and component overrides the block renders with. */
     context: { type: Object as PropType<RenderContext>, required: true },
+    id: { type: String, required: true },
   },
   setup(props) {
-    return () => renderToken(props.context, props.token)
+    return () => {
+      let count = 0
+      const nextId = () => `${props.id}-${++count}`
+
+      return renderToken({ ...props.context, nextId }, props.token)
+    }
   },
 })

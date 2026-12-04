@@ -8,6 +8,7 @@
     <!-- Mirrors React Aria marking the trigger pressed while its press-opened popover is open; a hover card isn't press-opened. -->
     <component
       :is="parts.Trigger"
+      ref="triggerRef"
       v-if="!!slots.default"
       as-child
       :data-pressed="isOpen && !isHover ? 'true' : undefined"
@@ -127,6 +128,7 @@ const parts = computed(() => (isHover.value ? PARTS.hover : PARTS.click))
 
 const ui = useComponentUI('popover', { theme: theme, variantProps: () => ({}), props })
 
+const triggerRef = useTemplateRef<{ $el: Element }>('triggerRef')
 const contentRef = useTemplateRef<{ $el: HTMLElement }>('contentRef')
 const dialogRef = useTemplateRef<HTMLElement>('dialogRef')
 const hasHeading = computed(() => !!(props.title || slots.title))
@@ -155,7 +157,12 @@ const { onEscapeKeyDown, onInteractOutside } = useLayerDismiss({
   isDismissible: () => props.dismissible,
   shouldIgnoreSecondaryButton: true,
   onPrevent: () => emit('close:prevent'),
-  earlyPress: { isOpen: () => isOpen.value && !isHover.value, onDismiss: () => setOpen(false) },
+  // A press on the trigger is left to the trigger's own toggle, as Reka's non-modal content does.
+  earlyPress: {
+    isOpen: () => isOpen.value && !isHover.value,
+    onDismiss: () => setOpen(false),
+    ignore: () => triggerRef.value?.$el,
+  },
 })
 
 // Hover mode opens and closes on its own delays and isn't modal.

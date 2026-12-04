@@ -1,5 +1,6 @@
 <template>
   <Disclosure
+    :heading-level="false"
     data-slot="chat-tool-group"
     :open="isOpen"
     :disabled="disabled"

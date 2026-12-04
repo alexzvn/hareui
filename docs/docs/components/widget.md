@@ -74,18 +74,40 @@ Use the `title`, `description` and `legend` slots to put your own content in the
 
 ## Styling Reference
 
-| `ui` key          | `data-slot`                | Description                                    |
-| ----------------- | -------------------------- | ---------------------------------------------- |
-| `base`            | `widget`                   | Root, the `surface-secondary` shell            |
-| `header`          | `widget-header`            | Row with the title, description and legend     |
-| `title`           | `widget-title`             | Title text                                     |
-| `description`     | `widget-description`       | Description text, in the muted colour          |
-| `legend`          | `widget-legend`            | Legend list                                    |
-| `legendItem`      | `widget-legend-item`       | One legend entry                               |
-| `legendItemDot`   | `widget-legend-item-dot`   | 10 px colour dot of an entry                   |
-| `legendItemLabel` | `widget-legend-item-label` | Label of an entry                              |
-| `content`         | `widget-content`           | Elevated `surface` content area, 16 px padding |
-| `footer`          | `widget-footer`            | Footer row under the content area              |
+| `ui` key          | `data-slot`                | Description                                   |
+| ----------------- | -------------------------- | --------------------------------------------- |
+| `base`            | `widget`                   | Root, the `surface-secondary` shell           |
+| `header`          | `widget-header`            | Row with the title, description and legend    |
+| `title`           | `widget-title`             | Title text                                    |
+| `description`     | `widget-description`       | Description text, in the muted colour         |
+| `legend`          | `widget-legend`            | Legend list                                   |
+| `legendItem`      | `widget-legend-item`       | One legend entry                              |
+| `legendItemDot`   | `widget-legend-item-dot`   | 10px colour dot of an entry                   |
+| `legendItemLabel` | `widget-legend-item-label` | Label of an entry                             |
+| `content`         | `widget-content`           | Elevated `surface` content area, 16px padding |
+| `footer`          | `widget-footer`            | Footer row under the content area             |
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The Widget component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/widget/widget.css)):
+
+#### Base Classes
+
+- `.h-widget` - Rounded secondary surface
+
+#### Element Classes
+
+- `.h-widget__header` - Header row
+- `.h-widget__title` - Title
+- `.h-widget__description` - Description
+- `.h-widget__legend` - Legend list
+- `.h-widget__legend-item` - Legend entry
+- `.h-widget__legend-item-dot` - Legend colour dot
+- `.h-widget__legend-item-label` - Legend label
+- `.h-widget__content` - Inset content card
+- `.h-widget__footer` - Footer row
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API Reference
 

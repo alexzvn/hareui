@@ -1,6 +1,3 @@
-/* Toast: ported from @heroui/styles components/toast.css. ToastItem sets the stacking variables inline
- * (`--offset-collapsed`, `--offset-expanded`, `--scale-collapsed`, `--front-height`, `--toast-height`); their
- * registration lives in ../../styles/toast.css. */
 .h-toast-region {
   @apply pointer-events-none fixed z-(--z-index-toast) block outline-none;
   @apply w-[calc(100vw-2rem)] sm:w-auto sm:min-w-(--toast-width);
@@ -32,7 +29,7 @@
 }
 
 .h-toast {
-  @apply pointer-events-auto absolute start-0 end-0 flex flex-row items-start justify-start gap-1.5 bg-surface px-4 py-3 shadow-overlay;
+  @apply pointer-events-auto absolute start-0 end-0 flex flex-row items-start justify-start gap-1.5 bg-surface px-4 py-3 text-surface-foreground shadow-overlay;
   @apply rounded-[min(32px,var(--radius-3xl))];
 
   /* Motion state */
@@ -181,9 +178,10 @@
   @apply pointer-events-none -end-1 -top-1 border-border opacity-0 sm:border;
 }
 
-/* Reveal the close button on hover; it outranks the exiting rule below, as it did in the tv theme */
 .h-toast[data-frontmost='true']:hover .h-toast__close-button,
-.h-toast[data-expanded='true']:hover .h-toast__close-button {
+.h-toast[data-expanded='true']:hover .h-toast__close-button,
+.h-toast:focus-within .h-toast__close-button,
+.h-toast__close-button:focus-visible {
   @apply pointer-events-auto opacity-100;
 }
 

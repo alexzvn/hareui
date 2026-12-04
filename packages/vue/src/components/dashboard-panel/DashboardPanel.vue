@@ -5,7 +5,7 @@
     data-slot="dashboard-panel"
     v-bind="$attrs"
     :data-dragging="isDragging"
-    :class="ui.root()"
+    :class="ui.root({ class: widthClass })"
     :style="size ? { '--width': `${size}${unit}` } : undefined"
   >
     <slot>
@@ -97,6 +97,8 @@ const ui = useComponentUI('dashboardPanel', {
 })
 
 const unit = computed(() => dashboard?.unit ?? '%')
+
+const widthClass = computed(() => (size.value ? 'md:w-(--width)' : undefined))
 
 const resizeHandleSlotProps = computed<DashboardPanelResizeHandleSlotProps>(() => ({
   onPointerDown,
