@@ -20,21 +20,38 @@ const entries = {
   'markdown.ts': '@hareui/vue/markdown',
 }
 
+const publicComponents = () => {
+  return Object.entries(entries).flatMap(([file, from]) => {
+    const entry = readFileSync(`${srcDir}${file}`, 'utf8')
+
+    return [...entry.matchAll(/^export \* from '\.\/components\/([\w-]+)'$/gm)].flatMap(
+      ([, dir]) => {
+        const source = readFileSync(`${srcDir}components/${dir}/index.ts`, 'utf8')
+
+        return [...source.matchAll(/^export \{ default as (\w+)\b/gm)].map(([, name]) => ({
+          name: name!,
+          from,
+          dir: dir!,
+        }))
+      },
+    )
+  })
+}
+
 /**
  * Component name → import path, for the components each entry re-exports
  * (`export * from './components/<dir>'` → `export { default as Name }`).
  */
 export const componentNames = (): Record<string, string> => {
-  const names: Record<string, string> = {}
-  for (const [file, from] of Object.entries(entries)) {
-    const entry = readFileSync(`${srcDir}${file}`, 'utf8')
-    for (const [, dir] of entry.matchAll(/^export \* from '\.\/components\/([\w-]+)'$/gm)) {
-      const source = readFileSync(`${srcDir}components/${dir}/index.ts`, 'utf8')
-      for (const [, name] of source.matchAll(/^export \{ default as (\w+)\b/gm)) names[name!] = from
-    }
-  }
+  return Object.fromEntries(
+    publicComponents()
+      .map(({ name, from }) => [name, from])
+      .sort(([a], [b]) => a!.localeCompare(b!)),
+  )
+}
 
-  return Object.fromEntries(Object.entries(names).sort(([a], [b]) => a.localeCompare(b)))
+export const componentDirs = (): Record<string, string> => {
+  return Object.fromEntries(publicComponents().map(({ name, dir }) => [name, dir]))
 }
 
 /** Serves `virtual:hareui-component-names` (the name → import path map) to the Vite plugin entry at build/test time. */

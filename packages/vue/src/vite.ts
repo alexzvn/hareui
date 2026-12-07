@@ -1,10 +1,11 @@
 import type { ComponentResolver, Options as ComponentsOptions } from 'unplugin-vue-components/types'
 import Components from 'unplugin-vue-components/vite'
-import componentNames from 'virtual:hareui-component-names'
 import type { Plugin } from 'vite'
 
 import type { HareUIConfig } from './config'
+import { createNameResolver } from './viteComponents'
 import { hareuiMapWorker } from './viteMapWorker'
+import { hareuiStyles } from './viteStyles'
 
 export { hareuiMapWorker }
 
@@ -24,6 +25,24 @@ export type HareUIResolverOptions = {
   aliases?: Record<string, string>
 }
 
+/** Options for `prune`, the `hareui()` option that ships only the CSS of the components the app uses. */
+export type HareUIPruneOptions = {
+  /**
+   * Component names whose CSS ships even when no file uses them, for components picked at runtime
+   * (`<component :is>` with a string, components rendered by a dependency). Names don't take `prefix`.
+   * An unknown name throws when the plugin starts.
+   * @defaultValue []
+   */
+  safelist?: string[]
+  /**
+   * Folders to read for used components, relative to the Vite root. `node_modules`, dot folders, `test`, `tests`,
+   * `__tests__`, `*.test.*` and `*.spec.*` files, `publicDir`, `build.outDir` and `cacheDir` are skipped. The build
+   * warns about a used component in a file outside these folders.
+   * @defaultValue ['.']
+   */
+  scan?: string[]
+}
+
 /** Options for the `hareui()` Vite plugin; also accepts every `HareUIResolverOptions` key. */
 export type HareUIPluginOptions = {
   /**
@@ -36,51 +55,27 @@ export type HareUIPluginOptions = {
    * resolver is appended to `resolvers`. `false` disables component auto import.
    */
   components?: ComponentsOptions | false
+  /**
+   * Ship only the CSS of the HareUI components the app imports or uses as template tags, plus the components
+   * they render, instead of every component's CSS. Applies to `@import '@hareui/vue'` in a CSS file Vite loads.
+   * Off by default because components picked at runtime can't be seen; list those in `safelist`.
+   * @defaultValue false
+   */
+  prune?: boolean | HareUIPruneOptions
 } & HareUIResolverOptions
-
-const components = new Map(Object.entries(componentNames))
-
-const pascalCase = (value: string): string => {
-  return value
-    .split(/[-_]/)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('')
-}
-
-const resolveAlias = ([tag, component]: [string, string]) => {
-  const from = components.get(component)
-  if (!from)
-    throw new Error(
-      `[hareui] alias "${tag}" targets "${component}", which is not a HareUI component.`,
-    )
-
-  return [pascalCase(tag), { name: component, from }] as const
-}
 
 /**
  * unplugin-vue-components resolver for HareUI components, for setups that register unplugin-vue-components themselves.
  * Chart components resolve to `@hareui/vue/charts`.
  */
 export const HareUIResolver = (options: HareUIResolverOptions = {}): ComponentResolver => {
-  const prefix = pascalCase(options.prefix ?? '')
-  const aliases = new Map(Object.entries(options.aliases ?? {}).map(resolveAlias))
-
-  return {
-    type: 'component',
-    resolve(name) {
-      const alias = aliases.get(name)
-      if (alias) return alias
-      if (!name.startsWith(prefix)) return
-      const component = name.slice(prefix.length)
-      const from = components.get(component)
-      if (from) return { name: component, from }
-    },
-  }
+  return { type: 'component', resolve: createNameResolver(options) }
 }
 
 /**
- * Vite plugin: auto-imports HareUI components (optionally prefixed or aliased), applies app-wide theme overrides and
- * serves the maplibre-gl worker to `Map` when `maplibre-gl` is installed.
+ * Vite plugin: auto-imports HareUI components (optionally prefixed or aliased), applies app-wide theme overrides,
+ * serves the maplibre-gl worker to `Map` when `maplibre-gl` is installed and, with `prune`, ships only the CSS of
+ * the components the app uses.
  */
 export const hareui = (options: HareUIPluginOptions = {}): Plugin[] => {
   const plugins: Plugin[] = [hareuiMapWorker()]
@@ -105,6 +100,9 @@ export const hareui = (options: HareUIPluginOptions = {}): Plugin[] => {
       }),
     )
   }
+
+  const { prune } = options
+  if (prune) plugins.push(hareuiStyles(prune === true ? {} : prune, createNameResolver(options)))
 
   return plugins
 }
