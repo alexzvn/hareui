@@ -162,4 +162,13 @@ export const COMPONENT_GROUPS: Record<string, readonly string[]> = {
 export const NEW_COMPONENTS: ReadonlySet<string> = new Set<string>()
 
 // Pages that get an "Updated" badge in the sidebar: components with new features since the last release.
-export const UPDATED_COMPONENTS: ReadonlySet<string> = new Set<string>(['popover'])
+export const UPDATED_COMPONENTS: ReadonlySet<string> = new Set<string>([
+  'chat-attachment',
+  'chat-message',
+  'disclosure',
+  'editor',
+  'map',
+  'markdown',
+  'scroll-area',
+  'sheet',
+])
