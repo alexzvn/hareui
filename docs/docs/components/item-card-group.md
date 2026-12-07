@@ -74,6 +74,35 @@ Stack several groups to split a settings page into sections.
 - The group has `role="group"`. Its title names it and its description describes it.
 - Without a title, give the group an `aria-label`.
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The ItemCardGroup component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/item-card-group/item-card-group.css)):
+
+#### Base & Element Classes
+
+- `.h-item-card-group` - Rounded group
+- `.h-item-card-group__header` - Header with the title and description
+- `.h-item-card-group__title` - Title, 14px semibold
+- `.h-item-card-group__description` - Description, 12px muted
+
+#### Variant Classes
+
+- `.h-item-card-group--default` - Raised surface
+- `.h-item-card-group--secondary` - Secondary surface, with faded dividers and separators
+- `.h-item-card-group--tertiary` - Tertiary surface, with faded dividers and separators
+- `.h-item-card-group--outline` - Bordered, transparent background
+- `.h-item-card-group--transparent` - No surface and no radius
+
+#### Layout Classes
+
+- `.h-item-card-group--list` - One surface, with a 1px divider between cards
+- `.h-item-card-group--grid` - Columns from `--item-card-group-columns`, 12px apart, with no surface of its own
+- `.h-item-card-group__header--grid` - Header spanning every column
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

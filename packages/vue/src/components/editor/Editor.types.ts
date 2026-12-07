@@ -223,6 +223,12 @@ export type EditorProps<H extends EditorCustomHandlers = EditorCustomHandlers> =
    * @defaultValue false
    */
   autofocus?: FocusPosition
+  /**
+   * Whether Alt+Shift+Up and Alt+Shift+Down move the block at the cursor. Unset turns the chord on only while an
+   * `EditorDragHandle` is mounted, since on macOS it otherwise selects to the paragraph's start or end.
+   * @defaultValue undefined
+   */
+  blockKeymap?: boolean
   /** ProseMirror editor props, merged over the built-in attributes. */
   editorProps?: EditorOptions['editorProps']
   /** Additional classes merged into the root element. */

@@ -1,0 +1,35 @@
+.h-dashboard-navbar {
+  @apply relative flex h-(--navbar-height) shrink-0 items-center justify-between gap-4 bg-background px-6 [--navbar-height:--spacing(16)];
+}
+
+.h-dashboard-navbar__left {
+  @apply flex min-w-0 items-center gap-4;
+
+  & > [data-slot='dashboard-sidebar-collapse'] {
+    @apply -ms-2;
+  }
+}
+
+.h-dashboard-navbar__title {
+  @apply flex min-w-0 items-center gap-2 text-sm font-medium text-foreground;
+}
+
+.h-dashboard-navbar__center {
+  @apply hidden lg:flex;
+}
+
+.h-dashboard-navbar__right {
+  @apply flex shrink-0 items-center gap-1;
+
+  & > [data-slot='dashboard-sidebar-collapse']:last-child {
+    @apply -me-2;
+  }
+}
+
+.h-dashboard-navbar__toggle {
+  @apply -ms-2.5 md:-ms-2;
+}
+
+.h-dashboard-navbar__toggle--right {
+  @apply ms-0 -me-2.5 md:-me-2;
+}

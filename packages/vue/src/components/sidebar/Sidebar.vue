@@ -7,9 +7,13 @@
     :data-collapsible="isCollapsible ? collapsible : undefined"
     :data-variant="variant"
     :data-side="side"
-    :class="ui.root()"
+    :class="ui.root({ class: isCollapsible && DOCKED_CLASS[breakpoint] })"
   >
-    <div data-slot="sidebar-container" :class="ui.container()">
+    <div
+      data-slot="sidebar-container"
+      :inert="isOffcanvasHidden || undefined"
+      :class="ui.container({ class: isOffcanvasHidden && 'invisible' })"
+    >
       <Content />
 
       <template v-if="hasRail">
@@ -19,7 +23,7 @@
             data-slot="sidebar-rail"
             :aria-label="t('sidebar.toggle')"
             tabindex="-1"
-            :class="ui.rail()"
+            :class="ui.rail({ class: railClass })"
             @click="toggleSidebar"
           />
         </slot>
@@ -64,6 +68,7 @@ import { useMenuAutoClose } from '@/composables/useMenuAutoClose'
 import { useSidebarMenu } from '@/composables/useSidebarMenu'
 
 import type {
+  SidebarBreakpoint,
   SidebarPartSlotProps,
   SidebarProps,
   SidebarSectionSlotProps,
@@ -145,6 +150,25 @@ watch(isMenuOpen, (value) => {
 const state = computed<SidebarState>(() => (isOpen.value ? 'expanded' : 'collapsed'))
 const hasRail = computed(() => props.rail && isCollapsible.value)
 
+const DOCKED_CLASS: Record<SidebarBreakpoint, string> = {
+  sm: 'hidden sm:flex',
+  md: 'hidden md:flex',
+  lg: 'hidden lg:flex',
+  xl: 'hidden xl:flex',
+  '2xl': 'hidden 2xl:flex',
+}
+
+const railClass = computed(() => [
+  'absolute inset-y-0 z-10 w-4',
+  props.side === 'right' ? '-start-0.5' : '-end-0.5',
+])
+
+const isOffcanvasHidden = computed(
+  () => props.collapsible === 'offcanvas' && state.value === 'collapsed',
+)
+
+const isIconCollapsed = computed(() => props.collapsible === 'icon' && state.value === 'collapsed')
+
 const closeSidebar = () => setOpen(false)
 const toggleSidebar = () => setOpen(!isOpen.value)
 
@@ -155,7 +179,6 @@ const ui = useComponentUI('sidebar', {
     collapsible: props.collapsible,
     side: props.side,
     transition: props.transition,
-    breakpoint: props.breakpoint,
     mode: props.mode,
   }),
   props,
@@ -170,6 +193,7 @@ const contentProps = computed(() => ({
   description: props.description,
   canClose: isCollapsible.value && (!!props.close || isMenu.value),
   closeButton: props.close,
+  iconCollapsed: isIconCollapsed.value,
 }))
 
 const forwardedNames = [

@@ -681,6 +681,7 @@ describe('tree', () => {
     await nextTick()
     expect(labels(wrapper)).toContain('intro.md')
     expect(rowByLabel(wrapper, 'docs').attributes('data-drop-target')).toBe('inside')
+    expect(announcement()).toBe('docs expanded.')
 
     await license.trigger('keydown', { key: 'ArrowDown' })
     expect(rowByLabel(wrapper, 'intro.md').attributes('data-drop-target')).toBe('before')
@@ -862,6 +863,127 @@ describe('tree', () => {
     ])
 
     sizes.forEach((size) => size.mockRestore())
+    wrapper.unmount()
+  })
+
+  const mountVirtualDragTree = async () => {
+    const sizes = [
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(280),
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300),
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(280),
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(300),
+      vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(500 * 28),
+    ]
+
+    const items = Array.from({ length: 500 }, (_, index) => ({ label: `file-${index}.ts` }))
+    const wrapper = mount(Tree, {
+      props: {
+        items,
+        virtualize: true,
+        draggable: true,
+        onMove: (move: TreeMoveEvent) => {
+          const current = wrapper.props('items')
+
+          expect(current).toBeDefined()
+
+          return wrapper.setProps({ items: moveTreeItems(current!, move) })
+        },
+      },
+      attachTo: document.body,
+    })
+
+    await nextTick()
+    await nextTick()
+
+    const first = rows(wrapper)[0]!
+    ;(first.element as HTMLElement).focus()
+    await first.trigger('keydown', { key: 'Enter' })
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+
+    const settle = async () => {
+      for (let frame = 0; frame < 12; frame++) {
+        wrapper.element.dispatchEvent(new Event('scroll'))
+        await nextTick()
+        await nextFrame()
+      }
+    }
+
+    await settle()
+    expect(announcement()).toBe('Drop after file-499.ts')
+    expect(labels(wrapper)).not.toContain('file-0.ts')
+
+    const unmount = () => {
+      sizes.forEach((size) => size.mockRestore())
+      wrapper.unmount()
+    }
+
+    return { wrapper, settle, unmount }
+  }
+
+  it('virtualize: a keyboard drop returns focus to the moved row', async () => {
+    const { wrapper, settle, unmount } = await mountVirtualDragTree()
+
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await settle()
+
+    const items = wrapper.props('items')
+
+    expect(items).toBeDefined()
+    expect(items!.at(-1)!.label).toBe('file-0.ts')
+    expect(document.activeElement?.getAttribute('role')).toBe('treeitem')
+    expect(document.activeElement?.textContent).toBe('file-0.ts')
+    unmount()
+  })
+
+  it('virtualize: Escape returns focus to the picked-up row', async () => {
+    const { wrapper, settle, unmount } = await mountVirtualDragTree()
+
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await settle()
+
+    expect(wrapper.emitted('move')).toBeUndefined()
+    expect(announcement()).toBe('Drop cancelled.')
+    expect(document.activeElement?.textContent).toBe('file-0.ts')
+    unmount()
+  })
+
+  it('draggable: picking up with no spot that takes the drop says so', async () => {
+    const wrapper = mount(Tree, {
+      props: { items: createItems(), draggable: true, canDrop: () => false },
+      attachTo: document.body,
+    })
+
+    const license = rowByLabel(wrapper, 'LICENSE')
+    await license.trigger('keydown', { key: 'Enter' })
+
+    expect(announcement()).toBe(
+      'Picked up LICENSE. Press the arrow keys to choose where it goes, Enter to drop it, Escape to cancel. There is no place to drop it.',
+    )
+
+    await license.trigger('keydown', { key: 'ArrowUp' })
+    expect(announcement()).toBe('No more places to drop in this direction.')
+
+    await license.trigger('keydown', { key: 'Escape' })
+    wrapper.unmount()
+  })
+
+  it('draggable: an arrow step past the last spot announces the boundary', async () => {
+    const wrapper = mount(Tree, {
+      props: { items: createItems(), draggable: true },
+      attachTo: document.body,
+    })
+
+    const license = rowByLabel(wrapper, 'LICENSE')
+    await license.trigger('keydown', { key: 'Enter' })
+    await license.trigger('keydown', { key: 'End' })
+    const last = announcement()
+
+    await license.trigger('keydown', { key: 'ArrowDown' })
+    expect(last).not.toBe('No more places to drop in this direction.')
+    expect(announcement()).toBe('No more places to drop in this direction.')
+
+    await license.trigger('keydown', { key: 'Escape' })
+    expect(document.activeElement).toBe(license.element)
     wrapper.unmount()
   })
 })

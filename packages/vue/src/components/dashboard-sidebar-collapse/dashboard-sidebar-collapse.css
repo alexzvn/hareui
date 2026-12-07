@@ -1,0 +1,7 @@
+.h-dashboard-sidebar-collapse {
+  @apply hidden shrink-0 md:flex;
+}
+
+.h-dashboard-sidebar[data-collapsed='true'] .h-dashboard-sidebar-collapse {
+  @apply mx-auto;
+}

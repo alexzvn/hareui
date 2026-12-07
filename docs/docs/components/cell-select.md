@@ -118,9 +118,21 @@ app.use(
 - `indicator` → `[data-slot="select-indicator"]`: 12px chevrons icon. It doesn't rotate when open
 - `popover` → `[data-slot="select-popover"]`: at least as wide as the row
 
-The root is named `cell-select`. The other parts keep the [Select](/docs/components/select) names, and their classes are merged over the Select theme.
+The root is named `cell-select`. The other parts keep the [Select](/docs/components/select) names.
 
 The row background follows `--cell-bg-current`, so a plain `bg-*` class in `ui.trigger` wins in every state. The `secondary` variant sets `--cell-bg` and `--cell-bg-focus`.
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The CellSelect component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/cell-select/cell-select.css)):
+
+- `.h-cell-select__trigger` - The row with field styling
+- `.h-cell-select__label` - Leading text, truncated
+- `.h-cell-select__value` - Selected value, truncated
+- `.h-cell-select__indicator` - Chevrons icon in the flow
+- `.h-cell-select__trigger--secondary` - Secondary variant without shadow, for use on surfaces
+
+The default variant adds no class. The root, row, value and indicator also carry the [Select classes](/docs/components/select#css-classes). The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ### Interactive States
 

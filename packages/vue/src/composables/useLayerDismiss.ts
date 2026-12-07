@@ -45,6 +45,8 @@ type LayerDismissOptions = {
     isOpen: MaybeRefOrGetter<boolean>
     /** Closes the Layer. */
     onDismiss: () => void
+    /** An element whose presses don't dismiss early, such as a trigger that toggles the Layer itself. */
+    ignore?: MaybeRefOrGetter<Element | null | undefined>
   }
 }
 
@@ -96,6 +98,8 @@ export const useLayerDismiss = (options: LayerDismissOptions) => {
 
     const onDocumentPointerDown = (event: PointerEvent) => {
       if (event.timeStamp < openedAt || !shouldDismissOnPress(event, resolvePolicy())) return
+      const ignored = toValue(earlyPress.ignore)
+      if (ignored && event.composedPath().includes(ignored)) return
       handledPress = event
       earlyPress.onDismiss()
     }

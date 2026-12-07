@@ -3,9 +3,18 @@ import { onScopeDispose, toValue, watch } from 'vue'
 
 type Target = Element | { $el: Element | null } | null | undefined
 
+const LIVE_REGIONS = '[aria-live], [role=alert], [role=status], [role=log], script'
+
 // At the top of a shadow tree `parentElement` is null: continue from the shadow host.
 const parentAcrossShadow = (node: Element) =>
   node.parentElement ?? (node.parentNode instanceof ShadowRoot ? node.parentNode.host : null)
+
+const findLiveRegions = (root: ParentNode): Element[] => [
+  ...root.querySelectorAll(LIVE_REGIONS),
+  ...[...root.querySelectorAll('*')].flatMap((node) =>
+    node.shadowRoot ? findLiveRegions(node.shadowRoot) : [],
+  ),
+]
 
 /**
  * Reka's modal overlays hide the rest of the page with `aria-hidden`, which leaves its buttons and links
@@ -33,22 +42,25 @@ export const useInertOutside = (
   const apply = (el: Element) => {
     const body = el.ownerDocument.body
     const root = el.getRootNode()
+
     const liveRoots = root instanceof ShadowRoot ? [body, root] : [body]
     const keep = new Set<Element>()
-
-    const keptRoots = [
-      el,
-      ...liveRoots.flatMap((r) => [...r.querySelectorAll('[aria-live], script')]),
-    ]
-
-    for (const kept of keptRoots) {
+    const keepPath = (from: Element) => {
       for (
-        let node: Element | null = kept;
+        let node: Element | null = from;
         node && !keep.has(node);
         node = parentAcrossShadow(node)
       )
         keep.add(node)
     }
+
+    keepPath(el)
+
+    const liveRegions = new Set(
+      liveRoots.flatMap(findLiveRegions).filter((node) => !keep.has(node)),
+    )
+
+    for (const region of liveRegions) keepPath(region)
 
     // A host is walked through its shadow root only when the kept path runs through it.
     const walk = (parent: Element) => {
@@ -56,7 +68,7 @@ export const useInertOutside = (
       const isOnPath = shadow && [...shadow.children].some((c) => keep.has(c))
       const children = isOnPath ? [...shadow.children, ...parent.children] : parent.children
       for (const child of children) {
-        if (child === el) continue
+        if (child === el || liveRegions.has(child)) continue
 
         if (keep.has(child)) {
           walk(child)

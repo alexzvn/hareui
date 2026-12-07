@@ -24,11 +24,29 @@ describe('NavigationMenu theme', () => {
     expect(menu.get('[data-slot=linkLeadingIcon]').classes()).toContain('i-test-inbox')
   })
 
-  it('applies the active colour and the highlight line only to the active item', () => {
+  it('maps the menu-wide variants to root modifiers', () => {
     const menu = mountMenu({
       color: 'accent',
       highlight: true,
       highlightColor: 'success',
+      variant: 'link',
+      items: [{ label: 'A', href: '#a' }],
+    })
+
+    expect(menu.get('[data-slot=root]').classes()).toEqual(
+      expect.arrayContaining([
+        'h-navigation-menu',
+        'h-navigation-menu--horizontal',
+        'h-navigation-menu--accent',
+        'h-navigation-menu--highlight',
+        'h-navigation-menu--highlight-success',
+        'h-navigation-menu--link',
+      ]),
+    )
+  })
+
+  it('marks only the active item link as active', () => {
+    const menu = mountMenu({
       items: [
         { label: 'A', href: '#a' },
         { label: 'B', href: '#b', active: true },
@@ -36,10 +54,8 @@ describe('NavigationMenu theme', () => {
     })
 
     const [a, b] = menu.findAll('a')
-    expect(b!.classes()).toContain('text-accent')
-    expect(b!.classes()).toContain('after:bg-success')
-    expect(a!.classes()).not.toContain('text-accent')
-    expect(a!.classes()).not.toContain('after:bg-success')
+    expect(b!.classes()).toContain('h-navigation-menu__link--active')
+    expect(a!.classes()).not.toContain('h-navigation-menu__link--active')
   })
 
   it('merges `class` and per-item `ui` into the item link', () => {
@@ -52,7 +68,7 @@ describe('NavigationMenu theme', () => {
     expect(link.classes()).toContain('item-ui')
   })
 
-  it('draws the highlight line on the active child of nested levels', async () => {
+  it('marks the active child of nested levels as active', async () => {
     const menu = mountMenu({
       orientation: 'vertical',
       highlight: true,
@@ -67,20 +83,30 @@ describe('NavigationMenu theme', () => {
 
     await flushPromises()
     const child = menu.findAll('a').find((a) => a.text() === 'Introduction')!
-    expect(child.classes()).toContain('after:bg-foreground')
+    expect(child.classes()).toContain('h-navigation-menu__link--active')
+
+    expect(child.element.closest('[data-slot=childList]')!.classList).toContain(
+      'h-navigation-menu__child-list',
+    )
   })
 
-  it('hides labels when collapsed', () => {
+  it('marks the root as collapsed', () => {
     const menu = mountMenu({
       orientation: 'vertical',
       collapsed: true,
       items: [{ label: 'Home', icon: 'i-test-home', href: '#home' }],
     })
 
-    expect(menu.get('[data-slot=linkLabel]').classes()).toContain('hidden')
+    expect(menu.get('[data-slot=root]').classes()).toContain('h-navigation-menu--collapsed')
   })
 
-  it("keeps the row highlighted and its actions visible while the row's menu is open", async () => {
+  it('marks a disabled link', () => {
+    const menu = mountMenu({ items: [{ label: 'A', href: '#a', disabled: true }] })
+
+    expect(menu.get('[data-slot=link]').classes()).toContain('h-navigation-menu__link--disabled')
+  })
+
+  it('gives the row, its link and its actions their classes', async () => {
     mountMenu({
       orientation: 'vertical',
       items: [{ label: 'Reports', href: '#reports', actions: [{ value: 'open', label: 'Open' }] }],
@@ -89,14 +115,11 @@ describe('NavigationMenu theme', () => {
     await flushPromises()
     const row = document.querySelector('[data-slot=linkRow]')!
 
-    // The link's fill follows an expanded trigger inside its row's actions (the CSS `:has()` the class compiles
-    // to; jsdom's `:has` mishandles descendant combinators, so the behavior spec queries the row instead).
-    expect(row.querySelector('[data-slot=link]')!.classList).toContain(
-      'group-has-[[data-slot=linkActions]_[aria-expanded=true]]/row:bg-default',
-    )
+    expect(row.classList).toContain('h-navigation-menu__link-row')
+    expect(row.querySelector('[data-slot=link]')!.classList).toContain('h-navigation-menu__link')
 
     expect(row.querySelector('[data-slot=linkActions]')!.classList).toContain(
-      'has-aria-expanded:opacity-100',
+      'h-navigation-menu__link-actions',
     )
   })
 
@@ -120,9 +143,9 @@ describe('NavigationMenu theme', () => {
     await flushPromises()
     const [open, trash] = [...document.querySelectorAll('[data-slot=linkActionsItemIcon]')]
     expect(open!.classList).toContain('i-test-open')
-    expect(open!.classList).toContain('text-muted')
+    expect(open!.classList).toContain('h-navigation-menu__link-actions-item-icon')
+    expect(open!.classList).not.toContain('h-navigation-menu__link-actions-item-icon--danger')
     expect(trash!.classList).toContain('i-test-trash')
-    expect(trash!.classList).toContain('text-danger')
-    expect(trash!.classList).not.toContain('text-muted')
+    expect(trash!.classList).toContain('h-navigation-menu__link-actions-item-icon--danger')
   })
 })

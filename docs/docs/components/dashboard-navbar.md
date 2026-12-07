@@ -117,6 +117,28 @@ Each rendered element carries a `data-slot` attribute, so you can target it with
 | `right`  | `dashboard-navbar-right`  | End of the bar                                   |
 | `toggle` | `dashboard-navbar-toggle` | The mobile sidebar toggle                        |
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The DashboardNavbar component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/dashboard-navbar/dashboard-navbar.css)):
+
+#### Base Classes
+
+- `.h-dashboard-navbar` - The 4rem bar
+
+#### Element Classes
+
+- `.h-dashboard-navbar__left` - Start of the bar
+- `.h-dashboard-navbar__title` - The title
+- `.h-dashboard-navbar__center` - Centered content, shown from `lg`
+- `.h-dashboard-navbar__right` - End of the bar
+- `.h-dashboard-navbar__toggle` - The mobile sidebar toggle, pulled into the start padding
+
+#### Modifier Classes
+
+- `.h-dashboard-navbar__toggle--right` - Pulls the toggle into the end padding when `toggleSide` is `right`
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### DashboardNavbar Props

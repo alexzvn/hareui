@@ -176,6 +176,16 @@ app.use(
 | -------- | ----------------- | ------------------------------------------ |
 | `base`   | `dashboard-group` | Root: `fixed inset-0 flex overflow-hidden` |
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The DashboardGroup component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/dashboard-group/dashboard-group.css)):
+
+#### Base Classes
+
+- `.h-dashboard-group` - Fills the viewport (`fixed inset-0`)
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

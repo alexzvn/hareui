@@ -13,7 +13,7 @@
         <ArrowUpIcon
           v-if="trend !== 'neutral'"
           data-slot="trend-chip-indicator"
-          :class="ui.indicator()"
+          :class="ui.indicator({ class: trend === 'down' ? 'rotate-180' : undefined })"
         />
       </slot>
     </template>
@@ -48,14 +48,17 @@ const props = withDefaults(defineProps<TrendChipProps>(), {
 
 const slots = defineSlots<TrendChipSlots>()
 
-const TREND_COLORS = { up: 'success', down: 'danger', neutral: 'default' } as const
+const TREND_COLORS = {
+  up: 'success',
+  down: 'danger',
+  neutral: 'default',
+} as const satisfies Record<NonNullable<TrendChipProps['trend']>, string>
 
 const color = computed(() => TREND_COLORS[props.trend])
 
 const ui = useComponentUI('trendChip', {
   theme,
   variantProps: () => ({
-    trend: props.trend,
     size: props.size,
   }),
   props,

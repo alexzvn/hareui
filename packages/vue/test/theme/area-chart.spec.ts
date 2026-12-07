@@ -36,7 +36,7 @@ describe('AreaChart theme', () => {
     const wrapper = mountChart({ margin: { top: 10, right: 0, bottom: 10, left: 0 } })
 
     await settle()
-    expect(wrapper.find('[data-slot=chart-axis-line]').classes()).toContain('stroke-none')
+    expect(wrapper.find('[data-slot=chart-axis-line]').classes()).toContain('h-chart__axis-line')
     wrapper.unmount()
   })
 

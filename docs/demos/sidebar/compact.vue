@@ -90,7 +90,12 @@ const items: NavigationMenuItem[][] = [
       ],
     },
     { label: 'Field trips', icon: gravityIcon('briefcase'), href: '#' },
-    { label: 'New board', icon: gravityIcon('plus'), href: '#', class: 'text-muted' },
+    {
+      label: 'New board',
+      icon: gravityIcon('plus'),
+      href: '#',
+      class: 'text-muted hover:text-foreground',
+    },
   ],
 ]
 

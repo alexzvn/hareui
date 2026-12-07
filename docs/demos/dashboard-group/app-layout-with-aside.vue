@@ -136,7 +136,7 @@
       :ui="{
         root: 'w-(--width) overflow-hidden shadow-none',
         header: 'min-h-0 px-4 pt-4 pb-2',
-        body: 'gap-0 px-4 pt-0 pb-4',
+        body: 'gap-0 px-4 pt-0',
         footer: 'flex-col items-stretch gap-1.5 border-t border-border px-4 py-3',
       }"
     >

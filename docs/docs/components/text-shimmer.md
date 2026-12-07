@@ -52,6 +52,23 @@ The most common place for a shimmer is the trigger of a [ChainOfThought](/docs/c
 
 <ComponentPreview name="text-shimmer/reasoning" />
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The TextShimmer component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/text-shimmer/text-shimmer.css)):
+
+#### Base Classes
+
+- `.h-text-shimmer` - Inline block as wide as its text
+
+#### Element Classes
+
+- `.h-text-shimmer__text` - The visible text at 45% of the current colour
+- `.h-text-shimmer__highlight` - The hidden copy the band sweeps across
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### TextShimmer props

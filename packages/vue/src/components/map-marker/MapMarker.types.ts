@@ -30,7 +30,8 @@ export type MapMarkerProps = {
    */
   anchor?: MapMarkerAnchor
   /**
-   * Whether the marker can be dragged to a new position.
+   * Whether the marker can be dragged to a new position. While it has focus, the arrow keys move it 10px, or 50px with
+   * `Shift`.
    * @defaultValue false
    */
   draggable?: boolean
@@ -44,7 +45,7 @@ export type MapMarkerProps = {
 export type MapMarkerEmits = {
   /** The marker was pressed, with the pointer or with `Enter` or `Space`. */
   click: [event: MouseEvent | KeyboardEvent]
-  /** A drag ended at `position`. */
+  /** A drag ended at `position`, with the pointer or on releasing an arrow key. */
   dragend: [position: MapPoint]
   /** The pointer moved onto the marker (`true`) or off it (`false`). */
   hover: [isHovered: boolean]
@@ -88,7 +89,10 @@ export type MapMarkerLabelSlots = {
   default?: () => unknown
 }
 
-/** Props of `MapMarkerTooltip`: a hint shown while the marker is hovered or focused. */
+/**
+ * Props of `MapMarkerTooltip`: a hint shown while the marker is hovered or focused, until `Escape`. It describes the
+ * marker to screen readers, and makes a marker without other presses focusable.
+ */
 export type MapMarkerTooltipProps = {
   /**
    * Which side of the marker the tooltip opens on.

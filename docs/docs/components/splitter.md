@@ -154,6 +154,39 @@ app.use(
 | `indicator` | `splitter-indicator` | The pill or drag grip centred on the handle                                                                 |
 | `icon`      | none                 | The grip dots of the `drag` type                                                                            |
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The Splitter component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/splitter/splitter.css)):
+
+#### Base Classes
+
+- `.h-splitter` - The group element
+
+#### Element Classes
+
+- `.h-splitter__panel` - Each panel
+- `.h-splitter__handle` - Each resize handle, a 1px line
+- `.h-splitter__indicator` - The grip centred on the handle
+- `.h-splitter__icon` - The grip dots of the `drag` type
+
+#### Modifier Classes
+
+- `.h-splitter__handle--vertical` - A horizontal line between stacked panels
+- `.h-splitter__handle--secondary` - The secondary separator colour
+- `.h-splitter__handle--tertiary` - The tertiary separator colour
+- `.h-splitter__handle--handle` - Drops the line for the `handle` type
+- `.h-splitter__indicator--vertical` - Turns the grip across a horizontal line
+- `.h-splitter__indicator--drag` - The drag chip with dots
+
+The defaults (`horizontal`, `primary`, `line`) add no class. The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
+### Interactive States
+
+- **Hover**: `[data-state=hover]`, while a pointer is within the hit area
+- **Dragging**: `[data-state=drag]`
+- **Focus**: `:focus-visible`
+- **Disabled**: `[data-disabled]`
+
 ## API Reference
 
 ### Props

@@ -6,7 +6,7 @@
       data-slot="item-card"
       :data-variant="variant"
       :data-active="isLink && resolved.active ? 'true' : undefined"
-      :class="ui.base()"
+      :class="ui.base({ class: isPressable ? 'relative' : undefined })"
     >
       <div v-if="icon || slots.icon" data-slot="item-card-icon" :class="ui.icon()">
         <slot name="icon">
@@ -26,7 +26,7 @@
           "
           :aria-describedby="hasTitle && hasDescription ? descriptionId : undefined"
           data-slot="item-card-title"
-          :class="ui.title()"
+          :class="ui.title({ class: isPressable ? 'after:absolute after:inset-0' : undefined })"
           @click="onPress"
         >
           <slot name="title">{{ title }}</slot>
@@ -44,7 +44,11 @@
         </span>
         <slot />
       </div>
-      <div v-if="slots.action" data-slot="item-card-action" :class="ui.action()">
+      <div
+        v-if="slots.action"
+        data-slot="item-card-action"
+        :class="ui.action({ class: isPressable ? 'relative z-1' : undefined })"
+      >
         <slot name="action" />
       </div>
     </component>

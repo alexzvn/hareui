@@ -5,8 +5,12 @@
     :data-role="resolvedRole"
     :data-side="resolvedSide"
     :data-variant="resolvedVariant"
+    :aria-labelledby="as === 'article' ? authorId : undefined"
     :class="ui.base()"
   >
+    <span :id="authorId" data-slot="chat-message-author" :class="ui.author({ class: 'sr-only' })">{{
+      resolvedAuthorLabel
+    }}</span>
     <div v-if="hasLeading" data-slot="chat-message-leading" :class="ui.leading()">
       <slot name="leading" :message="resolvedMessage" :avatar="avatar" :icon="icon">
         <Avatar size="sm" v-bind="avatar" :class="ui.avatar()">
@@ -94,7 +98,7 @@
 
 <script setup lang="ts">
 import { Primitive } from 'reka-ui'
-import { computed, h } from 'vue'
+import { computed, h, useId } from 'vue'
 import type { FunctionalComponent } from 'vue'
 
 import Avatar from '@/components/avatar/Avatar.vue'
@@ -105,6 +109,7 @@ import ChatMessageActions from '@/components/chat-message-actions/ChatMessageAct
 import ChatSource from '@/components/chat-source/ChatSource.vue'
 import ChatTool from '@/components/chat-tool/ChatTool.vue'
 import { useComponentUI } from '@/composables/useComponentUI'
+import { useLocale } from '@/composables/useLocale'
 import type { ChatMessageData, ChatMessagePart, ChatToolPart } from '@/types/chat'
 import { IconRenderer } from '@/utils/icon'
 
@@ -120,6 +125,8 @@ const emit = defineEmits<ChatMessageEmits>()
 /** The rating given through the `like` and `dislike` actions. Bind with `v-model:feedback`. */
 const feedback = defineModel<ChatMessageFeedback>('feedback', { default: null })
 const slots = defineSlots<ChatMessageSlots>()
+const { t } = useLocale()
+const authorId = useId()
 
 const resolvedRole = computed(() => props.role ?? props.message?.role ?? 'assistant')
 const resolvedParts = computed(() => props.parts ?? props.message?.parts ?? [])
@@ -134,6 +141,10 @@ const resolvedMessage = computed<ChatMessageData>(() => ({
 const isUser = computed(() => resolvedRole.value === 'user')
 const resolvedVariant = computed(() => props.variant ?? (isUser.value ? 'secondary' : 'tertiary'))
 const resolvedSide = computed(() => props.side ?? (isUser.value ? 'end' : 'start'))
+
+const resolvedAuthorLabel = computed(
+  () => props.authorLabel ?? t(`chatMessage.${resolvedRole.value}`),
+)
 
 const hasLeading = computed(() => !!(slots.leading || props.avatar || props.icon))
 const hasActions = computed(() => !!(slots.actions || props.actions?.length))

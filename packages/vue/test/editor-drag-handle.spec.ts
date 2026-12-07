@@ -12,6 +12,7 @@ import type {
   EditorDragHandleProps,
 } from '@/components/editor-drag-handle/EditorDragHandle.types'
 import EditorDragHandle from '@/components/editor-drag-handle/EditorDragHandle.vue'
+import type { EditorProps } from '@/components/editor/Editor.types'
 import Editor from '@/components/editor/Editor.vue'
 
 const nextFrame = () => {
@@ -37,10 +38,11 @@ afterEach(() => {
 
 type HarnessOptions = {
   props?: Omit<EditorDragHandleProps, 'editor'>
+  editorProps?: Partial<EditorProps>
   handle?: (props: { select: () => EditorDragHandleBlock | undefined }) => VNode[]
 }
 
-const mountHandle = async ({ props = {}, handle }: HarnessOptions = {}) => {
+const mountHandle = async ({ props = {}, editorProps = {}, handle }: HarnessOptions = {}) => {
   const isShown = ref(true)
   const hovered: EditorDragHandleBlock[] = []
   const selected: EditorDragHandleBlock[] = []
@@ -50,7 +52,7 @@ const mountHandle = async ({ props = {}, handle }: HarnessOptions = {}) => {
     setup: () => () =>
       h(
         Editor,
-        { modelValue: '<p>One</p><p>Two</p>', 'aria-label': 'Notes' },
+        { ...editorProps, modelValue: '<p>One</p><p>Two</p>', 'aria-label': 'Notes' },
         {
           default: ({ editor }: { editor: TiptapEditor }) => {
             instance = editor
@@ -94,6 +96,20 @@ const mountHandle = async ({ props = {}, handle }: HarnessOptions = {}) => {
 
 const button = () => document.querySelector<HTMLElement>('[data-slot=editor-drag-handle-button]')
 
+const pointerClick = (element: HTMLElement) =>
+  element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
+
+const altShift = (key: 'ArrowUp' | 'ArrowDown') =>
+  document.querySelector('.ProseMirror')!.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      key,
+      altKey: true,
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    }),
+  )
+
 describe('EditorDragHandle', () => {
   it('renders a grip button named for screen readers', async () => {
     await mountHandle()
@@ -123,7 +139,7 @@ describe('EditorDragHandle', () => {
     const { selected, editor, hover } = await mountHandle()
 
     hover(5)
-    button()!.click()
+    pointerClick(button()!)
     await settle()
 
     const { selection } = editor().state
@@ -141,7 +157,7 @@ describe('EditorDragHandle', () => {
     const { hover } = await mountHandle()
 
     hover(5)
-    button()!.click()
+    pointerClick(button()!)
     await settle()
 
     expect(document.activeElement).toBe(document.querySelector('.ProseMirror'))
@@ -161,15 +177,74 @@ describe('EditorDragHandle', () => {
     expect(dragHandle().props('nested')).toBe(true)
   })
 
-  it('does nothing on click before a block is hovered', async () => {
+  it("selects the caret's block on click before a block is hovered", async () => {
     const { selected, editor } = await mountHandle()
-    const before = editor().state.selection
 
+    pointerClick(button()!)
+    await settle()
+
+    expect(editor().state.selection.from).toBe(0)
+
+    expect(selected).toEqual([
+      { node: { type: 'paragraph', content: [{ type: 'text', text: 'One' }] }, pos: 0 },
+    ])
+  })
+
+  it("selects the caret's block, not the hovered one, on a keyboard activation", async () => {
+    const { selected, editor, hover } = await mountHandle()
+
+    editor().commands.setTextSelection(2)
+    hover(5)
     button()!.click()
     await settle()
 
-    expect(editor().state.selection.eq(before)).toBe(true)
-    expect(selected).toEqual([])
+    expect(editor().state.selection.from).toBe(0)
+    expect(selected.map((block) => block.pos)).toEqual([0])
+  })
+
+  it('turns on the Editor block keymap and announces the move', async () => {
+    const { editor } = await mountHandle()
+
+    editor().commands.setTextSelection(2)
+    altShift('ArrowDown')
+    await settle()
+
+    expect(editor().getHTML()).toBe('<p>Two</p><p>One</p>')
+
+    expect(document.querySelector('[data-slot=editor-announcer]')?.textContent).toBe(
+      'Moved block down',
+    )
+
+    altShift('ArrowDown')
+    await settle()
+
+    expect(editor().getHTML()).toBe('<p>Two</p><p>One</p>')
+
+    expect(document.querySelector('[data-slot=editor-announcer]')?.textContent).toBe(
+      "Can't move block",
+    )
+  })
+
+  it('leaves the block keymap off with `blockKeymap` false on the Editor', async () => {
+    const { editor } = await mountHandle({ editorProps: { blockKeymap: false } })
+
+    editor().commands.setTextSelection(2)
+    altShift('ArrowDown')
+    await settle()
+
+    expect(editor().getHTML()).toBe('<p>One</p><p>Two</p>')
+  })
+
+  it('turns the block keymap off again when it unmounts', async () => {
+    const { isShown, editor } = await mountHandle()
+
+    isShown.value = false
+    await settle()
+    editor().commands.setTextSelection(2)
+    altShift('ArrowDown')
+    await settle()
+
+    expect(editor().getHTML()).toBe('<p>One</p><p>Two</p>')
   })
 
   it('hands `select` to a custom handle', async () => {

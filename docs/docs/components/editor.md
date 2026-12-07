@@ -112,7 +112,11 @@ The editor loads the starter kit (paragraphs, headings, lists, quotes, code, lin
 
 ## Keyboard shortcuts
 
-Besides tiptap's formatting shortcuts, Alt+Shift+Up and Alt+Shift+Down move the top-level block at the cursor up or down. It is the keyboard way to do what an [EditorDragHandle](/docs/components/editor-drag-handle) does.
+Besides tiptap's formatting shortcuts, Alt+Shift+Up and Alt+Shift+Down can move the top-level block at the cursor up or down. It is the keyboard way to do what an [EditorDragHandle](/docs/components/editor-drag-handle) does.
+
+The chord is on while an EditorDragHandle is mounted in the editor. On macOS the same keys select to the start or end of a paragraph, so an editor without a grip leaves them alone. Set `block-keymap` to `true` to turn the chord on without a grip, or to `false` to turn it off with one.
+
+Screen readers hear "Moved block up", "Moved block down" or "Can't move block" after each press.
 
 ## Examples
 
@@ -121,6 +125,37 @@ Besides tiptap's formatting shortcuts, Alt+Shift+Up and Alt+Shift+Down move the 
 The `footer` slot reads the document from `editor`. Here it counts characters against a limit and turns red past it.
 
 <ComponentPreview name="editor/character-count" />
+
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The Editor component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/editor/editor.css)):
+
+#### Base Classes
+
+- `.h-editor` - The field around the toolbar, the document and the footer
+
+#### Element Classes
+
+- `.h-editor__viewport` - The scrolling area
+- `.h-editor__content` - The document, with its headings, lists, quotes, code, links, mentions and images
+- `.h-editor__footer` - The bottom row
+
+#### Variant Classes
+
+- `.h-editor--secondary` - The default fill, without a shadow
+
+The `primary` variant adds no class.
+
+#### State Classes
+
+- `.h-editor--disabled` - A disabled editor, dimmed
+- `.h-editor__content--placeholder-first-line` - Shows the placeholder in an empty document only
+
+The document shares its heading, link, code, list and quote rules with [Markdown](/docs/components/markdown#css-classes).
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API Reference
 

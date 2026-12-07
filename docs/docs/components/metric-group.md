@@ -63,6 +63,26 @@ The group is a plain container. Each `Metric` keeps its own `dl` semantics. `sta
 | -------- | -------------- | ------------------------------------------- |
 | `base`   | `metric-group` | Root, with `data-stacked`, and the dividers |
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The MetricGroup component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/metric-group/metric-group.css)):
+
+#### Base Classes
+
+- `.h-metric-group` - Rounded surface holding a row of equal-width metrics, with inset dividers between them
+
+#### Stacked Classes
+
+- `.h-metric-group--stacked` - A column with full-width dividers
+- `.h-metric-group--stacked-sm` - A column below 640px
+- `.h-metric-group--stacked-md` - A column below 768px
+- `.h-metric-group--stacked-lg` - A column below 1024px
+- `.h-metric-group--stacked-xl` - A column below 1280px
+
+The default row adds no class. The group restyles each Metric inside it: no radius and no shadow of its own.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

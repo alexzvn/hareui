@@ -61,6 +61,17 @@ export type ScrollAreaProps<T = unknown> = {
    */
   as?: PrimitiveProps['as']
   /**
+   * The element to render the list of items (or the content) as, such as `ul` or `ol`.
+   * @defaultValue 'div'
+   */
+  listAs?: string
+  /**
+   * The element to wrap each item in, such as `li`. Virtualized, a wrapper other than `div` gets `aria-setsize` and
+   * `aria-posinset`, so the position in the full list is announced.
+   * @defaultValue 'div'
+   */
+  itemAs?: string
+  /**
    * The scroll direction.
    * @defaultValue 'vertical'
    */

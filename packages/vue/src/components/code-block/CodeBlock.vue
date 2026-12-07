@@ -64,7 +64,7 @@
       <!-- The content stays on one line: any whitespace between tags inside <pre> renders. -->
       <pre
         :class="ui.pre()"
-      ><code :style="gutterStyle" :class="ui.content()"><span v-for="(line, index) in lines" :key="index" data-slot="code-block-line" :data-highlighted="highlightedLines.has(index + 1) || undefined" :class="ui.line()"><span v-if="lineNumbers" aria-hidden="true" data-slot="code-block-line-number" :class="ui.lineNumber()">{{ index + 1 }}</span><span v-for="(token, tokenIndex) in line" :key="tokenIndex" :style="token.style" :class="tokenClass">{{ token.content }}</span></span></code></pre>
+      ><code :style="gutterStyle" :class="ui.content()"><span v-for="(line, index) in lines" :key="index" data-slot="code-block-line" :data-highlighted="highlightedLines.has(index + 1) || undefined" :class="ui.line()"><span v-if="lineNumbers" aria-hidden="true" data-slot="code-block-line-number" :class="ui.lineNumber({ class: 'select-none' })">{{ index + 1 }}</span><span v-for="(token, tokenIndex) in line" :key="tokenIndex" :style="token.style" :class="tokenClass">{{ token.content }}</span></span></code></pre>
     </ScrollShadow>
   </div>
 </template>

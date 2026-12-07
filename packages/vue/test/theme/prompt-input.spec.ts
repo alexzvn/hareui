@@ -4,16 +4,52 @@ import { describe, expect, it } from 'vitest'
 import PromptInput from '@/components/prompt-input/PromptInput.vue'
 
 describe('PromptInput theme', () => {
-  const queueActions = (queueActions?: 'hover' | 'always') =>
-    mount(PromptInput, { props: { queue: [{ text: 'Later' }], queueActions } }).get(
-      '[data-slot=prompt-input-queue-send]',
-    ).element.parentElement!.classList
+  it('maps the parts to BEM classes, with no modifier for the defaults', () => {
+    const wrapper = mount(PromptInput, { props: { queue: [{ text: 'Later' }] } })
 
-  it('hides queue actions until hover by default', () => {
-    expect(queueActions()).toContain('[@media(hover:hover)]:opacity-0')
+    expect(wrapper.classes()).toEqual(['h-prompt-input'])
+
+    expect(wrapper.get('[data-slot=prompt-input-shell]').classes()).toEqual([
+      'h-prompt-input__shell',
+    ])
+
+    expect(wrapper.get('[data-slot=prompt-input-textarea]').classes()).toEqual([
+      'h-prompt-input__textarea',
+    ])
+
+    expect(wrapper.get('[data-slot=prompt-input-queue-item]').classes()).toEqual([
+      'h-prompt-input__queue-item',
+    ])
   })
 
-  it('always shows queue actions with queueActions="always"', () => {
-    expect(queueActions('always')).not.toContain('[@media(hover:hover)]:opacity-0')
+  it('puts the variant, size, layout and state modifiers on the root', () => {
+    const wrapper = mount(PromptInput, {
+      props: {
+        variant: 'secondary',
+        size: 'lg',
+        layout: 'inline',
+        queueActions: 'always',
+        disabled: true,
+      },
+    })
+
+    expect(wrapper.classes()).toEqual([
+      'h-prompt-input',
+      'h-prompt-input--secondary',
+      'h-prompt-input--lg',
+      'h-prompt-input--inline',
+      'h-prompt-input--queue-actions-always',
+      'h-prompt-input--disabled',
+    ])
+  })
+
+  it('marks the attach and send buttons', () => {
+    const wrapper = mount(PromptInput, { props: { files: [] } })
+
+    expect(wrapper.get('[data-slot=prompt-input-action]').classes()).toContain(
+      'h-prompt-input__action',
+    )
+
+    expect(wrapper.get('[data-slot=prompt-input-send]').classes()).toContain('h-prompt-input__send')
   })
 })

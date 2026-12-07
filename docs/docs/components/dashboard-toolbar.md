@@ -64,6 +64,21 @@ Each rendered element carries a `data-slot` attribute, so you can target it with
 | `left`   | `dashboard-toolbar-left`  | Content at the start |
 | `right`  | `dashboard-toolbar-right` | Content at the end   |
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The DashboardToolbar component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/dashboard-toolbar/dashboard-toolbar.css)):
+
+#### Base Classes
+
+- `.h-dashboard-toolbar` - Bordered row that scrolls sideways with no visible scrollbar
+
+#### Element Classes
+
+- `.h-dashboard-toolbar__left` - Content at the start
+- `.h-dashboard-toolbar__right` - Content at the end
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### DashboardToolbar Props

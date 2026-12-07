@@ -1,0 +1,67 @@
+.h-chart {
+  @apply relative w-full;
+}
+
+.h-chart__surface {
+  @apply block overflow-visible rounded-sm outline-none;
+}
+
+.h-chart__grid {
+  @apply stroke-muted [stroke-opacity:0.15];
+}
+
+.h-chart__axis-line,
+.h-chart__tick-line {
+  @apply stroke-none;
+}
+
+.h-chart__tick,
+.h-chart__label {
+  @apply fill-muted text-[10px];
+}
+
+.h-chart__cursor {
+  &[data-kind='line'] {
+    @apply fill-none stroke-muted [stroke-dasharray:4_4] [stroke-width:1px];
+  }
+
+  &[data-kind='band'] {
+    @apply fill-current stroke-none opacity-5;
+  }
+}
+
+.h-chart__active-dot {
+  @apply stroke-surface [stroke-width:2px];
+}
+
+.h-chart__tooltip {
+  @apply z-10;
+}
+
+.h-chart__polar-grid {
+  @apply fill-none stroke-muted [stroke-opacity:0.2];
+}
+
+.h-chart__angle-tick {
+  @apply fill-muted text-[11px];
+}
+
+.h-chart__radius-axis-line {
+  @apply fill-none stroke-muted/40;
+}
+
+.h-chart__radius-tick {
+  @apply fill-muted text-[10px];
+}
+
+.h-chart__sector {
+  @apply outline-none;
+}
+
+.h-chart__radial-bar-background {
+  @apply fill-default;
+}
+
+.h-chart__center {
+  @apply flex w-max flex-col items-center justify-center text-center;
+}

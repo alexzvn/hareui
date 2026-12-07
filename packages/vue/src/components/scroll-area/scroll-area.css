@@ -1,0 +1,11 @@
+.h-scroll-area {
+  @apply relative scrollbar outline-none;
+}
+
+.h-scroll-area__viewport {
+  @apply relative flex flex-col;
+}
+
+.h-scroll-area__viewport--horizontal {
+  @apply flex-row;
+}

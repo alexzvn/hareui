@@ -1,0 +1,89 @@
+.h-native-select {
+  @apply inline-flex flex-col gap-1;
+
+  & [data-slot='description'] {
+    @apply px-1;
+  }
+
+  &[data-invalid='true'] [data-slot='description'] {
+    @apply hidden;
+  }
+
+  & [data-slot='label'] {
+    @apply w-fit;
+  }
+}
+
+.h-native-select__trigger {
+  @apply relative flex;
+}
+
+.h-native-select__select {
+  @apply h-9 w-full min-w-0 cursor-(--cursor-interactive) appearance-none truncate rounded-field py-2 ps-3 pe-8 text-sm text-field-foreground shadow-field outline-none;
+  @apply border-(length:--border-width-field) border-(--field-border);
+
+  --native-select-bg: var(--field-background, var(--default));
+  --native-select-bg-hover: var(--field-hover);
+  --native-select-bg-focus: var(--field-focus);
+  --native-select-bg-current: var(--native-select-bg);
+  background-color: var(--native-select-bg-current);
+
+  transition:
+    background-color 150ms var(--ease-smooth),
+    border-color 150ms var(--ease-smooth),
+    box-shadow 150ms var(--ease-out);
+  @apply motion-reduce:transition-none;
+
+  &[data-placeholder='true'] {
+    @apply text-field-placeholder;
+  }
+
+  & option {
+    @apply text-foreground;
+  }
+
+  &:hover:not(:focus) {
+    @media (hover: hover) {
+      --native-select-bg-current: var(--native-select-bg-hover);
+      border-color: var(--field-border-hover);
+    }
+  }
+
+  &:focus {
+    --native-select-bg-current: var(--native-select-bg-focus);
+    border-color: var(--field-border-focus);
+  }
+
+  [data-slot='native-select'][data-invalid='true'] & {
+    --native-select-bg-current: var(--native-select-bg-focus);
+    border-color: var(--color-field-border-invalid);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    @apply status-disabled;
+  }
+}
+
+.h-native-select__select--secondary {
+  @apply shadow-none;
+  --native-select-bg: var(--default);
+  --native-select-bg-hover: var(--default-hover);
+  --native-select-bg-focus: var(--default);
+}
+
+.h-native-select__indicator {
+  @apply pointer-events-none absolute inset-y-0 end-2 flex items-center justify-center text-field-placeholder;
+
+  & > svg {
+    @apply size-4;
+  }
+}
+
+.h-native-select--full-width {
+  @apply w-full;
+
+  & .h-native-select__trigger {
+    @apply w-full;
+  }
+}

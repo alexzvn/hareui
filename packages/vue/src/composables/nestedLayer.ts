@@ -29,6 +29,8 @@ export type LayerDismissPolicy = {
 
 const LAYER_SELECTOR = '[data-dismissable-layer]'
 
+const TOP_LAYER_SELECTOR = '[data-top-layer]'
+
 /**
  * Reka's `TOOLTIP_OPEN` document event (reka-ui doesn't export it): dispatching it closes every open Tooltip at once.
  */
@@ -90,7 +92,9 @@ const isKeptOpen = (event: Event, policy: LayerDismissPolicy): boolean => {
 }
 
 const isInLayerStack = (layer: Element | null, target: EventTarget | null): boolean =>
-  !!layer && target instanceof Element && isInLayerOrAbove(layer, target)
+  !!layer &&
+  target instanceof Element &&
+  (isInLayerOrAbove(layer, target) || !!target.closest(TOP_LAYER_SELECTOR))
 
 /** Whether Escape dismisses the Layer. */
 export const shouldDismissOnEscape = (policy: LayerDismissPolicy): boolean =>

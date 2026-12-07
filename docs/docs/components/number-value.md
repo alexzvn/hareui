@@ -114,6 +114,18 @@ Every digit takes the same width, so amounts in a right-aligned column line up a
 | `value`  | `number-value-value`  | The formatted number or the default slot |
 | `suffix` | `number-value-suffix` | Wrapper around the `suffix` slot         |
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The NumberValue component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/number-value/number-value.css)):
+
+#### Base Classes
+
+- `.h-number-value` - Tabular numerals
+
+The prefix, value and suffix parts add no class.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

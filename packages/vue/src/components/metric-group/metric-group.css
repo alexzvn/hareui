@@ -1,0 +1,52 @@
+.h-metric-group {
+  @apply flex flex-row overflow-hidden rounded-2xl bg-surface shadow-surface;
+
+  & > [data-slot='metric'] {
+    @apply relative min-w-0 flex-1 rounded-none shadow-none;
+  }
+
+  & > [data-slot='metric'] + [data-slot='metric']::before {
+    @apply absolute inset-y-4 start-0 w-px bg-separator;
+    content: '';
+  }
+}
+
+.h-metric-group--stacked {
+  @apply flex-col;
+
+  & > [data-slot='metric'] + [data-slot='metric']::before {
+    @apply inset-x-0 top-0 bottom-auto h-px w-auto;
+  }
+}
+
+.h-metric-group--stacked-sm {
+  @apply max-sm:flex-col;
+
+  & > [data-slot='metric'] + [data-slot='metric']::before {
+    @apply max-sm:inset-x-0 max-sm:top-0 max-sm:bottom-auto max-sm:h-px max-sm:w-auto;
+  }
+}
+
+.h-metric-group--stacked-md {
+  @apply max-md:flex-col;
+
+  & > [data-slot='metric'] + [data-slot='metric']::before {
+    @apply max-md:inset-x-0 max-md:top-0 max-md:bottom-auto max-md:h-px max-md:w-auto;
+  }
+}
+
+.h-metric-group--stacked-lg {
+  @apply max-lg:flex-col;
+
+  & > [data-slot='metric'] + [data-slot='metric']::before {
+    @apply max-lg:inset-x-0 max-lg:top-0 max-lg:bottom-auto max-lg:h-px max-lg:w-auto;
+  }
+}
+
+.h-metric-group--stacked-xl {
+  @apply max-xl:flex-col;
+
+  & > [data-slot='metric'] + [data-slot='metric']::before {
+    @apply max-xl:inset-x-0 max-xl:top-0 max-xl:bottom-auto max-xl:h-px max-xl:w-auto;
+  }
+}

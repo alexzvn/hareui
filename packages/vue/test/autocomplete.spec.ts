@@ -110,10 +110,13 @@ describe('Autocomplete', () => {
     const { wrapper } = setup({ clearable: true, defaultValue: 'florida' })
     const clear = wrapper.get('[data-slot=autocomplete-clear-button]')
     expect(clear.attributes('data-empty')).toBeUndefined()
+    expect(clear.attributes('inert')).toBeUndefined()
     await clear.trigger('click')
     await flush()
     expect(wrapper.get(value).attributes('data-placeholder')).toBe('true')
     expect(clear.attributes('data-empty')).toBe('true')
+
+    expect(clear.element.hasAttribute('inert')).toBe(true)
     expect(wrapper.emitted('clear')).toHaveLength(1)
     expect(document.querySelector('[role=listbox]')).toBeNull()
     wrapper.unmount()

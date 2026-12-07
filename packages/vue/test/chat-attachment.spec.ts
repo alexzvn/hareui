@@ -1,6 +1,6 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
-import { h, nextTick } from 'vue'
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import ChatAttachment from '@/components/chat-attachment/ChatAttachment.vue'
 import ChatAttachmentGroup from '@/components/chat-attachment/ChatAttachmentGroup.vue'
@@ -100,7 +100,6 @@ describe('chat-attachment', () => {
     expect(wrapper.find('[data-slot=chat-attachment-icon]').exists()).toBe(false)
     expect(name.find('[data-slot=text-shimmer]').exists()).toBe(true)
     expect(wrapper.find('[data-slot=chat-attachment-overlay]').exists()).toBe(false)
-    expect(wrapper.find('[aria-live=polite]').text()).toBe('Uploading')
   })
 
   it('dims a thumbnail behind a spinner while uploading', () => {
@@ -108,6 +107,35 @@ describe('chat-attachment', () => {
 
     expect(wrapper.find('[data-slot=chat-attachment-overlay]').exists()).toBe(true)
     expect(wrapper.find('[data-slot=text-shimmer]').exists()).toBe(false)
+  })
+
+  it('says a file card failed under its name, and marks a failed thumbnail with an icon', () => {
+    const card = mount(ChatAttachment, { props: { part: pdfPart, status: 'error' } })
+
+    expect(card.find('[data-slot=chat-attachment-size]').text()).toBe('Upload failed')
+
+    const thumbnail = mount(ChatAttachment, { props: { part: imagePart, status: 'error' } })
+    const error = thumbnail.get('[data-slot=chat-attachment-error]')
+
+    expect(error.attributes('role')).toBe('img')
+    expect(error.attributes('aria-label')).toBe('Upload failed')
+    expect(error.find('svg').exists()).toBe(true)
+  })
+
+  it('never leaves a thumbnail without alt text', async () => {
+    const unnamed = { ...imagePart, filename: undefined }
+    const wrapper = mount(ChatAttachment, { props: { part: unnamed } })
+    const alt = () => wrapper.get('img').attributes('alt')
+
+    expect(alt()).toBe('Image attachment')
+
+    await wrapper.setProps({ alt: '' })
+
+    expect(alt()).toBe('Image attachment')
+
+    await wrapper.setProps({ alt: 'Whiteboard sketch' })
+
+    expect(alt()).toBe('Whiteboard sketch')
   })
 
   it('renders a custom icon in place of the format icon', () => {
@@ -177,6 +205,112 @@ describe('chat-attachment-group', () => {
 
     expect(wrapper.findAll('[data-slot=chat-attachment-remove]')).toHaveLength(1)
   })
+
+  const Composer = defineComponent({
+    props: { names: { type: Array as () => string[], required: true } },
+    emits: ['empty'],
+    setup(props, { emit }) {
+      const items = ref(props.names.map((name) => ({ name })))
+
+      return () =>
+        h(ChatAttachmentGroup, {
+          items: items.value,
+          removable: true,
+          onRemove: (index: number) => items.value.splice(index, 1),
+          onEmpty: () => emit('empty'),
+        })
+    },
+  })
+
+  const removeFocused = async (wrapper: ReturnType<typeof mount>, index: number) => {
+    const button = wrapper.findAll<HTMLButtonElement>('[data-slot=chat-attachment-remove]')[index]!
+
+    button.element.focus()
+    await button.trigger('click')
+    await flushPromises()
+  }
+
+  const focusedLabel = () => document.activeElement?.getAttribute('aria-label')
+
+  it('moves focus to the next remove button, or the previous one after the last', async () => {
+    const wrapper = mount(Composer, {
+      props: { names: ['a.pdf', 'b.pdf', 'c.pdf'] },
+      attachTo: document.body,
+    })
+
+    await removeFocused(wrapper, 1)
+
+    expect(focusedLabel()).toBe('Remove c.pdf')
+
+    await removeFocused(wrapper, 1)
+
+    expect(focusedLabel()).toBe('Remove a.pdf')
+
+    wrapper.unmount()
+  })
+
+  it('emits empty when the last attachment is removed', async () => {
+    const wrapper = mount(Composer, { props: { names: ['a.pdf'] }, attachTo: document.body })
+
+    await removeFocused(wrapper, 0)
+
+    expect(wrapper.emitted('empty')).toHaveLength(1)
+
+    wrapper.unmount()
+  })
+
+  describe('announcements', () => {
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    const live = (wrapper: ReturnType<typeof mount>) =>
+      wrapper.get('[data-slot=chat-attachment-group-live]')
+
+    it('announces each upload step once in one live region, named after the file', async () => {
+      vi.useFakeTimers()
+
+      const wrapper = mount(ChatAttachmentGroup, {
+        props: { items: [{ name: 'a.pdf', status: 'uploading' as const }] },
+      })
+
+      expect(wrapper.findAll('[aria-live]')).toHaveLength(1)
+      expect(live(wrapper).attributes('aria-live')).toBe('polite')
+      expect(live(wrapper).text()).toBe('')
+
+      vi.advanceTimersByTime(100)
+      await nextTick()
+
+      expect(live(wrapper).text()).toBe('Uploading a.pdf')
+
+      await wrapper.setProps({ items: [{ name: 'a.pdf', status: 'idle' as const }] })
+
+      expect(live(wrapper).text()).toBe('a.pdf uploaded')
+
+      await wrapper.setProps({
+        items: [{ name: 'a.pdf' }, { name: 'b.png', status: 'uploading' as const }],
+      })
+
+      expect(live(wrapper).text()).toBe('Uploading b.png')
+
+      await wrapper.setProps({
+        items: [{ name: 'a.pdf' }, { name: 'b.png', status: 'error' as const }],
+      })
+
+      expect(live(wrapper).text()).toBe('Upload of b.png failed')
+    })
+
+    it("stays quiet for attachments that arrive uploaded, such as a message's", async () => {
+      vi.useFakeTimers()
+
+      const wrapper = mount(ChatAttachmentGroup, { props: { parts: [imagePart, pdfPart] } })
+
+      vi.advanceTimersByTime(100)
+      await nextTick()
+
+      expect(live(wrapper).text()).toBe('')
+    })
+  })
 })
 
 describe('chat-attachment-input', () => {
@@ -191,6 +325,14 @@ describe('chat-attachment-input', () => {
     expect(wrapper.emitted('select')).toEqual([[[png]]])
   })
 
+  it('emits the files outside accept as reject', async () => {
+    const wrapper = mount(ChatAttachmentInput, { props: { accept: 'image/*' } })
+
+    await dispatch(wrapper, 'drop', [png, txt])
+
+    expect(wrapper.emitted('reject')).toEqual([[[txt], 'accept']])
+  })
+
   it('keeps the first file when multiple is off and ignores drops when disabled', async () => {
     const wrapper = mount(ChatAttachmentInput, { props: { multiple: false } })
 
@@ -202,6 +344,14 @@ describe('chat-attachment-input', () => {
     await dispatch(wrapper, 'drop', [txt])
 
     expect(wrapper.emitted('select')).toHaveLength(1)
+  })
+
+  it('emits the files after the first as reject when multiple is off', async () => {
+    const wrapper = mount(ChatAttachmentInput, { props: { multiple: false } })
+
+    await dispatch(wrapper, 'drop', [png, txt])
+
+    expect(wrapper.emitted('reject')).toEqual([[[txt], 'multiple']])
   })
 
   it('emits the accepted files of a paste and leaves text pastes alone', async () => {

@@ -15,6 +15,12 @@ export type DisclosureProps = {
    * @defaultValue 'div'
    */
   as?: PrimitiveProps['as']
+  /**
+   * The heading level that wraps the trigger. Pass `false` to render the trigger without a heading, for disclosures
+   * that aren't part of the page's outline.
+   * @defaultValue 3
+   */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | false
   /** Text rendered by the default trigger. Ignored when `#trigger` is used. */
   title?: string
   /**

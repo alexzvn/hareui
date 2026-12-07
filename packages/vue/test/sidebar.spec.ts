@@ -5,6 +5,7 @@ import { h, ref } from 'vue'
 import NavigationMenu from '@/components/navigation-menu/NavigationMenu.vue'
 import type { SidebarProps } from '@/components/sidebar/Sidebar.types'
 import Sidebar from '@/components/sidebar/Sidebar.vue'
+import { createHareUI } from '@/config'
 
 import { expectAccessible } from './a11y'
 import { settle } from './settle'
@@ -431,6 +432,54 @@ describe('Sidebar', () => {
 
       expect(isOpen.value).toBe(true)
       expect(sidebar().dataset.state).toBe('expanded')
+      wrapper.unmount()
+    })
+  })
+
+  describe('collapsed content is inert', () => {
+    const container = () => sidebar().querySelector<HTMLElement>('[data-slot=sidebar-container]')!
+    const part = (slot: string) => sidebar().querySelector<HTMLElement>(`[data-slot=${slot}]`)!
+
+    const mountUnstyled = (props: SidebarProps & { open?: boolean }) =>
+      mount(Sidebar, {
+        props: { title: 'Northwind', ...props },
+        slots: { default: () => h('a', { href: '#overview' }, 'Overview'), actions: () => 'Menu' },
+        attachTo: document.body,
+        global: { plugins: [createHareUI({ unstyled: true })] },
+      })
+
+    it('makes a collapsed offcanvas sidebar inert, and the expanded one not', async () => {
+      const { wrapper } = mountSidebar({ open: false })
+      await settle()
+
+      expect(container().hasAttribute('inert')).toBe(true)
+
+      await wrapper.setProps({ open: true })
+      expect(container().hasAttribute('inert')).toBe(false)
+      wrapper.unmount()
+    })
+
+    it('keeps a collapsed offcanvas sidebar inert under unstyled', async () => {
+      const wrapper = mountUnstyled({ open: false })
+      await settle()
+
+      expect(container().hasAttribute('inert')).toBe(true)
+      expect(container().querySelector('a')?.closest('[inert]')).toBe(container())
+      wrapper.unmount()
+    })
+
+    it('makes the title and actions of a collapsed icon sidebar inert under unstyled, not the body', async () => {
+      const wrapper = mountUnstyled({ open: false, collapsible: 'icon' })
+      await settle()
+
+      expect(container().hasAttribute('inert')).toBe(false)
+      expect(part('sidebar-wrapper').hasAttribute('inert')).toBe(true)
+      expect(part('sidebar-actions').hasAttribute('inert')).toBe(true)
+      expect(part('sidebar-body').closest('[inert]')).toBeNull()
+
+      await wrapper.setProps({ open: true })
+      expect(part('sidebar-wrapper').hasAttribute('inert')).toBe(false)
+      expect(part('sidebar-actions').hasAttribute('inert')).toBe(false)
       wrapper.unmount()
     })
   })

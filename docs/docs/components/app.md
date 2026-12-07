@@ -108,6 +108,16 @@ import { fr } from '@hareui/vue/locale'
 const myFr = defineLocale({ ...fr, messages: { ...fr.messages, toc: { title: 'Sommaire' } } })
 ```
 
+Three labels count something and take one form per plural category instead of one string:
+`dragAndDrop.items`, `dragAndDrop.startedMany` and `editorMenu.results`. Every other label is a plain string.
+
+```ts
+messages: { dragAndDrop: { items: { one: '{count} élément', other: '{count} éléments' } } }
+```
+
+`Intl.PluralRules` picks the form from the locale's `code`, so give the categories your language uses, such as
+`few` and `many`. `other` is required, and a missing category falls back to it.
+
 #### Document Language
 
 `App` can't set attributes on `<html>`. Set `lang` there yourself, since screen readers pick their

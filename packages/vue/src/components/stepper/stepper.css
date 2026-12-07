@@ -1,0 +1,187 @@
+.h-stepper {
+  @apply flex gap-4;
+  --stepper-separator-size: 2px;
+  --stepper-inactive-border: var(--border);
+  --stepper-inactive-fg: var(--muted);
+  --stepper-indicator-size: 28px;
+  --stepper-vertical-gap: 16px;
+  --stepper-active-color: var(--accent);
+  --stepper-complete-color: var(--accent);
+  --stepper-complete-fg: var(--accent-foreground);
+}
+
+.h-stepper__header {
+  @apply m-0 flex list-none p-0;
+}
+
+.h-stepper__item {
+  @apply relative flex flex-col;
+}
+
+.h-stepper__trigger {
+  @apply relative z-10 flex rounded-lg bg-transparent p-0 outline-none no-highlight;
+  @apply transition-colors duration-100 motion-reduce:transition-none;
+  @apply enabled:cursor-(--cursor-interactive) enabled:active:opacity-80 enabled:data-[pressed=true]:opacity-80;
+}
+
+.h-stepper__indicator {
+  @apply flex size-(--stepper-indicator-size) shrink-0 items-center justify-center rounded-full border-2 border-solid bg-transparent text-xs font-semibold;
+  @apply data-[state=inactive]:border-(--stepper-inactive-border) data-[state=inactive]:text-(--stepper-inactive-fg);
+  @apply data-[state=active]:border-(--stepper-active-color) data-[state=active]:text-(--stepper-active-color);
+  @apply data-[state=completed]:border-(--stepper-complete-color) data-[state=completed]:bg-(--stepper-complete-color) data-[state=completed]:text-(--stepper-complete-fg) data-[state=completed]:shadow-sm;
+  @apply data-[state=completed]:not-data-[settled=true]:animate-stepper-complete motion-reduce:animate-none;
+}
+
+@media (hover: hover) {
+  .h-stepper__trigger:enabled:hover .h-stepper__indicator {
+    @apply opacity-80;
+  }
+}
+
+.h-stepper__check {
+  @apply w-[44%] shrink-0 [stroke-dasharray:22];
+  @apply not-data-[settled=true]:animate-stepper-check motion-reduce:animate-none;
+}
+
+.h-stepper__separator {
+  @apply absolute overflow-hidden bg-separator;
+}
+
+.h-stepper__separator-fill {
+  @apply absolute inset-0 bg-(--stepper-complete-color) transition-[scale] duration-300 ease-[ease] motion-reduce:transition-none;
+}
+
+.h-stepper__wrapper {
+  @apply flex flex-col;
+}
+
+.h-stepper__title {
+  @apply text-xs leading-tight font-medium text-foreground transition-colors duration-300 ease-[ease] motion-reduce:transition-none;
+  @apply data-[state=inactive]:text-muted;
+}
+
+.h-stepper__description {
+  @apply mt-0.5 text-xs leading-snug text-muted transition-colors duration-300 ease-[ease] motion-reduce:transition-none;
+  @apply data-[state=inactive]:opacity-60;
+}
+
+.h-stepper__content {
+  @apply min-w-0 flex-1;
+}
+
+.h-stepper--horizontal {
+  @apply flex-col;
+
+  & > .h-stepper__header {
+    @apply items-start;
+
+    .h-stepper__item {
+      @apply flex-1 items-center;
+    }
+
+    .h-stepper__trigger {
+      @apply flex-col items-center gap-1.5;
+    }
+
+    .h-stepper__separator {
+      @apply top-[calc(var(--stepper-indicator-size)/2-var(--stepper-separator-size)/2)] h-(--stepper-separator-size);
+      @apply start-[calc(50%+var(--stepper-indicator-size)/2)] end-[calc(-50%+var(--stepper-indicator-size)/2)];
+    }
+
+    .h-stepper__separator-fill {
+      @apply origin-left scale-x-(--stepper-separator-progress) rtl:origin-right;
+    }
+
+    .h-stepper__wrapper {
+      @apply items-center text-center;
+    }
+  }
+}
+
+.h-stepper--vertical {
+  @apply flex-wrap;
+
+  & > .h-stepper__header {
+    @apply flex-col;
+
+    .h-stepper__item {
+      @apply pb-(--stepper-vertical-gap) last:pb-0;
+    }
+
+    .h-stepper__trigger {
+      @apply flex-row items-start gap-2.5 text-start;
+    }
+
+    .h-stepper__separator {
+      @apply top-(--stepper-indicator-size) bottom-0 w-(--stepper-separator-size);
+      @apply start-[calc(var(--stepper-indicator-size)/2-var(--stepper-separator-size)/2)];
+    }
+
+    .h-stepper__separator-fill {
+      @apply origin-top scale-y-(--stepper-separator-progress);
+    }
+
+    .h-stepper__wrapper {
+      @apply min-h-(--stepper-indicator-size) items-start text-start;
+    }
+  }
+
+  & > .h-stepper__content {
+    @apply basis-64;
+  }
+}
+
+.h-stepper--sm {
+  --stepper-indicator-size: 22px;
+  --stepper-vertical-gap: 12px;
+
+  & > .h-stepper__header {
+    .h-stepper__indicator {
+      @apply text-[10px] [line-height:inherit];
+    }
+
+    .h-stepper__description {
+      @apply text-[10px];
+    }
+
+    .h-stepper__title {
+      @apply text-[11px];
+    }
+  }
+}
+
+.h-stepper--lg {
+  --stepper-indicator-size: 36px;
+  --stepper-vertical-gap: 24px;
+
+  & > .h-stepper__header {
+    .h-stepper__indicator,
+    .h-stepper__title {
+      @apply text-sm;
+    }
+  }
+}
+
+.h-stepper--success {
+  --stepper-active-color: var(--success);
+  --stepper-complete-color: var(--success);
+  --stepper-complete-fg: var(--success-foreground);
+}
+
+.h-stepper--warning {
+  --stepper-active-color: var(--warning);
+  --stepper-complete-color: var(--warning);
+  --stepper-complete-fg: var(--warning-foreground);
+}
+
+.h-stepper--danger {
+  --stepper-active-color: var(--danger);
+  --stepper-complete-color: var(--danger);
+  --stepper-complete-fg: var(--danger-foreground);
+}
+
+.h-stepper--default {
+  --stepper-active-color: var(--foreground);
+  --stepper-complete-color: var(--foreground);
+  --stepper-complete-fg: var(--background);
+}

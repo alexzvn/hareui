@@ -12,6 +12,7 @@
     :align="align"
     :side-offset="sideOffset"
     :portal="portal"
+    :label="t('editorMenu.mentions')"
     :ui="ui"
     data-slot="editor-mention-menu"
     @select="select"

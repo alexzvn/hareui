@@ -1,0 +1,22 @@
+.h-editor-drag-handle {
+  @apply hidden items-center justify-center sm:flex;
+  transition:
+    top 200ms var(--ease-out-quart),
+    left 200ms var(--ease-out-quart),
+    opacity 150ms var(--ease-smooth),
+    visibility 150ms var(--ease-smooth);
+  @apply motion-reduce:transition-none;
+
+  &[style*='visibility: hidden'] {
+    @apply opacity-0;
+  }
+}
+
+.h-editor-drag-handle__block {
+  transition: transform 200ms var(--ease-out-quart);
+  @apply motion-reduce:transition-none;
+}
+
+.h-editor-drag-handle__block--dragged {
+  @apply opacity-40;
+}

@@ -1,0 +1,40 @@
+.h-select.h-inline-select {
+  @apply inline-flex shrink-0;
+  --inline-select-value-max-width: 12rem;
+  --inline-select-indicator-size: 0.75rem;
+}
+
+.h-select__trigger.h-inline-select__trigger {
+  @apply min-h-0 gap-2 rounded-md border-0 px-1 py-0.5 text-sm text-muted shadow-none;
+  --select-trigger-bg: transparent;
+  --select-trigger-bg-focus: transparent;
+
+  @apply transition-colors duration-100 motion-reduce:transition-none;
+
+  &:has([data-slot='select-indicator'], [data-slot='select-default-indicator']) {
+    @apply pe-1;
+  }
+
+  &:hover,
+  &[data-hovered='true'] {
+    @media (hover: hover) {
+      @apply text-foreground;
+    }
+  }
+}
+
+.h-select__value.h-inline-select__value {
+  @apply max-w-(--inline-select-value-max-width) truncate;
+}
+
+.h-select__indicator.h-inline-select__indicator {
+  @apply static my-0 size-(--inline-select-indicator-size) text-muted;
+
+  &[data-open='true'] {
+    @apply rotate-0;
+  }
+
+  & > svg {
+    @apply size-full;
+  }
+}

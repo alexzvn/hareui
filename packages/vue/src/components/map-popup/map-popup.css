@@ -1,0 +1,19 @@
+.h-map-popup {
+  @apply w-max max-w-68 min-w-0 rounded-3xl bg-overlay p-4 text-sm wrap-anywhere text-foreground shadow-overlay outline-none;
+
+  & > * {
+    @apply max-w-full min-w-0;
+  }
+}
+
+.h-map-popup--close-button {
+  @apply pe-10;
+}
+
+.h-map-popup__close {
+  @apply size-5;
+
+  & svg {
+    @apply size-3;
+  }
+}

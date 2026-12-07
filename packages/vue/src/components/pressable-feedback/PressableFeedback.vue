@@ -2,6 +2,7 @@
   <Primitive
     :as="as"
     v-bind="rootAttrs"
+    :aria-describedby="holdOptions ? holdDescriptionId : undefined"
     :data-hovered="state.isHovered ? 'true' : undefined"
     :data-pressed="state.isPressed ? 'true' : undefined"
     :data-holding="slotProps.holding ? 'true' : undefined"
@@ -48,14 +49,19 @@
         '--pressable-feedback-hover-opacity': highlightOptions.hoverOpacity,
         '--pressable-feedback-pressed-opacity': highlightOptions.pressedOpacity,
       }"
-      :class="ui.highlight()"
+      :class="ui.highlight({ class: OVERLAY_CLASS })"
     />
 
     <slot v-bind="slotProps" />
 
+    <span v-if="holdOptions" :id="holdDescriptionId" hidden>{{
+      t('pressableFeedback.holdInstructions')
+    }}</span>
+
     <span
       v-if="holdOptions"
       aria-hidden="true"
+      inert
       data-slot="pressable-feedback-hold"
       :data-state="state.hold"
       :data-sweep="holdOptions.sweep"
@@ -63,7 +69,7 @@
         '--pressable-feedback-duration': `${holdOptions.duration}ms`,
         '--pressable-feedback-release-duration': `${holdOptions.releaseDuration}ms`,
       }"
-      :class="ui.hold()"
+      :class="ui.hold({ class: OVERLAY_CLASS })"
     >
       <slot name="hold" v-bind="slotProps">
         <slot v-bind="slotProps" />
@@ -73,6 +79,7 @@
     <span
       v-if="progressOptions"
       aria-hidden="true"
+      inert
       data-slot="pressable-feedback-progress"
       :data-state="state.progress"
       :data-sweep="progressOptions.sweep"
@@ -80,7 +87,7 @@
         '--pressable-feedback-duration': `${progressOptions.duration}ms`,
         '--pressable-feedback-release-duration': `${progressOptions.releaseDuration}ms`,
       }"
-      :class="ui.progress()"
+      :class="ui.progress({ class: OVERLAY_CLASS })"
     >
       <slot name="progress" v-bind="slotProps">
         <slot v-bind="slotProps" />
@@ -92,9 +99,11 @@
 <script setup lang="ts">
 import { defu } from 'defu'
 import { Primitive } from 'reka-ui'
-import { computed, onBeforeUnmount, shallowReactive, watch } from 'vue'
+import { computed, onBeforeUnmount, shallowReactive, useAttrs, useId, watch } from 'vue'
 
 import { useComponentUI } from '@/composables/useComponentUI'
+import { useLocale } from '@/composables/useLocale'
+import { announce } from '@/utils/announce'
 
 import type {
   PressableFeedbackEmits,
@@ -121,6 +130,10 @@ const props = withDefaults(defineProps<PressableFeedbackProps>(), {
 const emit = defineEmits<PressableFeedbackEmits>()
 
 defineSlots<PressableFeedbackSlots>()
+
+const attrs = useAttrs()
+const { t } = useLocale()
+const holdDescriptionId = useId()
 
 const RIPPLE_DEFAULTS: Required<PressableFeedbackRipple> = {
   duration: 150,
@@ -150,6 +163,8 @@ const PROGRESS_DEFAULTS: Required<PressableFeedbackProgress> = {
 }
 
 const PRESS_KEYS = new Set([' ', 'Enter'])
+
+const OVERLAY_CLASS = 'pointer-events-none absolute inset-0'
 
 // `true` turns an effect on with its defaults; an object overrides them key by key.
 const resolveOptions = <T extends object>(value: boolean | T, defaults: Required<T>) => {
@@ -194,6 +209,16 @@ const timers: Record<'hold' | 'progress' | 'reset', Timer> = {
 let pressPointerId: number | undefined
 let pressKey: string | undefined
 
+let isKeyActivation = false
+
+const markKeyActivation = () => {
+  isKeyActivation = true
+
+  setTimeout(() => {
+    isKeyActivation = false
+  })
+}
+
 const resetHold = () => {
   if (state.hold !== 'complete') return
 
@@ -221,16 +246,19 @@ const slotProps = computed((): PressableFeedbackSlotProps => ({
   reset,
 }))
 
+const confirmHold = () => {
+  state.hold = 'complete'
+  emit('confirm')
+  announce(t('pressableFeedback.confirmed'), 'polite')
+}
+
 const startHold = () => {
   const options = holdOptions.value
   if (!options || state.hold !== 'idle') return
 
   state.hold = 'holding'
 
-  timers.hold = setTimeout(() => {
-    state.hold = 'complete'
-    emit('confirm')
-  }, options.duration)
+  timers.hold = setTimeout(confirmHold, options.duration)
 }
 
 // Released before the full duration, the hold is cancelled and the overlay snaps back; released after it, a
@@ -289,9 +317,19 @@ const onContextMenu = (event: MouseEvent) => {
   if (state.isPressed && holdOptions.value) event.preventDefault()
 }
 
-const onClick = () => {
+const confirmVirtualClick = (event: MouseEvent) => {
+  if (!holdOptions.value || event.detail !== 0 || isKeyActivation || state.hold !== 'idle') return
+
+  confirmHold()
+  if (holdOptions.value.resetOnComplete) resetHold()
+}
+
+const onClick = (event: MouseEvent) => {
+  if (props.disabled) return
+  confirmVirtualClick(event)
+
   const options = progressOptions.value
-  if (props.disabled || !options || state.progress !== 'idle') return
+  if (!options || state.progress !== 'idle') return
 
   state.progress = 'progressing'
 
@@ -304,8 +342,22 @@ const onClick = () => {
 
 const isNativeButton = computed(() => props.as === 'button')
 
-// A plain element other than a button gets the button role and keys; a component handles its own.
-const isPlainElement = computed(() => typeof props.as === 'string' && !isNativeButton.value)
+const isLink = computed(() => props.as === 'a' && attrs.href != null)
+
+const isPlainElement = computed(
+  () => typeof props.as === 'string' && !isNativeButton.value && !isLink.value,
+)
+
+const SECTIONING_TAGS = new Set([
+  'article',
+  'aside',
+  'footer',
+  'form',
+  'header',
+  'main',
+  'nav',
+  'section',
+])
 
 // A component keeps its own `data-slot` (a `Button` inside a `ButtonGroup` is styled by it).
 const rootAttrs = computed(() => {
@@ -317,38 +369,37 @@ const rootAttrs = computed(() => {
     }
   }
 
+  if (isLink.value) {
+    return {
+      'data-slot': 'pressable-feedback',
+      'aria-disabled': props.disabled ? 'true' : undefined,
+    }
+  }
+
   if (!isPlainElement.value) return { disabled: props.disabled || undefined }
 
   return {
     'data-slot': 'pressable-feedback',
-    role: 'button',
+    role: SECTIONING_TAGS.has(props.as as string) ? undefined : 'button',
     tabindex: props.disabled ? -1 : 0,
     'aria-disabled': props.disabled ? 'true' : undefined,
   }
 })
 
-// Button keys on a plain element: Enter clicks on keydown, Space on keyup, and Space doesn't scroll the page. An
-// anchor with an `href` already clicks on Enter.
 const clickOnKeydown = (event: KeyboardEvent) => {
   if (!isPlainElement.value) return
 
-  if (event.key === ' ') {
-    event.preventDefault()
-    return
-  }
-
-  const el = event.currentTarget as HTMLElement
-  const isAnchor = el instanceof HTMLAnchorElement && el.hasAttribute('href')
-  if (isAnchor) return
-
   event.preventDefault()
-  if (!event.repeat) el.click()
+  if (event.key === ' ' || event.repeat) return
+
+  ;(event.currentTarget as HTMLElement).click()
 }
 
 const onKeydown = (event: KeyboardEvent) => {
   const isOwnKey = event.target === event.currentTarget && PRESS_KEYS.has(event.key)
   if (props.disabled || !isOwnKey) return
 
+  markKeyActivation()
   clickOnKeydown(event)
   if (event.repeat || state.isPressed) return
 
@@ -360,6 +411,7 @@ const onKeyup = (event: KeyboardEvent) => {
   if (event.key !== pressKey) return
   const shouldClick = isPlainElement.value && event.key === ' '
 
+  markKeyActivation()
   endPress()
   if (!shouldClick) return
 

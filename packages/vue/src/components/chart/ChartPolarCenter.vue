@@ -2,7 +2,14 @@
   <!-- Same foreignObject + Teleport hop as ChartTooltip: parts mount inside the <svg>. -->
   <foreignObject v-if="chart.overlay.value" width="0" height="0">
     <Teleport :to="chart.overlay.value">
-      <div data-slot="chart-center" :class="chart.classes('center')" :style="style">
+      <div
+        data-slot="chart-center"
+        :class="[
+          'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2',
+          chart.classes('center'),
+        ]"
+        :style="style"
+      >
         <slot />
       </div>
     </Teleport>

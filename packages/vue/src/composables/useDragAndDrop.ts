@@ -8,10 +8,16 @@ import {
 } from 'vue'
 
 import { announce } from '@/utils/announce'
-import type { DragPreview } from '@/utils/dragPreview'
 import { createDragPreview } from '@/utils/dragPreview'
 import { getScrollParent } from '@/utils/scrollParent'
 
+import type {
+  DragState,
+  DropTarget,
+  Session,
+  UseDragAndDropOptions,
+  UseDragAndDropReturn,
+} from './dragAndDrop.types'
 import {
   clampCrossAxis,
   MOVED_KEYS,
@@ -21,97 +27,7 @@ import {
   pickPosition,
   swallowKeyUp,
 } from './dragAndDropHelpers'
-import type { DropPosition } from './dragAndDropHelpers'
 import { useLocale } from './useLocale'
-
-/** The item a drag would drop on, and where relative to it. */
-export type DropTarget = {
-  /** The target item's key. */
-  key: string
-  /** Before or after the item, or inside it. */
-  position: DropPosition
-}
-
-/** What `useDragAndDrop` drags, where it drops, and how the drop is applied. */
-export type UseDragAndDropOptions = {
-  /** The element holding every drop target; pointer drags only find targets inside it. */
-  root: () => HTMLElement | null | undefined
-  /**
-   * The attribute that marks a drop target's element and holds the item's key, e.g. `'data-row-key'`. Pointer drags
-   * find the target from the element under the pointer.
-   */
-  keyAttribute: string
-  /**
-   * The axis the items are laid out on: arrow keys and pointer positions follow it.
-   * @defaultValue 'vertical'
-   */
-  orientation?: 'vertical' | 'horizontal'
-  /** The keys a drag moves when it starts on `key`, in order; an empty list doesn't start a drag. */
-  getDragKeys: (key: string) => string[]
-  /** Every drop target in the order the arrow keys step through them. Invalid ones are skipped. */
-  getTargets: (keys: string[]) => DropTarget[]
-  /** Whether `key` takes drops inside it. A pointer then splits the item into before, inside and after. */
-  canDropInside?: (key: string) => boolean
-  /**
-   * Turns the target under the pointer into the one the drop means, e.g. `after` an open folder into `before` its
-   * first child.
-   */
-  normalizeTarget?: (target: DropTarget) => DropTarget
-  /** Whether `keys` may drop on `target`. A target on a dragged item never can. */
-  canDrop?: (keys: string[], target: DropTarget) => boolean
-  /** The text an item is announced by. */
-  getLabel: (key: string) => string
-  /**
-   * Brings the keyboard's target into view, for lists that don't render every item; scrolls its element into view
-   * by default.
-   */
-  scrollTo?: (key: string) => void
-  /**
-   * Adjusts the copy of the pressed item's element that follows the pointer during a pointer drag, e.g. to drop what
-   * only makes sense in place. Keyboard drags show no copy.
-   */
-  preparePreview?: (copy: HTMLElement) => void
-  /**
-   * Opens the keyboard's target on the arrow key pointing into the content (Right, or Left in right-to-left), e.g. a
-   * collapsed folder it would drop inside. Returns whether it opened; the targets are then read again.
-   */
-  expandTarget?: (target: DropTarget) => boolean
-  /** Applies a drop: `keys` move to `target`. */
-  onDrop: (keys: string[], target: DropTarget) => void
-}
-
-/** The current drag. */
-type DragState = {
-  /** How the drag runs: a pointer (mouse, pen, touch) or the keyboard; `undefined` while nothing is dragged. */
-  mode: 'pointer' | 'keyboard' | undefined
-  /** The dragged keys. */
-  keys: string[]
-  /** Where the items would drop now; `undefined` over no valid target. */
-  target: DropTarget | undefined
-}
-
-/** Drag state and the handlers to bind on drag sources, returned by `useDragAndDrop`. */
-export type UseDragAndDropReturn = {
-  /** The current drag. */
-  state: Readonly<DragState>
-  /** Whether `key` is being dragged; bind as `data-dragging`. */
-  isDragging: (key: string) => boolean
-  /** Where a drop on `key` would land, while it is the target; bind as `data-drop-target`. */
-  getDropPosition: (key: string) => DropPosition | undefined
-  /**
-   * Starts a pointer drag of `key` once the pointer moves a few pixels. A touch that could scroll the page starts it
-   * after a long press instead, so a swipe still scrolls; `touch-action: none` on the pressed element drags at once.
-   * The preview copies the closest element carrying `keyAttribute`, from the element the handler is bound on up.
-   */
-  onPointerDown: (event: PointerEvent, key: string) => void
-  /**
-   * Starts a keyboard drag of `key` on Enter or Space pressed on the element the handler is bound on. Bind it with
-   * `@keydown.capture` to run before the element's own key handlers.
-   */
-  onKeyDown: (event: KeyboardEvent, key: string) => void
-  /** Ends the current drag without dropping. */
-  cancel: () => void
-}
 
 // The pointer travels this far (px) before a press becomes a drag, so a click stays a click
 const DRAG_DISTANCE = 4
@@ -121,34 +37,6 @@ const LONG_PRESS = 300
 
 // Moving further (px) during the long press scrolls instead
 const LONG_PRESS_TOLERANCE = 8
-
-type Press = {
-  key: string
-  pointerId: number
-  x: number
-  y: number
-  isLongPress: boolean
-  /** The pressed item's element, which the preview copies. */
-  source: HTMLElement | undefined
-  timer?: ReturnType<typeof setTimeout>
-}
-
-type Session = {
-  press: Press | undefined
-  pointer: { x: number; y: number }
-  frame: number
-  scroller: HTMLElement | undefined
-  preview: DragPreview | undefined
-  /** The item element under the pointer; between items, the last one. */
-  hovered: HTMLElement | undefined
-  /** Sets the pointer drag's cursor over every element. */
-  cursor: HTMLStyleElement | undefined
-  isRtl: boolean
-  targets: DropTarget[]
-  index: number
-  bodyStyle: { userSelect: string; webkitUserSelect: string } | undefined
-  cleanups: (() => void)[]
-}
 
 const preventDefault = (event: Event) => event.preventDefault()
 
@@ -179,6 +67,7 @@ export const useDragAndDrop = (options: UseDragAndDropOptions): UseDragAndDropRe
     targets: [],
     index: -1,
     bodyStyle: undefined,
+    focusKey: undefined,
     cleanups: [],
   }
 
@@ -200,12 +89,37 @@ export const useDragAndDrop = (options: UseDragAndDropOptions): UseDragAndDropRe
     if (!isSameTarget(target, state.target)) state.target = target
   }
 
-  const begin = ({ mode, keys }: { mode: 'pointer' | 'keyboard'; keys: string[] }) => {
+  const getFocusedKey = () => {
+    const active = document.activeElement
+    if (!active || !options.root()?.contains(active)) return undefined
+
+    return (
+      active.closest(`[${options.keyAttribute}]`)?.getAttribute(options.keyAttribute) ?? undefined
+    )
+  }
+
+  const begin = ({
+    mode,
+    keys,
+    focusKey,
+  }: {
+    mode: 'pointer' | 'keyboard'
+    keys: string[]
+    focusKey: string | undefined
+  }) => {
     const root = options.root()
     session.isRtl = !!root && getComputedStyle(root).direction === 'rtl'
+    session.focusKey = focusKey
     state.mode = mode
     state.keys = keys
     state.target = undefined
+  }
+
+  const applyDrop = (keys: string[], target: DropTarget) => {
+    const { focusKey } = session
+    const { focusItem } = options
+    options.onDrop(keys, target)
+    if (focusKey && focusItem) void nextTick(() => focusItem(focusKey, target))
   }
 
   const end = () => {
@@ -358,7 +272,7 @@ export const useDragAndDrop = (options: UseDragAndDropOptions): UseDragAndDropRe
     const keys = options.getDragKeys(press.key)
     if (!keys.length) return end()
 
-    begin({ mode: 'pointer', keys })
+    begin({ mode: 'pointer', keys, focusKey: getFocusedKey() })
     const root = options.root() ?? null
     session.scroller =
       getScrollParent(root, isVertical() ? 'y' : 'x') ??
@@ -409,7 +323,7 @@ export const useDragAndDrop = (options: UseDragAndDropOptions): UseDragAndDropRe
     if (mode !== 'pointer') return
 
     suppressClick()
-    if (event.type === 'pointerup' && target) options.onDrop(keys, target)
+    if (event.type === 'pointerup' && target) applyDrop(keys, target)
   }
 
   const onPointerDown = (event: PointerEvent, key: string) => {
@@ -458,6 +372,8 @@ export const useDragAndDrop = (options: UseDragAndDropOptions): UseDragAndDropRe
 
   // Moves the keyboard drag to the target at `index` and announces it; -1 keeps the current one
   const moveTo = (index: number) => {
+    if (index === -1) return announce(t('dragAndDrop.boundary'))
+
     const target = session.targets[index]
     if (!target || target === state.target) return
 
@@ -467,20 +383,22 @@ export const useDragAndDrop = (options: UseDragAndDropOptions): UseDragAndDropRe
     announce(describeTarget(target))
   }
 
-  const cancelKeyboardDrag = () => {
+  const cancelKeyboardDrag = (restoreFocus: boolean) => {
+    const { focusKey } = session
     end()
     announce(t('dragAndDrop.cancelled'))
+    if (restoreFocus && focusKey) options.focusItem?.(focusKey)
   }
 
   const dropKeyboardDrag = () => {
     const keys = state.keys
     const target = state.target
-    if (!target) return cancelKeyboardDrag()
+    if (!target) return cancelKeyboardDrag(true)
 
     // Read the labels before the drop moves or renames anything
     const message = describeDrop(keys, target)
     end()
-    options.onDrop(keys, target)
+    applyDrop(keys, target)
     announce(message)
   }
 
@@ -493,6 +411,7 @@ export const useDragAndDrop = (options: UseDragAndDropOptions): UseDragAndDropRe
       if (state.mode !== 'keyboard') return
       session.targets = options.getTargets(state.keys)
       session.index = session.targets.findIndex((item) => isSameTarget(item, state.target))
+      announce(t('dragAndDrop.expanded', { item: options.getLabel(target.key) }))
     })
   }
 
@@ -506,7 +425,7 @@ export const useDragAndDrop = (options: UseDragAndDropOptions): UseDragAndDropRe
 
   const onDragKeyDown = (event: KeyboardEvent) => {
     // Tab leaves the drag, and focus moves on as usual
-    if (event.key === 'Tab') return cancelKeyboardDrag()
+    if (event.key === 'Tab') return cancelKeyboardDrag(false)
 
     const { next, previous } = getStepKeys()
     const actions: Record<string, () => void> = {
@@ -516,7 +435,7 @@ export const useDragAndDrop = (options: UseDragAndDropOptions): UseDragAndDropRe
       End: () => moveTo(findValid(session.targets.length - 1, -1)),
       Enter: dropKeyboardDrag,
       ' ': dropKeyboardDrag,
-      Escape: cancelKeyboardDrag,
+      Escape: () => cancelKeyboardDrag(true),
     }
 
     // In a vertical list the inline arrow is free to open the target
@@ -557,7 +476,7 @@ export const useDragAndDrop = (options: UseDragAndDropOptions): UseDragAndDropRe
     // A held key repeats: only its first press picks up
     if (event.repeat) return
 
-    begin({ mode: 'keyboard', keys })
+    begin({ mode: 'keyboard', keys, focusKey: key })
     session.targets = options.getTargets(keys)
 
     // Arrows step from the dragged item's own place, so the first step moves it: its `before` target, or the one
@@ -568,18 +487,19 @@ export const useDragAndDrop = (options: UseDragAndDropOptions): UseDragAndDropRe
 
     listen('keydown', onDragKeyDown)
     listen('keyup', onDragKeyUp)
-    listen('pointerdown', cancelKeyboardDrag)
+    listen('pointerdown', () => cancelKeyboardDrag(false))
 
     const started =
       keys.length === 1
         ? t('dragAndDrop.started', { item: options.getLabel(keys[0]!) })
         : t('dragAndDrop.startedMany', { count: keys.length })
 
-    announce(started)
+    const hasTarget = session.targets.some(isValid)
+    announce(hasTarget ? started : `${started} ${t('dragAndDrop.noTarget')}`)
   }
 
   const cancel = () => {
-    if (state.mode === 'keyboard') return cancelKeyboardDrag()
+    if (state.mode === 'keyboard') return cancelKeyboardDrag(false)
 
     end()
   }

@@ -10,7 +10,7 @@
     :data-disabled="disabled || undefined"
     :data-expanded="isExpanded || undefined"
   >
-    <div v-if="queue?.length" :class="ui.queue()" data-slot="prompt-input-queue">
+    <div v-if="queue?.length" ref="queueEl" :class="ui.queue()" data-slot="prompt-input-queue">
       <slot name="queue" :queue :send="sendQueued" :edit="editQueued" :remove="removeQueued">
         <ul :class="ui.queueList()" :aria-label="t('promptInput.queue')">
           <li
@@ -155,14 +155,17 @@
     <div v-if="slots.footer" :class="ui.footer()" data-slot="prompt-input-footer">
       <slot name="footer" />
     </div>
+
+    <span aria-live="polite" :class="ui.live({ class: 'sr-only' })">{{ announcement }}</span>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, useAttrs, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, ref, useAttrs, useTemplateRef, watch } from 'vue'
 
 import { Button } from '@/components/button'
 import { ChatAttachmentGroup, useChatAttachmentInput } from '@/components/chat-attachment'
+import { chatConversationContextKey } from '@/components/chat-conversation/context'
 import { Spinner } from '@/components/spinner'
 import { splitInputAttrs } from '@/components/text-field/context'
 import { useComponentUI } from '@/composables/useComponentUI'
@@ -210,18 +213,34 @@ const files = defineModel<File[]>('files')
 const queue = defineModel<PromptInputQueueItem[]>('queue')
 
 const { t } = useLocale()
+const conversation = inject(chatConversationContextKey, undefined)
 
-// `aria-label`, `maxlength` and the other input attributes go to the textarea, or the input of the `body` slot, and the
-// rest to the root. Nothing else describes the input, so `aria-describedby` goes along.
 const attrs = useAttrs()
-const splitAttrs = computed(() => splitInputAttrs(attrs))
+const splitAttrs = computed(() => {
+  const { input, root } = splitInputAttrs(attrs)
+  const { id, ...rest } = root
+
+  return { root: rest, input: id == null ? input : { ...input, id } }
+})
+
 const rootAttrs = computed(() => splitAttrs.value.root)
 
-const fieldAttrs = computed<Record<string, unknown>>(() => ({
-  'aria-label': t('promptInput.label'),
-  ...splitAttrs.value.input,
-  'aria-describedby': attrs['aria-describedby'],
-}))
+const fieldAttrs = computed<Record<string, unknown>>(() => {
+  const input = splitAttrs.value.input
+  const isLabelled = input['aria-labelledby'] != null || (input.id != null && !slots.body)
+  const describedBy = attrs['aria-describedby']
+
+  return {
+    ...(isLabelled ? {} : { 'aria-label': t('promptInput.label') }),
+    ...input,
+    ...(describedBy == null ? {} : { 'aria-describedby': describedBy }),
+  }
+})
+
+const announcement = ref('')
+const announce = (message: string) => {
+  announcement.value = message
+}
 
 const field = useTemplateRef<HTMLElement>('field')
 const isExpanded = ref(false)
@@ -292,16 +311,46 @@ const submit = () => {
   queue.value = [...queue.value, item]
   model.value = ''
   if (files.value) files.value = []
+  announce(t('promptInput.queued'))
 }
 
-const stop = () => emit('stop')
+const stop = () => {
+  conversation?.markStopped()
+  emit('stop')
+  announce(t('promptInput.stopped'))
+}
+
+watch(
+  () => props.status,
+  (status) => {
+    if (status === 'error') return announce(t('promptInput.failed'))
+    if (status === 'submitted') announce('')
+  },
+)
 
 const removeFile = (index: number) => {
   if (files.value) files.value = files.value.filter((_, i) => i !== index)
 }
 
-const removeQueued = (index: number) => {
+const dropQueued = (index: number) => {
   if (queue.value) queue.value = queue.value.filter((_, i) => i !== index)
+}
+
+const queueEl = useTemplateRef<HTMLElement>('queueEl')
+
+const removeQueued = async (index: number) => {
+  dropQueued(index)
+  await nextTick()
+
+  const buttons = queueEl.value?.querySelectorAll<HTMLElement>(
+    '[data-slot=prompt-input-queue-remove]',
+  )
+
+  const next = buttons?.[Math.min(index, buttons.length - 1)]
+
+  if (next) return next.focus()
+
+  focus()
 }
 
 const sendQueued = (index: number) => {
@@ -327,7 +376,7 @@ const editQueued = (index: number) => {
     files.value = [...queuedFiles, ...files.value]
   }
 
-  removeQueued(index)
+  dropQueued(index)
   focus()
 }
 

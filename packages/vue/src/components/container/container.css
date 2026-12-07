@@ -1,0 +1,3 @@
+.h-container {
+  @apply mx-auto w-full max-w-(--container-max-width) px-(--container-padding);
+}

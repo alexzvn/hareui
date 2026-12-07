@@ -13,10 +13,11 @@ export type MarkdownTag = Exclude<keyof Markdown['slots'], 'base' | 'tableWrappe
 
 /**
  * Components that replace rendered elements, keyed by tag. An override gets the element's attributes as props
- * (`href` and `title` on `a`; `src`, `alt` and `title` on `img`; `type`, `checked` and `disabled` on `input`; `start`
- * on an `ol` that doesn't start at 1; `style` on an aligned `th` or `td`) and the element's content as its default
- * slot, without the theme classes. `pre` replaces fenced code blocks and gets `code`, `lang` and `meta` (the words
- * after the language in the fence's info string).
+ * (`href` and `title` on `a`; `src`, `alt` and `title` on `img`; `type`, `checked`, `disabled` and `aria-labelledby` on
+ * `input`; `start` on an `ol` that doesn't start at 1; `style` on an aligned `th` or `td`; `data-level`, the source
+ * level, on headings) and the element's content as its default slot, without the theme classes. Headings are keyed
+ * by their source level, before `headingOffset`. `pre` replaces fenced code blocks and gets `code`, `lang` and `meta`
+ * (the words after the language in the fence's info string).
  */
 export type MarkdownComponents = Partial<Record<MarkdownTag, Component>>
 
@@ -33,6 +34,12 @@ export type MarkdownProps = {
    * @defaultValue false
    */
   streaming?: boolean
+  /**
+   * Levels every heading moves down by, up to `h6`, so the document fits under the page's own headings (`2` turns
+   * `#` into an `h3`). The size stays that of the source level, which the heading carries as `data-level`.
+   * @defaultValue 0
+   */
+  headingOffset?: number
   /** Components that replace rendered elements, keyed by tag. */
   components?: MarkdownComponents
   /** Additional classes merged into the root element. */

@@ -6,7 +6,11 @@
     :data-disabled="isDisabled ? 'true' : undefined"
     :class="ui.base()"
   >
-    <h3 data-slot="disclosure-heading" :class="ui.heading() || undefined">
+    <component
+      :is="headingLevel ? `h${headingLevel}` : 'div'"
+      data-slot="disclosure-heading"
+      :class="ui.heading() || undefined"
+    >
       <Primitive
         :as="slots.trigger ? undefined : 'button'"
         :as-child="!!slots.trigger"
@@ -20,7 +24,7 @@
           </slot>
         </slot>
       </Primitive>
-    </h3>
+    </component>
     <div
       :id="panelId"
       ref="panel"
@@ -64,14 +68,18 @@ import type { DisclosureEmits, DisclosureProps, DisclosureSlots } from './Disclo
 import theme from './theme'
 
 // `open: undefined` stops Vue casting an absent boolean prop to `false`, so uncontrolled mode and `defaultOpen` apply
-const props = withDefaults(defineProps<DisclosureProps>(), { as: 'div', open: undefined })
+const props = withDefaults(defineProps<DisclosureProps>(), {
+  as: 'div',
+  headingLevel: 3,
+  open: undefined,
+})
+
 const emit = defineEmits<DisclosureEmits>()
 const slots = useSlots()
 defineSlots<DisclosureSlots>()
 
 const ui = useComponentUI('disclosure', { theme, variantProps: () => ({}), props })
 
-// Inside a DisclosureGroup the group owns the expanded state (HeroUI's DisclosureGroup `expandedKeys`).
 const group = inject(disclosureGroupContextKey, null)
 const fallbackValue = useId()
 const value = computed(() => props.value ?? fallbackValue)
@@ -100,8 +108,6 @@ const toggle = () => {
   if (!isDisabled.value) setOpen(!isOpen.value)
 }
 
-// The chevron, also handed to `#trigger` so custom triggers can render the themed indicator
-// (HeroUI's `Disclosure.Indicator`). Extra attrs/classes merge onto the <svg>.
 const Indicator = defineComponent({
   name: 'DisclosureIndicator',
   inheritAttrs: false,

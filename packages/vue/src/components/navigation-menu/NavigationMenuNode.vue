@@ -138,7 +138,7 @@
         v-if="horizontalContent"
         v-bind="ctx.props.content"
         data-slot="content"
-        :class="ui.content({ override: item.ui?.content })"
+        :class="ui.content({ class: 'absolute top-0 start-0', override: item.ui?.content })"
       >
         <SlotOutlet
           :name="slotName(item, 'content')"

@@ -1,6 +1,6 @@
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
-import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 
 import type {
@@ -414,5 +414,142 @@ describe('RichTable column-resize-end', () => {
     document.dispatchEvent(new MouseEvent('mouseup', { clientX: 160 }))
     await nextTick()
     expect(wrapper.emitted('columnResizeEnd')).toEqual([[{ title: 180 }]])
+  })
+})
+
+const announcement = () => document.querySelector('[data-slot=live-announcer]')?.textContent
+
+const keyOnWindow = (key: string) =>
+  document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+
+const nextFrame = () => {
+  const { promise, resolve: done } = Promise.withResolvers<void>()
+  requestAnimationFrame(() => done())
+
+  return promise
+}
+
+const settle = async (wrapper: VueWrapper) => {
+  for (let frame = 0; frame < 12; frame++) {
+    wrapper.element.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    await nextFrame()
+  }
+}
+
+describe('RichTable reorder focus and announcements', () => {
+  const mountVirtualDrag = async () => {
+    const sizes = [
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200),
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400),
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(40),
+      vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(300 * 40),
+    ]
+
+    const many: Task[] = Array.from({ length: 300 }, (_, i) => ({
+      id: `r${i}`,
+      title: `P${i}`,
+      owner: 'x',
+      points: i,
+    }))
+
+    const wrapper = mountTable({
+      data: many,
+      columns,
+      getRowId,
+      reorderable: true,
+      virtualize: { estimateSize: 40, overscan: 2 },
+    })
+
+    wrapper.setProps({
+      onReorder: ({ data }: RichTableReorderEvent<Task>) => wrapper.setProps({ data }),
+    })
+
+    await flushPromises()
+
+    const handle = dragHandleOf(wrapper, 'P0')
+    ;(handle.element as HTMLElement).focus()
+    await press(handle, ['Enter'])
+    keyOnWindow('End')
+    await settle(wrapper)
+    expect(announcement()).toBe('Drop after P299')
+    expect(wrapper.find('[aria-label="Drag P0"]').exists()).toBe(false)
+
+    return { wrapper, restore: () => sizes.forEach((size) => size.mockRestore()) }
+  }
+
+  it('virtualize: a keyboard drop returns focus to the moved row handle', async () => {
+    const { wrapper, restore } = await mountVirtualDrag()
+
+    keyOnWindow('Enter')
+    await settle(wrapper)
+
+    const reorders = wrapper.emitted<[RichTableReorderEvent<Task>]>('reorder')
+
+    expect(reorders?.at(-1)?.[0].data.at(-1)?.title).toBe('P0')
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Drag P0')
+    restore()
+  })
+
+  it('virtualize: Escape returns focus to the picked-up row handle', async () => {
+    const { wrapper, restore } = await mountVirtualDrag()
+
+    keyOnWindow('Escape')
+    await settle(wrapper)
+
+    expect(wrapper.emitted('reorder')).toBeUndefined()
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Drag P0')
+    restore()
+  })
+
+  it('announces the boundary when no spot is left in that direction', async () => {
+    const wrapper = mountTable({ data: tasks, columns, getRowId, reorderable: true })
+    const handle = dragHandleOf(wrapper, 'Build')
+
+    await press(handle, ['Enter', 'ArrowUp'])
+    expect(announcement()).toBe('Drop before Plan')
+
+    await press(handle, ['ArrowUp'])
+    expect(announcement()).toBe('No more places to drop in this direction.')
+    await press(handle, ['Escape'])
+  })
+
+  it('says why the handles are disabled while the rows are sorted', async () => {
+    const wrapper = mountTable({
+      data: tasks,
+      columns,
+      getRowId,
+      reorderable: true,
+      sorting: [{ id: 'points', desc: false }],
+    })
+
+    expect(dragHandleOf(wrapper, 'Plan').attributes('aria-description')).toBe(
+      'Clear sorting and grouping to reorder rows.',
+    )
+
+    await wrapper.setProps({ sorting: [] })
+
+    expect(dragHandleOf(wrapper, 'Plan').attributes('aria-description')).toBe(
+      'Press Enter to start dragging.',
+    )
+  })
+
+  it('announces a column by its header text when the header renders it', async () => {
+    const rendered: RichTableColumn<Task>[] = [
+      { accessorKey: 'title', header: () => h('span', 'Task title') },
+      { accessorKey: 'owner', header: () => h('span', 'Assignee') },
+    ]
+
+    const wrapper = mountTable({ data: tasks, columns: rendered, reorderableColumns: true })
+    const title = headerOf(wrapper, 'Task title')
+    ;(title.element as HTMLElement).focus()
+
+    await press(title, ['Enter'])
+    expect(announcement()).toContain('Picked up Task title.')
+
+    await press(title, ['ArrowRight'])
+    expect(announcement()).toBe('Drop after Assignee')
+    await press(title, ['Escape'])
+    expect(document.activeElement).toBe(title.element)
   })
 })

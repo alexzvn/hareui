@@ -108,9 +108,9 @@ export type PressableFeedbackProgress = {
  */
 export type PressableFeedbackProps = {
   /**
-   * The element or component to render as. A `button` gets `type="button"`; another element gets
-   * `role="button"`, joins the tab order and clicks on Enter and Space; a component gets `disabled` and handles the
-   * rest itself.
+   * The element or component to render as. A `button` gets `type="button"`; an `a` with an `href` stays a link;
+   * another element gets `role="button"` (except sectioning elements such as `article`, which keep their role),
+   * joins the tab order and clicks on Enter and Space; a component gets `disabled` and handles the rest itself.
    * @defaultValue 'button'
    */
   as?: PrimitiveProps['as']
@@ -132,8 +132,10 @@ export type PressableFeedbackProps = {
   highlight?: boolean | PressableFeedbackHighlight
   /**
    * Sweep an overlay in while the element is held with a pointer, Space or Enter, and emit `confirm` once it has
-   * been held for the full `duration`. Releasing earlier snaps the overlay back. The overlay shows the `#hold`
-   * slot, or the default slot when it is not set. Under reduced motion it fades in instead of sweeping.
+   * been held for the full `duration`. Releasing earlier snaps the overlay back. A virtual click from assistive
+   * technology (`detail` 0) confirms at once. The hold instructions are the element's description, and a confirm is
+   * announced. The overlay shows the `#hold` slot, or the default slot when it is not set (rendered `inert`, so
+   * ids and focusables in it are duplicated but unreachable). Under reduced motion it fades in instead of sweeping.
    * @defaultValue false
    */
   hold?: boolean | PressableFeedbackHold

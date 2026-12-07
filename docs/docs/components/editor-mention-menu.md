@@ -93,6 +93,28 @@ The item slots work as in [EditorSuggestionMenu](/docs/components/editor-suggest
 
 The menu filters items like [EditorSuggestionMenu](/docs/components/editor-suggestion-menu#filtering). It takes the same `filter-fields`, `start-of-line`, `allow-spaces`, `side`, `align` and `side-offset` props, and the same `empty` slot.
 
+## Accessibility
+
+The menu works like [EditorSuggestionMenu](/docs/components/editor-suggestion-menu#accessibility). Its list is named "Mentions" by default. With several triggers, only the open menu updates the editor's screen reader state.
+
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The EditorMentionMenu component uses the classes of [EditorSuggestionMenu](/docs/components/editor-suggestion-menu#css-classes) ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/editor-suggestion-menu/editor-suggestion-menu.css)):
+
+#### Base Classes
+
+- `.h-editor-suggestion-menu` - The overlay panel
+
+#### Element Classes
+
+- `.h-editor-suggestion-menu__item` - One person or item
+- `.h-editor-suggestion-menu__item-icon` - The round well around the item icon
+- `.h-editor-suggestion-menu__trigger` - The trigger and query in the editor while the menu is open
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

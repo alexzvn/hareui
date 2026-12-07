@@ -189,6 +189,36 @@ app.use(
 
 The badge color comes from the file extension: PDF is red, images and spreadsheets green, documents blue, video and audio purple, archives orange, everything else gray. Set `color` on `DropZoneFileItem` to pick one yourself.
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The DropZone component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/drop-zone/drop-zone.css)):
+
+#### DropZone Classes
+
+- `.h-drop-zone` - Root column
+- `.h-drop-zone__area` - Dashed drop target
+- `.h-drop-zone__icon` - Icon wrapper
+- `.h-drop-zone__label` - Area label
+- `.h-drop-zone__description` - Area description
+- `.h-drop-zone__trigger` - Spacing for the outline button
+
+#### File Classes
+
+DropZoneFileList and DropZoneFileItem use the same block:
+
+- `.h-drop-zone__file-list` - Column of file items, hidden when empty
+- `.h-drop-zone__file-item` - Bordered file row
+- `.h-drop-zone__file-format-icon` - File icon with the format badge
+- `.h-drop-zone__file-format-icon-badge` - Format badge, colored by `data-color`
+- `.h-drop-zone__file-info` - Column with the name, details and progress
+- `.h-drop-zone__file-name` - File name, truncated
+- `.h-drop-zone__file-meta` - Size and status line
+- `.h-drop-zone__file-progress` - Spacing for the progress bar
+- `.h-drop-zone__file-retry-trigger` - Retry link of a failed file
+- `.h-drop-zone__file-remove-trigger` - Remove button
+
+The trigger also carries the [Button classes](/docs/components/button#css-classes), and the progress bar the [ProgressBar classes](/docs/components/progress-bar#css-classes). The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ### Interactive States
 
 - **Drop target**: `[data-drop-target="true"]` on the area while accepted files are dragged over it (accent border and background)

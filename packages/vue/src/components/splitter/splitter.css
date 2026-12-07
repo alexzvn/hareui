@@ -1,0 +1,74 @@
+.h-splitter {
+  @apply min-h-0 min-w-0;
+}
+
+.h-splitter__panel {
+  @apply relative flex min-h-0 min-w-0 overflow-hidden;
+}
+
+.h-splitter__handle {
+  @apply relative z-1 flex w-px shrink-0 grow-0 cursor-col-resize items-center justify-center bg-separator outline-none no-highlight;
+  @apply transition-colors duration-120 ease-[ease] motion-reduce:transition-none;
+  @apply after:pointer-events-none after:absolute after:inset-x-0 after:inset-y-1 after:-z-1 after:rounded-full;
+
+  &[data-state='hover'] {
+    @apply bg-separator-secondary;
+  }
+
+  &[data-state='drag'] {
+    @apply bg-accent-soft;
+  }
+
+  &[data-disabled] {
+    @apply status-disabled;
+  }
+}
+
+.h-splitter__handle--vertical {
+  @apply h-px w-auto cursor-row-resize after:inset-x-1 after:inset-y-0;
+}
+
+.h-splitter__handle--secondary {
+  @apply bg-separator-secondary;
+}
+
+.h-splitter__handle--tertiary {
+  @apply bg-separator-tertiary;
+}
+
+.h-splitter__handle--handle {
+  &,
+  &[data-state='hover'],
+  &[data-state='drag'] {
+    @apply bg-transparent;
+  }
+}
+
+.h-splitter__indicator {
+  @apply pointer-events-none absolute top-1/2 left-1/2 z-1 flex h-8 w-1.5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-default;
+  @apply transition-colors duration-120 ease-[ease] motion-reduce:transition-none;
+
+  .h-splitter__handle:is([data-state='hover'], [data-state='drag']) & {
+    @apply bg-default-hover;
+  }
+}
+
+.h-splitter__indicator--vertical {
+  @apply h-1.5 w-8;
+}
+
+.h-splitter__indicator--drag {
+  @apply h-5 w-3.25 rounded-sm text-muted;
+
+  .h-splitter__handle:is([data-state='hover'], [data-state='drag']) & {
+    @apply text-foreground;
+  }
+}
+
+.h-splitter__indicator--vertical.h-splitter__indicator--drag {
+  @apply h-3.25 w-5;
+}
+
+.h-splitter__icon {
+  @apply block size-2.5 shrink-0;
+}

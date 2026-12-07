@@ -81,7 +81,29 @@ A second button next to the grip can add a block. Here "+" adds an empty line be
 
 ## Keyboard
 
-The grip needs a pointer. From the keyboard, Alt+Shift+Up and Alt+Shift+Down move the block at the cursor, in any Editor.
+The grip needs a pointer to drag. While it is mounted, Alt+Shift+Up and Alt+Shift+Down move the block at the cursor, unless the Editor sets `block-keymap` to `false`. See [Editor keyboard shortcuts](/docs/components/editor#keyboard-shortcuts).
+
+Pressing the grip with Enter or Space selects the block at the cursor, not the one under the pointer. Screen readers hear each keyboard move and each drop.
+
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The EditorDragHandle component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/editor-drag-handle/editor-drag-handle.css)):
+
+#### Base Classes
+
+- `.h-editor-drag-handle` - The grip next to the hovered block, hidden below `sm`
+
+#### Element Classes
+
+- `.h-editor-drag-handle__block` - A block that slides while another is dragged
+
+#### State Classes
+
+- `.h-editor-drag-handle__block--dragged` - The dragged block, dimmed where it lands
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API Reference
 

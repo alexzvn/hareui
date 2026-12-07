@@ -24,7 +24,11 @@ describe('RadialChart theme', () => {
 
     await flushPromises()
     await nextTick()
-    expect(wrapper.find('[data-slot=chart-radial-bar-track]').classes()).toContain('fill-default')
+
+    expect(wrapper.find('[data-slot=chart-radial-bar-track]').classes()).toContain(
+      'h-chart__radial-bar-background',
+    )
+
     wrapper.unmount()
   })
 })

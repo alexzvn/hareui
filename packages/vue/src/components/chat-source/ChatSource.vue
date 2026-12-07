@@ -5,7 +5,13 @@
       mode="hover"
       :ui="{ base: ui.preview(), dialog: ui.previewDialog() }"
     >
-      <ChatSourceChip :source="source" :target="target" is-focusable :ui="ui">
+      <ChatSourceChip
+        :source="source"
+        :target="target"
+        is-focusable
+        :aria-describedby="descriptionId"
+        :ui="ui"
+      >
         <template v-if="slots.icon" #icon><slot name="icon" /></template>
         <template v-if="slots.default" #default><slot /></template>
       </ChatSourceChip>
@@ -31,15 +37,23 @@
         </slot>
       </template>
     </Popover>
-    <ChatSourceChip v-else :source="source" :target="target" :is-focusable="false" :ui="ui">
+    <ChatSourceChip
+      v-else
+      :source="source"
+      :target="target"
+      :is-focusable="false"
+      :aria-describedby="descriptionId"
+      :ui="ui"
+    >
       <template v-if="slots.icon" #icon><slot name="icon" /></template>
       <template v-if="slots.default" #default><slot /></template>
     </ChatSourceChip>
+    <span v-if="source.description" :id="descriptionId" hidden>{{ source.description }}</span>
   </span>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 
 import Popover from '@/components/popover/Popover.vue'
 import { useComponentUI } from '@/composables/useComponentUI'
@@ -71,6 +85,9 @@ const domain = computed(() => sourceDomain(source.value.href))
 const hasPreview = computed(
   () => props.preview ?? (source.value.type === 'url' && !!source.value.description),
 )
+
+const id = useId()
+const descriptionId = computed(() => (source.value.description ? id : undefined))
 
 const ui = useComponentUI('chatSource', {
   theme,

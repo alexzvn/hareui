@@ -113,6 +113,49 @@ Use the `copy` slot to render your own copy button. Call `copy` to write the cod
 
 <ComponentPreview name="code-block/copy-slot" />
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The CodeBlock component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/code-block/code-block.css)):
+
+#### Base Classes
+
+- `.h-code-block` - Base code block container
+
+#### Element Classes
+
+- `.h-code-block__header` - The header
+- `.h-code-block__label` - The header label
+- `.h-code-block__label-text` - The language or file name
+- `.h-code-block__icon` - The header icon
+- `.h-code-block__actions` - The corner that holds the copy button
+- `.h-code-block__copy` - The copy button
+- `.h-code-block__copy-icons` - The stack of the copy and check icons
+- `.h-code-block__copy-icon` - The copy icon
+- `.h-code-block__check-icon` - The check icon
+- `.h-code-block__code` - The horizontal scroller
+- `.h-code-block__pre` - The `pre` element
+- `.h-code-block__content` - The `code` element
+- `.h-code-block__line` - A line
+- `.h-code-block__line-number` - A line number
+- `.h-code-block__token` - A highlighted token
+
+#### Modifier Classes
+
+- `.h-code-block__label--filename` - A file name label, in the body color and original case
+- `.h-code-block__header--copy` - A header that leaves room for the copy button
+- `.h-code-block__code--clear-copy` - Code that stops short of the copy button when there is no header
+
+#### State Classes
+
+- `.h-code-block__copy-icon--hidden` - Hides the copy icon while the copied state shows
+- `.h-code-block__check-icon--hidden` - Hides the check icon otherwise
+
+The copy button is a Button, so it carries the `.h-button` classes too. With `unstyled`, line numbers still stay out of a text selection.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

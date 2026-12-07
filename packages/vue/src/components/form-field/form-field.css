@@ -1,0 +1,28 @@
+.h-form-field,
+.h-form-field__wrapper,
+.h-form-field__container {
+  @apply flex flex-col gap-1;
+}
+
+.h-form-field__label-wrapper {
+  @apply flex items-center justify-between gap-2;
+}
+
+.h-form-field__hint {
+  @apply text-xs text-muted;
+}
+
+.h-form-field__label--sm {
+  @apply text-xs;
+}
+
+.h-form-field__label--lg {
+  @apply text-base;
+}
+
+.h-form-field__hint--lg,
+.h-form-field__description--lg,
+.h-form-field__error--lg,
+.h-form-field__help--lg {
+  @apply text-sm;
+}

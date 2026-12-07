@@ -55,9 +55,9 @@ While the call is `input-streaming`, pass the partial JSON text as `input`. A st
 
 ### Approval
 
-In the `approval-requested` state, the card opens and shows Approve and Deny buttons. They emit `approve` and `deny` with the part's `toolCallId`.
+In the `approval-requested` state, the card opens and shows Approve and Deny buttons. They emit `approve` and `deny` with the part's `toolCallId`. Screen readers hear the tool name with each button, so two pending calls stay apart.
 
-To answer, move the part to `approval-responded` and then `output-available`. To refuse, move it to `output-denied`.
+To answer, move the part to `approval-responded` and then `output-available`. To refuse, move it to `output-denied`. When the buttons go, focus moves from them to the card's trigger.
 
 <ComponentPreview name="chat-tool/approval" />
 
@@ -88,6 +88,65 @@ The `state` sets the icon and the text before the name. The label shimmers while
 The cards below pass `:default-open="false"`, so the `approval-requested` one stays collapsed.
 
 <ComponentPreview name="chat-tool/states" />
+
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The ChatTool and ChatToolGroup components use these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/chat-tool/chat-tool.css)):
+
+#### Base Classes
+
+- `.h-chat-tool` - The bordered card of one call
+- `.h-chat-tool-group` - The card that groups several calls
+
+#### ChatTool Element Classes
+
+- `.h-chat-tool__heading` - The heading around the trigger
+- `.h-chat-tool__trigger` - The row that opens the card
+- `.h-chat-tool__label` - The status and the text
+- `.h-chat-tool__shimmer` - Wraps the status and the text, and shimmers them while the call runs
+- `.h-chat-tool__status` - The status icon's box
+- `.h-chat-tool__status-icon` - The status icon, in the state's colour
+- `.h-chat-tool__text` - The prefix, the name and the suffix
+- `.h-chat-tool__prefix` - The state label, such as "Used"
+- `.h-chat-tool__name` - The tool name
+- `.h-chat-tool__suffix` - The muted text after the name
+- `.h-chat-tool__indicator` - The chevron
+- `.h-chat-tool__body` - The panel's content
+- `.h-chat-tool__input` - The input block
+- `.h-chat-tool__output` - The output block
+- `.h-chat-tool__code` - The JSON block's surface
+- `.h-chat-tool__pre` - The JSON text
+- `.h-chat-tool__json-key` - A JSON key
+- `.h-chat-tool__json-string` - A JSON string
+- `.h-chat-tool__json-number` - A JSON number
+- `.h-chat-tool__json-punctuation` - JSON punctuation
+- `.h-chat-tool__error` - The error text
+- `.h-chat-tool__approval` - The approval area
+- `.h-chat-tool__actions` - The approve and deny buttons
+
+#### ChatTool State Classes
+
+- `.h-chat-tool--input-streaming` - The input is streaming
+- `.h-chat-tool--input-available` - The call is running
+- `.h-chat-tool--approval-requested` - Waiting for approval, with a warning border
+- `.h-chat-tool--approval-responded` - Approved and running
+- `.h-chat-tool--output-error` - Failed, with a danger border
+- `.h-chat-tool--output-denied` - Denied
+
+The default `output-available` state adds no class.
+
+#### ChatToolGroup Element Classes
+
+- `.h-chat-tool-group__heading` - The heading around the trigger
+- `.h-chat-tool-group__trigger` - The row that opens the group
+- `.h-chat-tool-group__label` - The group label
+- `.h-chat-tool-group__indicator` - The chevron
+- `.h-chat-tool-group__body` - The panel's padding
+- `.h-chat-tool-group__body-inner` - The column of calls
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API
 

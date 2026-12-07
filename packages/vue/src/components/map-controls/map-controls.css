@@ -1,0 +1,26 @@
+.h-map-controls {
+  @apply flex flex-col gap-1.5;
+}
+
+.h-map-controls__group {
+  @apply rounded-2xl bg-overlay shadow-overlay;
+}
+
+.h-map-controls .h-map-controls__button {
+  @apply min-w-8 p-0;
+  --button-height: --spacing(8);
+  --button-fg: var(--foreground);
+
+  &[data-active] {
+    --button-fg: var(--accent);
+  }
+}
+
+.h-map-controls .h-map-controls__button .h-map-controls__icon,
+.h-map-controls__spinner {
+  @apply size-4;
+}
+
+.h-map-controls .h-map-controls__button .h-map-controls__compass-icon {
+  @apply size-5 transition-transform duration-200 [transform-style:preserve-3d] motion-reduce:transition-none;
+}

@@ -40,6 +40,16 @@ The `resize-handle` slot of DashboardSidebar and DashboardPanel receives:
 | -------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `base`   | `dashboard-resize-handle` | The separator: an 8px hit area over a 1px line that darkens on hover and while dragging, and turns into a 2px focus line. Carries `data-dragging`, and `data-side` when rendered by a sidebar |
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The DashboardResizeHandle component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/dashboard-resize-handle/dashboard-resize-handle.css)):
+
+#### Base Classes
+
+- `.h-dashboard-resize-handle` - The line, its hover and drag colour, and the focus line
+
+With `unstyled`, the handle keeps its 8px hit area and still drags. The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

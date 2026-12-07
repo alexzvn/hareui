@@ -45,9 +45,9 @@ The icon follows the file's format: PDF, document, spreadsheet, archive, code, t
 
 ### Status and removal
 
-Set `status="uploading"` while a file uploads. A file card shows a spinner in place of its icon and shimmers its name. A thumbnail dims behind a spinner. Set `status="error"` to mark a failed upload, and say what to do in `description`.
+Set `status="uploading"` while a file uploads. A file card shows a spinner in place of its icon and shimmers its name. A thumbnail dims behind a spinner. Set `status="error"` to mark a failed upload: a file card says "Upload failed" under its name, and a thumbnail shows an error icon. Put what to do in `description`.
 
-`removable` adds a remove button that emits `remove`. In a group, each item can set its own `status` and `removable`, and `remove` passes its index and the item.
+`removable` adds a remove button that emits `remove`. In a group, each item can set its own `status` and `removable`, and `remove` passes its index and the item. Focus then moves to the next remove button, or the previous one. When the last attachment goes, the group emits `empty` so you can focus the composer.
 
 <ComponentPreview name="chat-attachment/status" />
 
@@ -65,11 +65,11 @@ Set `status="uploading"` while a file uploads. A file card shows a spinner in pl
 
 ### Custom composer
 
-`ChatAttachmentInput` wraps a composer of your own and emits the files the user adds as `select`. It accepts files dropped on it, pasted into it, or chosen in the picker. Call the slot's `open` to show the picker. Only files that match `accept` get through.
+`ChatAttachmentInput` wraps a composer of your own and emits the files the user adds as `select`. It accepts files dropped on it, pasted into it, or chosen in the picker. Call the slot's `open` to show the picker. Only files that match `accept` get through. The rest come out as `reject`, with the reason `accept`. With `multiple` off, the files after the first come out with the reason `multiple`. Tell the user why they weren't added.
 
 The slot's `isDragging` is `true` while files are over the composer. Use it to show where to drop.
 
-To build this into your own component, use `useChatAttachmentInput`. It returns:
+To build this into your own component, use `useChatAttachmentInput`. Its `onSelect` option gets the accepted files, and `onReject` gets the rest with the reason. It returns:
 
 - `open`: shows the file picker.
 - `isDragging`: whether files are over the drop zone.
@@ -78,11 +78,48 @@ To build this into your own component, use `useChatAttachmentInput`. It returns:
 
 <ComponentPreview name="chat-attachment/custom-composer" />
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The ChatAttachment and ChatAttachmentGroup components use these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/chat-attachment/chat-attachment.css)):
+
+#### Base Classes
+
+- `.h-chat-attachment` - One attachment, a file card by default
+- `.h-chat-attachment-group` - The wrapping row of attachments
+
+#### Element Classes
+
+- `.h-chat-attachment__preview` - The thumbnail or the file icon
+- `.h-chat-attachment__image` - The thumbnail image or video
+- `.h-chat-attachment__icon` - The file type icon
+- `.h-chat-attachment__info` - The name and size
+- `.h-chat-attachment__name` - The file name
+- `.h-chat-attachment__shimmer` - The shimmering name while uploading
+- `.h-chat-attachment__size` - The size, the type or the error
+- `.h-chat-attachment__remove` - The remove button
+- `.h-chat-attachment__remove-icon` - The remove button's icon
+- `.h-chat-attachment__overlay` - The dimming layer over an uploading or failed thumbnail
+- `.h-chat-attachment__error-icon` - The danger icon of a failed thumbnail
+
+#### Variant Classes
+
+- `.h-chat-attachment--media` - A 64px square thumbnail
+
+#### Status Classes
+
+- `.h-chat-attachment--error` - A failed upload, with a danger border
+
+The `file` variant and the `idle` and `uploading` statuses add no class. With `unstyled`, the overlays stay over the attachment and the group's announcements stay hidden on screen.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## Accessibility
 
-- Screen readers announce when an attachment starts uploading or fails.
-- The remove button is labelled with the file name, such as "Remove roadmap.pdf".
-- A thumbnail's image uses the file name as its alt text.
+- A group announces each upload step once: "Uploading roadmap.pdf", "roadmap.pdf uploaded", "Upload of roadmap.pdf failed". Attachments that arrive already uploaded, such as a message's, stay quiet.
+- The remove button is labelled with the file name, such as "Remove roadmap.pdf". After a removal, focus moves to the next remove button, or the previous one.
+- A thumbnail's image uses `alt`, else the file name, else "Image attachment". It's never left empty.
 
 ## API
 

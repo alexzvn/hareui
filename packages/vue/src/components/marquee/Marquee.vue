@@ -6,7 +6,7 @@
     :data-orientation="orientation"
     :data-reverse="reverse ? '' : undefined"
     :data-pause-on-hover="pauseOnHover ? '' : undefined"
-    :class="ui.root()"
+    :class="ui.root({ class: clip })"
   >
     <div
       v-for="index in repeat"
@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 import { Primitive } from 'reka-ui'
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 
 import { useComponentUI } from '@/composables/useComponentUI'
 
@@ -49,6 +49,10 @@ const ui = useComponentUI('marquee', {
   props,
   classSlot: 'root',
 })
+
+const clip = computed(() =>
+  props.orientation === 'vertical' ? 'overflow-y-clip' : 'overflow-x-clip contain-inline-size',
+)
 
 const FOCUSABLE =
   'a[href], button, input, select, textarea, summary, iframe, [contenteditable], [tabindex]'

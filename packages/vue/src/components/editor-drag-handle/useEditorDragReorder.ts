@@ -245,6 +245,7 @@ export const useEditorDragReorder = (options: ReorderOptions) => {
     view.dragging = null
     view.focus()
     finish(view, createMoveTransaction(view.state, session))
+    editor.storage.blockKeymap?.announce('dropped')
 
     return true
   }

@@ -1,0 +1,251 @@
+.h-prompt-input {
+  @apply relative flex w-full flex-col;
+}
+
+.h-prompt-input--disabled {
+  @apply opacity-60;
+}
+
+.h-prompt-input__queue {
+  @apply mb-2 w-full shrink-0 overflow-hidden rounded-2xl border-(length:--border-width-field) border-(--field-border) bg-field motion-reduce:transition-none;
+  transition:
+    background-color 150ms var(--ease-smooth),
+    border-color 150ms var(--ease-smooth);
+}
+
+@media (hover: hover) {
+  .h-prompt-input:not(.h-prompt-input--secondary, :focus-within) .h-prompt-input__queue:hover {
+    @apply border-(--field-border-hover);
+  }
+}
+
+.h-prompt-input--secondary .h-prompt-input__queue {
+  @apply bg-default;
+}
+
+.h-prompt-input:focus-within .h-prompt-input__queue {
+  @apply border-(--field-border-focus);
+}
+
+.h-prompt-input__queue-list {
+  @apply m-0 max-h-40 w-full list-none overflow-x-hidden overflow-y-auto p-0;
+}
+
+.h-prompt-input__queue-item {
+  @apply flex min-w-0 items-center gap-2 px-3 py-1;
+
+  &:not(:first-child) {
+    @apply border-t border-border/50;
+  }
+}
+
+.h-prompt-input__queue-item-icon {
+  @apply size-3.5 shrink-0 text-muted;
+}
+
+.h-prompt-input__queue-item-body {
+  @apply flex min-w-0 flex-1 flex-col gap-0.5 self-center;
+}
+
+.h-prompt-input__queue-item-content {
+  @apply line-clamp-2 text-xs/tight [overflow-wrap:anywhere] text-muted;
+}
+
+.h-prompt-input__queue-item-files {
+  @apply flex min-w-0 items-center gap-1 text-xs/tight text-muted;
+}
+
+.h-prompt-input__queue-item-actions {
+  @apply flex shrink-0 items-center gap-0.5 transition-opacity motion-reduce:transition-none;
+}
+
+@media (hover: hover) {
+  .h-prompt-input:not(.h-prompt-input--queue-actions-always) .h-prompt-input__queue-item-actions {
+    @apply opacity-0;
+  }
+}
+
+.h-prompt-input:not(.h-prompt-input--queue-actions-always)
+  .h-prompt-input__queue-item:is(:hover, :focus-within)
+  .h-prompt-input__queue-item-actions {
+  @apply opacity-100;
+}
+
+.h-prompt-input__shell {
+  @apply relative flex w-full cursor-text flex-col overflow-hidden rounded-2xl border-(length:--border-width-field) border-(--field-border) bg-field motion-reduce:transition-none;
+  transition:
+    background-color 150ms var(--ease-smooth),
+    border-color 150ms var(--ease-smooth),
+    box-shadow 150ms var(--ease-out),
+    border-radius 200ms var(--ease-out);
+
+  &:focus-within {
+    @apply border-(--field-border-focus) bg-(--field-focus);
+  }
+}
+
+@media (hover: hover) {
+  .h-prompt-input__shell:hover:not(:focus-within) {
+    @apply border-(--field-border-hover);
+  }
+
+  .h-prompt-input--secondary .h-prompt-input__shell:hover:not(:focus-within) {
+    @apply border-(--field-border) bg-default-hover;
+  }
+}
+
+.h-prompt-input--secondary .h-prompt-input__shell {
+  @apply bg-default shadow-none;
+}
+
+.h-prompt-input__shell[data-dragging='true'] {
+  @apply border-dotted border-accent bg-accent-soft ring-1 ring-accent;
+}
+
+.h-prompt-input--disabled .h-prompt-input__shell {
+  @apply cursor-not-allowed;
+}
+
+.h-prompt-input__content {
+  @apply flex min-h-0 flex-1 flex-col gap-1;
+}
+
+.h-prompt-input__header {
+  @apply flex flex-wrap items-center gap-2 px-3 pt-3;
+}
+
+.h-prompt-input__attachments {
+  @apply flex flex-wrap gap-2 px-3 pt-3 pb-1;
+}
+
+.h-prompt-input__textarea {
+  @apply mb-14 block scrollbar max-h-(--prompt-input-max-height) min-h-14 w-full resize-none appearance-none overflow-y-auto border-0 bg-transparent px-3 pt-3 pb-2 text-(length:--prompt-input-font-size)/(--prompt-input-line-height) text-field-foreground shadow-none outline-none placeholder:text-field-placeholder disabled:cursor-not-allowed motion-reduce:transition-none;
+  --prompt-input-font-size: var(--text-base);
+  --prompt-input-line-height: var(--text-base--line-height);
+  transition: height 100ms var(--ease-out);
+
+  @variant sm {
+    --prompt-input-font-size: var(--text-sm);
+    --prompt-input-line-height: var(--text-sm--line-height);
+  }
+}
+
+[data-slot='prompt-input-attachments'] + .h-prompt-input__textarea {
+  @apply pt-1;
+}
+
+.h-prompt-input--sm .h-prompt-input__textarea {
+  @apply mb-10 min-h-12;
+}
+
+.h-prompt-input--lg .h-prompt-input__textarea {
+  @apply min-h-18;
+}
+
+.h-prompt-input__toolbar {
+  @apply absolute inset-x-3 bottom-3 flex items-center justify-between gap-2;
+}
+
+.h-prompt-input:not(.h-prompt-input--disabled) .h-prompt-input__toolbar {
+  @apply cursor-default;
+}
+
+.h-prompt-input__toolbar-start {
+  @apply flex shrink-0 items-center gap-2;
+}
+
+.h-prompt-input__toolbar-end {
+  @apply ms-auto flex shrink-0 items-center gap-2;
+}
+
+.h-prompt-input__send {
+  @apply shrink-0;
+}
+
+.h-prompt-input__footer {
+  @apply mt-1 text-center text-xs text-muted;
+}
+
+.h-prompt-input:is(.h-prompt-input--compact, .h-prompt-input--inline) {
+  .h-prompt-input__action,
+  .h-prompt-input__send {
+    @apply shrink-0;
+    --button-height: --spacing(8);
+  }
+}
+
+.h-prompt-input:is(.h-prompt-input--compact, .h-prompt-input--inline):not(.h-prompt-input--expanded)
+  .h-prompt-input__shell {
+  @apply rounded-3xl;
+}
+
+:is(.h-prompt-input--inline, .h-prompt-input--compact:not(.h-prompt-input--expanded)) {
+  .h-prompt-input__shell {
+    @apply grid min-h-12 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_auto_minmax(3rem,auto)] py-0;
+  }
+
+  .h-prompt-input__content,
+  .h-prompt-input__toolbar {
+    @apply contents;
+  }
+
+  .h-prompt-input__header {
+    @apply col-span-full row-start-1;
+  }
+
+  .h-prompt-input__attachments {
+    @apply col-span-full row-start-2;
+  }
+
+  .h-prompt-input__textarea {
+    @apply col-start-2 row-start-3 mb-0 min-h-12 px-2 py-3.5 motion-reduce:transition-none;
+    transition:
+      height 100ms var(--ease-out),
+      min-height 200ms var(--ease-out);
+  }
+
+  .h-prompt-input__toolbar-start {
+    @apply col-start-1 row-start-3 h-8 ps-2;
+  }
+
+  .h-prompt-input__toolbar-end {
+    @apply col-start-3 row-start-3 h-8 pe-2;
+  }
+}
+
+.h-prompt-input--inline {
+  .h-prompt-input__textarea,
+  [data-slot='prompt-input-attachments'] + .h-prompt-input__textarea {
+    @apply self-start pt-3.5;
+  }
+
+  .h-prompt-input__toolbar-start,
+  .h-prompt-input__toolbar-end {
+    @apply mt-2 self-start;
+  }
+}
+
+.h-prompt-input--compact:not(.h-prompt-input--expanded) {
+  .h-prompt-input__textarea {
+    @apply max-h-12 self-center overflow-y-hidden placeholder:truncate;
+  }
+
+  [data-slot='prompt-input-attachments'] + .h-prompt-input__textarea {
+    @apply pt-1;
+  }
+
+  .h-prompt-input__toolbar-start,
+  .h-prompt-input__toolbar-end {
+    @apply self-center;
+  }
+}
+
+.h-prompt-input--compact.h-prompt-input--expanded {
+  .h-prompt-input__shell {
+    @apply min-h-28;
+  }
+
+  .h-prompt-input__textarea {
+    @apply mb-12 min-h-18;
+  }
+}

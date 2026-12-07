@@ -1,5 +1,3 @@
-/* Header: HareUI's own app bar (HeroUI's `.header` is the listbox section heading, unrelated). Breakpoint modifiers sit
- * on each element, not on the root, because the menu repeats the bar's pieces in a teleported copy outside it. */
 .h-header {
   @apply sticky top-0 z-40 h-(--header-height) bg-background;
   --header-height: 4rem;
@@ -56,9 +54,10 @@
   &::before,
   &::after {
     @apply block h-px w-6 bg-current content-[""];
-    /* motion-reduce must come after the transition */
-    @apply transition-transform duration-150 ease-[ease] motion-reduce:transition-none;
+    @apply transition-transform duration-150 ease-[ease];
   }
+
+  @apply motion-reduce:transition-none;
 
   &::before {
     @apply -translate-y-1;

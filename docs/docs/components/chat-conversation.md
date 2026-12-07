@@ -30,7 +30,7 @@ Press a suggestion under the thread to stream a new reply. The log follows it to
 </ChatConversation>
 ```
 
-The root is the scroll viewport, with `role="log"`. Give its parent a height, or make it a flex column, so the log can scroll.
+The root is the scroll viewport. The messages sit in a log inside it, and the footer and the scroll button sit outside the log. Give its parent a height, or make it a flex column, so the log can scroll.
 
 Every ChatMessage slot you fill is forwarded to each message. The slot also gets a `streaming` prop, `true` for the message being streamed. Use the `#text` slot to render text parts with [Markdown](./markdown).
 
@@ -77,6 +77,36 @@ Use the `#scroll-button` slot for your own button. A template ref gives you `scr
 This button counts the updates that arrived while you were away. Pressing it jumps to the first unread message.
 
 <ComponentPreview name="chat-conversation/scroll-button-unread" />
+
+## Accessibility
+
+- The viewport is a focusable scroll region named "Conversation", so keyboard users can scroll a log without buttons.
+- The messages sit in a `role="log"`. The footer stays outside it, so composer changes aren't announced as messages.
+- While a reply streams, the log stops announcing. Once `status` returns to `ready`, screen readers hear "Response complete" once. A reply stopped with the stop button of a PromptInput in the `#footer` slot announces "Response stopped" instead.
+- The scroll-to-bottom button moves focus to the last message, since the button hides itself. While hidden it is `inert`.
+- A focused element scrolls clear of the top fade and the footer.
+- The strings are translated through the `App` locale (`chatConversation.label`, `chatConversation.responseComplete`).
+
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The ChatConversation component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/chat-conversation/chat-conversation.css)):
+
+#### Base Classes
+
+- `.h-chat-conversation` - The scroll viewport, with the fade at its top and bottom edges
+
+#### Element Classes
+
+- `.h-chat-conversation__content` - The centred column of messages
+- `.h-chat-conversation__scroll-button-container` - Holds the scroll-to-bottom button
+- `.h-chat-conversation__scroll-button` - The scroll-to-bottom button
+- `.h-chat-conversation__footer` - The footer under the log
+
+With `unstyled`, the conversation still scrolls with a sticky footer, and the scroll button stays hidden until it's needed.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
 
 ## API
 

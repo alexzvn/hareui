@@ -83,6 +83,54 @@ const measureSnapTravel = (measure: SheetMeasure, isAfter: boolean) => {
   return Math.max(1, travel)
 }
 
+const SCROLL_KEYS: Record<string, { axis: SheetAxis; sign: -1 | 1 }> = {
+  ArrowUp: { axis: 'y', sign: -1 },
+  ArrowDown: { axis: 'y', sign: 1 },
+  PageUp: { axis: 'y', sign: -1 },
+  PageDown: { axis: 'y', sign: 1 },
+  Home: { axis: 'y', sign: -1 },
+  End: { axis: 'y', sign: 1 },
+  ' ': { axis: 'y', sign: 1 },
+  ArrowLeft: { axis: 'x', sign: -1 },
+  ArrowRight: { axis: 'x', sign: 1 },
+}
+
+const KEY_OWNER =
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role]:not([role="dialog"], [role="region"])'
+
+const SPACE_OWNER = 'button, summary'
+
+const canScroll = (el: HTMLElement, { axis, sign }: { axis: SheetAxis; sign: -1 | 1 }) => {
+  const overflow = getComputedStyle(el)[axis === 'y' ? 'overflowY' : 'overflowX']
+  if (overflow !== 'auto' && overflow !== 'scroll') return false
+
+  const [position, size, client] =
+    axis === 'y'
+      ? [el.scrollTop, el.scrollHeight, el.clientHeight]
+      : [Math.abs(el.scrollLeft), el.scrollWidth, el.clientWidth]
+
+  return sign < 0 ? position > 0 : position + client < size - 1
+}
+
+export const onScrollKeydown = (event: KeyboardEvent) => {
+  const key = SCROLL_KEYS[event.key]
+  if (!key || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+
+  const target = event.target
+  const dialog = event.currentTarget
+  if (!(target instanceof HTMLElement) || !(dialog instanceof HTMLElement)) return
+  if (target !== dialog && target.matches(KEY_OWNER)) return
+  if (event.key === ' ' && target.matches(SPACE_OWNER)) return
+
+  const sign = event.key === ' ' && event.shiftKey ? -1 : key.sign
+  for (let node: HTMLElement | null = target; node; node = node.parentElement) {
+    if (canScroll(node, { axis: key.axis, sign })) return
+    if (node === dialog) break
+  }
+
+  event.preventDefault()
+}
+
 /**
  * The sheet's enter, exit and swipe lifecycle, ported from React Aria's `SheetOverlay`: opening mounts the overlay and
  * smooth-scrolls the sheet into view (to the requested snap point), closing scrolls it out before unmounting, and an

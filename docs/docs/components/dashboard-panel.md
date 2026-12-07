@@ -67,6 +67,24 @@ app.use(
 | `body`   | `dashboard-panel-body`    | Scrollable, padded body                                                 |
 | `handle` | `dashboard-resize-handle` | The resize handle                                                       |
 
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The DashboardPanel component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/dashboard-panel/dashboard-panel.css)):
+
+#### Base Classes
+
+- `.h-dashboard-panel` - The panel, filling the remaining space
+
+#### Modifier Classes
+
+- `.h-dashboard-panel--sized` - The panel has a width, so it stops filling the space
+
+#### Element Classes
+
+- `.h-dashboard-panel__body` - The scrollable, padded body
+
+With `unstyled`, a sized panel keeps its width. The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API Reference
 
 ### Props

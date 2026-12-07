@@ -90,6 +90,23 @@ The list is one Tab stop. ArrowUp and ArrowDown move between threads, Home and E
 
 With single selection, Space and Escape don't close the open thread.
 
+## Styling Reference
+
+### CSS Classes
+
+HareUI follows the [BEM](https://getbem.com/) methodology to keep component variants and states reusable and easy to customize. The ChatListView component uses these CSS classes ([View source styles](https://github.com/alexzvn/hareui/blob/main/packages/vue/src/components/chat-list-view/chat-list-view.css)):
+
+#### Element Classes
+
+- `.h-chat-list-view__text` - Holds the title and preview
+- `.h-chat-list-view__title` - The thread title, on one line
+- `.h-chat-list-view__preview` - The muted preview, on one line
+- `.h-chat-list-view__meta` - The muted meta at the end of the row
+
+The list and rows carry the [ListView](/docs/components/list-view) classes. With `unstyled`, the checkbox cell still hides unless `multiple` is set.
+
+The classes sit in `@layer components`, so a utility you pass through `class` or `ui` wins over them.
+
 ## API
 
 ### Props

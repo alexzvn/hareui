@@ -56,6 +56,26 @@ describe('chat-message', () => {
     expect(wrapper.attributes('data-variant')).toBe('outline')
   })
 
+  it('names user and assistant messages by their author (CH-03)', () => {
+    const name = (wrapper: ReturnType<typeof mount>) =>
+      wrapper.get(`#${CSS.escape(wrapper.attributes('aria-labelledby')!)}`).text()
+
+    const user = mount(ChatMessage, { props: { message: userMessage }, attachTo: document.body })
+    const assistant = mount(ChatMessage, { props: { parts: [] }, attachTo: document.body })
+    const custom = mount(ChatMessage, { props: { parts: [], authorLabel: 'Ada said' } })
+
+    expect(name(user)).toBe('You said')
+    expect(name(assistant)).toBe('Assistant said')
+    expect(name(custom)).toBe('Ada said')
+
+    expect(
+      mount(ChatMessage, { props: { as: 'div' } }).attributes('aria-labelledby'),
+    ).toBeUndefined()
+
+    user.unmount()
+    assistant.unmount()
+  })
+
   it('renders the avatar before the body only with avatar, icon or #leading', () => {
     const plain = mount(ChatMessage, { props: { message: userMessage } })
     expect(plain.find('[data-slot=chat-message-leading]').exists()).toBe(false)
@@ -68,7 +88,7 @@ describe('chat-message', () => {
       child.getAttribute('data-slot'),
     )
 
-    expect(children).toEqual(['chat-message-leading', 'chat-message-body'])
+    expect(children).toEqual(['chat-message-author', 'chat-message-leading', 'chat-message-body'])
     expect(withAvatar.get('[data-slot=chat-message-leading]').text()).toContain('AB')
 
     const withIcon = mount(ChatMessage, { props: { message: userMessage, icon: 'i-test-icon' } })
